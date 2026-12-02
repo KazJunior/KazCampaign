@@ -185,6 +185,10 @@ export class VFXSequencer {
           this.runPrismaticApocalypse(sequence, targetPos, aoeRadius, finish);
           break;
 
+        case 'glitch_overclock':
+          this.runGlitchOverclock(sequence, casterPos, aoeRadius, finish);
+          break;
+
         case 'dimensional_wave':
           this.runDimensionalWave(sequence, casterPos, targetPos, dir, aoeRadius, finish);
           break;
@@ -230,6 +234,8 @@ export class VFXSequencer {
       case 'lightning_storm':
       case 'frost_nova':
         return 'levitate_cast';
+      case 'glitch_overclock':
+        return 'glitch_desync';
       default:
         return 'none';
     }
@@ -418,6 +424,33 @@ export class VFXSequencer {
             const crouchT = Math.sin(progress * Math.PI);
             attackerObj.scale.set(1 + crouchT * 0.08, 1 - crouchT * 0.08, 1 + crouchT * 0.08);
             attackerObj.rotation.y = origRotY - crouchT * 0.35;
+            break;
+          }
+
+          case 'glitch_desync': {
+            // Quantized 0-FPS frame-snap teleport jitters around caster tile
+            const step = Math.floor(progress * 14);
+            if (progress < 0.78) {
+              const offsets = [
+                [0.24, 0.14, -0.18],
+                [-0.26, 0.32, 0.16],
+                [0.18, 0.42, 0.24],
+                [-0.22, 0.22, -0.24],
+                [0, 0.55, 0],
+                [0.28, 0.18, 0],
+                [-0.28, 0.28, 0],
+              ];
+              const off = offsets[step % offsets.length];
+              attackerObj.position.set(startPos.x + off[0], off[1], startPos.z + off[2]);
+              attackerObj.rotation.y = origRotY + (step % 2 === 0 ? 0.45 : -0.45);
+              const squash = step % 3 === 0 ? 1.24 : 0.86;
+              attackerObj.scale.set(squash, 2 - squash, squash);
+            } else {
+              const settleT = (progress - 0.78) / 0.22;
+              attackerObj.position.set(startPos.x, (1 - settleT) * 0.35, startPos.z);
+              attackerObj.rotation.y = origRotY;
+              attackerObj.scale.setScalar(1);
+            }
             break;
           }
         }
@@ -2023,6 +2056,276 @@ export class VFXSequencer {
             if (localT > 0) {
               sw.mesh.scale.setScalar(0.5 + localT * (domeRad * 1.9));
               sw.mat.opacity = Math.sin(localT * Math.PI) * 0.92;
+            }
+          }
+        }
+      },
+      onComplete: () => {
+        this.deps.particlesGroup.remove(group);
+        disposeHierarchy(group);
+        onCompleteCallback();
+      },
+    });
+  }
+
+  // ==========================================
+  // 16C. GLITCH OVERCLOCK (Ultimate do Shinobi da Ruptura: Overclock 0 FPS)
+  // ==========================================
+  private runGlitchOverclock(
+    sequence: VFXSequence,
+    casterPos: THREE.Vector3,
+    aoeRadius: number,
+    onCompleteCallback: () => void
+  ): void {
+    const duration = sequence.durationMs || 1800;
+    const cyan = sequence.primaryColor ?? 0x06b6d4;
+    const magenta = sequence.secondaryColor ?? 0xec4899;
+    const zoneRad = Math.max(2.2, aoeRadius + 1.4);
+
+    const group = new THREE.Group();
+    group.position.set(casterPos.x, 0, casterPos.z);
+    this.deps.particlesGroup.add(group);
+
+    // 1. Nested Wireframe Cyber-Matrix Cubes (quantized 0-FPS frame-snap rotation)
+    const outerCubeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(zoneRad * 1.4, zoneRad * 1.4, zoneRad * 1.4));
+    const outerCubeMat = new THREE.LineBasicMaterial({ color: cyan, transparent: true, opacity: 0.9 });
+    const outerCube = new THREE.LineSegments(outerCubeGeo, outerCubeMat);
+    outerCube.position.y = zoneRad * 0.72;
+    group.add(outerCube);
+
+    const innerCubeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.35, 2.2, 1.35));
+    const innerCubeMat = new THREE.LineBasicMaterial({ color: magenta, transparent: true, opacity: 0.95 });
+    const innerCube = new THREE.LineSegments(innerCubeGeo, innerCubeMat);
+    innerCube.position.y = 1.1;
+    group.add(innerCube);
+
+    // 2. Square Digital Lock-on Reticles on ground (4-sided cyber brackets, NOT circles)
+    const bracketOuterGeo = new THREE.RingGeometry(zoneRad * 0.85, zoneRad * 0.98, 4);
+    bracketOuterGeo.rotateX(-Math.PI / 2);
+    const bracketOuterMat = new THREE.MeshBasicMaterial({
+      color: cyan,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
+    const bracketOuter = new THREE.Mesh(bracketOuterGeo, bracketOuterMat);
+    bracketOuter.position.y = 0.05;
+    group.add(bracketOuter);
+
+    const bracketInnerGeo = new THREE.RingGeometry(zoneRad * 0.45, zoneRad * 0.54, 4);
+    bracketInnerGeo.rotateX(-Math.PI / 2);
+    const bracketInnerMat = new THREE.MeshBasicMaterial({
+      color: magenta,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    });
+    const bracketInner = new THREE.Mesh(bracketInnerGeo, bracketInnerMat);
+    bracketInner.position.y = 0.07;
+    bracketInner.rotation.z = Math.PI / 4;
+    group.add(bracketInner);
+
+    // 3. RGB Chromatic Split Prism Pillars (Cyan, Magenta, White)
+    const splitColors = [cyan, magenta, 0xffffff];
+    const splitPillars: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; dirX: number; dirZ: number }[] = [];
+    for (let i = 0; i < 3; i++) {
+      const pGeo = new THREE.BoxGeometry(0.42, 4.6, 0.42);
+      const pMat = new THREE.MeshBasicMaterial({
+        color: splitColors[i],
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const pMesh = new THREE.Mesh(pGeo, pMat);
+      pMesh.position.y = 2.3;
+      group.add(pMesh);
+      const angle = (i * Math.PI * 2) / 3;
+      splitPillars.push({ mesh: pMesh, mat: pMat, dirX: Math.cos(angle), dirZ: Math.sin(angle) });
+    }
+
+    // 4. Horizontal Glitch Scanline Frame Bars
+    const scanBars: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; baseY: number; phase: number }[] = [];
+    for (let i = 0; i < 6; i++) {
+      const barGeo = new THREE.BoxGeometry(zoneRad * 1.6, 0.055, 0.08);
+      const barMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? cyan : magenta,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const bar = new THREE.Mesh(barGeo, barMat);
+      const baseY = 0.25 + i * 0.36;
+      bar.position.y = baseY;
+      group.add(bar);
+      scanBars.push({ mesh: bar, mat: barMat, baseY, phase: i * 1.3 });
+    }
+
+    // 5. 24 Glitch Voxel Cubes (shatter pixels)
+    const voxels: {
+      mesh: THREE.Mesh;
+      mat: THREE.MeshBasicMaterial;
+      angle: number;
+      radius: number;
+      height: number;
+      speed: number;
+    }[] = [];
+    const voxelColors = [cyan, magenta, 0xffffff, 0x38bdf8];
+    for (let i = 0; i < 24; i++) {
+      const size = 0.08 + (i % 3) * 0.045;
+      const vGeo = new THREE.BoxGeometry(size, size, size);
+      const vMat = new THREE.MeshBasicMaterial({
+        color: voxelColors[i % voxelColors.length],
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+      });
+      const vMesh = new THREE.Mesh(vGeo, vMat);
+      const angle = (i / 24) * Math.PI * 2;
+      const radius = 0.65 + (i % 4) * 0.42;
+      const height = 0.25 + ((i * 0.37) % 1.8);
+      group.add(vMesh);
+      voxels.push({ mesh: vMesh, mat: vMat, angle, radius, height, speed: 1.8 + (i % 4) * 0.55 });
+    }
+
+    // 6. 3 Expanding Square Cyber Shockwaves
+    const squareWaves: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; delay: number }[] = [];
+    const waveColors = [cyan, magenta, 0xffffff];
+    for (let i = 0; i < 3; i++) {
+      const swGeo = new THREE.RingGeometry(0.6, 0.78, 4);
+      swGeo.rotateX(-Math.PI / 2);
+      const swMat = new THREE.MeshBasicMaterial({
+        color: waveColors[i],
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const sw = new THREE.Mesh(swGeo, swMat);
+      sw.position.y = 0.08 + i * 0.03;
+      sw.rotation.y = (i * Math.PI) / 6;
+      group.add(sw);
+      squareWaves.push({ mesh: sw, mat: swMat, delay: i * 0.14 });
+    }
+
+    let sparkBurst1 = false;
+    let sparkBurst2 = false;
+
+    this.deps.addTask({
+      id: `vfx_glitch_overclock_${this.idCounter++}`,
+      type: 'skill',
+      startTime: Date.now(),
+      duration,
+      isComplete: false,
+      onUpdate: (progress) => {
+        // Stepped/quantized 0-FPS frame timing for authentic stuttered frame-break look
+        const quantized = Math.floor(progress * 18) / 18;
+
+        if (progress < 0.36) {
+          // Phase 1: Matrix cage locks down & square reticles snap inward
+          const t = progress / 0.36;
+          const snapT = Math.floor(t * 7) / 7;
+          outerCube.scale.setScalar(1.45 - snapT * 0.45);
+          outerCube.rotation.set(snapT * 0.6, snapT * Math.PI * 0.75, 0);
+          outerCubeMat.opacity = Math.min(0.95, t * 1.4);
+
+          innerCube.scale.setScalar(0.35 + snapT * 0.65);
+          innerCube.rotation.y = -snapT * Math.PI * 1.5;
+
+          bracketOuter.scale.setScalar(0.3 + t * 0.7);
+          bracketInner.scale.setScalar(1.3 - t * 0.3);
+          bracketOuter.rotation.z = quantized * Math.PI;
+          bracketInner.rotation.z = -quantized * Math.PI * 1.5;
+
+          for (const bar of scanBars) {
+            bar.mat.opacity = 0.65 * Math.sin(t * Math.PI);
+            bar.mesh.position.x = Math.sin(quantized * 24 + bar.phase) * 0.35;
+          }
+
+          for (const vx of voxels) {
+            const a = vx.angle + quantized * Math.PI * 2;
+            const r = vx.radius * (1.2 - t * 0.35);
+            vx.mesh.position.set(Math.cos(a) * r, vx.height, Math.sin(a) * r);
+            vx.mesh.rotation.set(quantized * 6, quantized * 4, 0);
+          }
+
+          if (!sparkBurst1) {
+            sparkBurst1 = true;
+            this.deps.spawnElectricSparks(casterPos.x, 0.55, casterPos.z, cyan);
+          }
+        } else if (progress < 0.72) {
+          // Phase 2: Chromatic RGB split & Overclock core compression
+          const t = (progress - 0.36) / 0.36;
+          const glitchStep = Math.floor(t * 10);
+          const splitDist = Math.sin(t * Math.PI) * 0.62;
+
+          outerCube.rotation.set(quantized * 1.4, quantized * Math.PI * 2, quantized * 0.5);
+          innerCube.rotation.set(0, -quantized * Math.PI * 3, 0);
+          innerCube.scale.setScalar(1 + Math.sin(t * Math.PI * 4) * 0.14);
+
+          splitPillars.forEach((sp, idx) => {
+            const jitter = glitchStep % 2 === 0 ? 1 : -0.75;
+            sp.mesh.position.set(sp.dirX * splitDist * jitter, 2.3, sp.dirZ * splitDist * jitter);
+            sp.mesh.scale.set(1 - t * 0.45, 1 + t * 0.35, 1 - t * 0.45);
+            sp.mat.opacity = 0.72 * Math.sin(t * Math.PI) * (idx === 2 ? 0.9 : 0.75);
+          });
+
+          for (const bar of scanBars) {
+            bar.mat.opacity = 0.85;
+            bar.mesh.position.x = (glitchStep % 2 === 0 ? 1 : -1) * 0.42 * Math.sin(bar.phase + glitchStep);
+            bar.mesh.position.y = bar.baseY + (glitchStep % 3 === 0 ? 0.12 : -0.08);
+          }
+
+          for (const vx of voxels) {
+            const a = vx.angle + quantized * Math.PI * 4;
+            const r = vx.radius * (0.85 - t * 0.45);
+            vx.mesh.position.set(Math.cos(a) * r, vx.height * (0.8 + t * 0.4), Math.sin(a) * r);
+            vx.mesh.scale.setScalar(1.25);
+          }
+
+          if (t >= 0.4 && !sparkBurst2) {
+            sparkBurst2 = true;
+            this.deps.spawnElectricSparks(casterPos.x, 0.75, casterPos.z, magenta);
+          }
+
+          for (let k = 0; k < 2; k++) {
+            const rx = casterPos.x + (Math.random() - 0.5) * zoneRad * 1.4;
+            const rz = casterPos.z + (Math.random() - 0.5) * zoneRad * 1.4;
+            this.deps.spawnParticleDot(rx, 0.2 + Math.random() * 1.9, rz, k === 0 ? cyan : magenta, 0.065, 0.036);
+          }
+        } else {
+          // Phase 3: 0 FPS Shatter Burst — Square shockwaves & pixel explosion
+          const t = (progress - 0.72) / 0.28;
+          outerCubeMat.opacity = Math.max(0, 0.9 * (1 - t));
+          innerCubeMat.opacity = Math.max(0, 0.95 * (1 - t));
+          bracketOuterMat.opacity = Math.max(0, 0.9 * (1 - t));
+          bracketInnerMat.opacity = Math.max(0, 0.85 * (1 - t));
+          outerCube.scale.setScalar(1 + t * 0.85);
+          innerCube.scale.setScalar(1 + t * 1.4);
+
+          for (const sp of splitPillars) {
+            sp.mat.opacity = Math.max(0, 0.45 * (1 - t));
+          }
+          for (const bar of scanBars) {
+            bar.mat.opacity = Math.max(0, 0.7 * (1 - t));
+          }
+
+          for (const vx of voxels) {
+            const blastR = vx.radius * 0.4 + t * vx.speed * 1.45;
+            vx.mesh.position.set(
+              Math.cos(vx.angle) * blastR,
+              vx.height + t * 1.2,
+              Math.sin(vx.angle) * blastR
+            );
+            vx.mat.opacity = Math.max(0, 0.95 * (1 - t));
+          }
+
+          for (const sw of squareWaves) {
+            const localT = Math.max(0, Math.min(1, (t - sw.delay) / (1 - sw.delay)));
+            if (localT > 0) {
+              sw.mesh.scale.setScalar(0.6 + localT * (zoneRad * 2.1));
+              sw.mat.opacity = Math.sin(localT * Math.PI) * 0.95;
             }
           }
         }

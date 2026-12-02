@@ -2958,16 +2958,16 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 34,
     shakeIntensity: 0.26,
   }),
-  tela_azul_fatal: defVFX('tela_azul_fatal', 'prismatic_apocalypse', {
-    durationMs: 1200,
-    casterMotion: 'levitate_cast',
+  tela_azul_fatal: defVFX('tela_azul_fatal', 'glitch_overclock', {
+    durationMs: 1850,
+    casterMotion: 'glitch_desync',
     primaryColor: 0x06b6d4,
     secondaryColor: 0xec4899,
     aoeShape: 'square_5x5',
-    crater: true,
+    crater: false,
     particleType: 'sparks',
     burstCount: 64,
-    shakeIntensity: 0.4,
+    shakeIntensity: 0.42,
   }),
   substituicao_dimensional: defVFX('substituicao_dimensional', 'blade_tempest', {
     durationMs: 620,

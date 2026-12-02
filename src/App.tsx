@@ -778,9 +778,11 @@ export function App() {
   const prismaticBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isGlitchRiftBannerActive, setIsGlitchRiftBannerActive] = useState(false);
   const [isGlitchVisualActive, setIsGlitchVisualActive] = useState(false);
+  const [isShinobiUltBannerActive, setIsShinobiUltBannerActive] = useState(false);
   const [isBsodBannerActive, setIsBsodBannerActive] = useState(false);
   const glitchRiftBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const glitchVisualTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const shinobiUltBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bsodBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const kernelPanicTickCountRef = useRef<number>(0);
 
@@ -951,6 +953,7 @@ export function App() {
     setIsTimeRiftBannerActive(false);
     setIsGlitchRiftBannerActive(false);
     setIsGlitchVisualActive(false);
+    setIsShinobiUltBannerActive(false);
     setIsBsodBannerActive(false);
     kernelPanicTickCountRef.current = 0;
 
@@ -5376,9 +5379,9 @@ export function App() {
         teleportCooldownReduction = 1;
         updatedEffects = [
           ...updatedEffects.filter((e) => e.type !== 'buff_atk'),
-          { type: 'buff_atk', duration: 2, value: 30, appliedTurn: turnNumberRef.current },
+          { type: 'buff_atk', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
         ];
-        addFloatingNumber(destX, destY, '⚡ [0 FPS AWAKENED] +30% ATK & -1T Recargas!', 'status', '#EC4899');
+        addFloatingNumber(destX, destY, '⚡ [0 FPS AWAKENED] +20% ATK & -1T Recargas!', 'status', '#EC4899');
         soundManager.playUpgrade();
       }
 
@@ -5957,8 +5960,13 @@ export function App() {
       } else if (isShinobiUltimate) {
         soundManager.playVictory();
         if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
+        if (shinobiUltBannerTimerRef.current) clearTimeout(shinobiUltBannerTimerRef.current);
         setIsGlitchVisualActive(true);
+        setIsShinobiUltBannerActive(true);
         addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ OVERCLOCK 0 FPS: +2 AÇÕES AWAKENED!', 'status', '#22D3EE');
+        shinobiUltBannerTimerRef.current = setTimeout(() => {
+          setIsShinobiUltBannerActive(false);
+        }, 3600);
         glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 4500);
       } else {
         soundManager.playHeal();
@@ -6064,7 +6072,7 @@ export function App() {
           addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚓ Âncora do Passado Fixada!', 'status', '#F59E0B');
           const baseAnchorShieldRatio =
             isShinobiSelfAwakened && skill.id === 'jutsu_clone_estatico'
-              ? 0.90
+              ? 0.70
               : (skill.shieldPercentOfAtk || 0.50);
           const shieldAmt = Math.max(1, Math.round(selectedUnit.atk * baseAnchorShieldRatio));
           const finalShield = hadExcessShield ? Math.max(1, Math.round(shieldAmt * 0.5)) : shieldAmt;
@@ -6080,7 +6088,7 @@ export function App() {
               ...updatedEffects.filter((e) => e.type !== 'buff_mov'),
               { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
             ];
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ [0 FPS AWAKENED] Escudo 90% ATK & +2 MOV!', 'status', '#EC4899');
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ [0 FPS AWAKENED] Escudo 70% ATK & +2 MOV!', 'status', '#EC4899');
           }
         } else {
           isAnchorRewind = true;
@@ -6182,7 +6190,7 @@ export function App() {
       if (isShinobiSelfAwakened && skill.id === 'espelhamento_fantasma') {
         updatedEffects = [
           ...updatedEffects.filter((e) => e.type !== 'invisible' && e.type !== 'buff_atk'),
-          { type: 'invisible', duration: 1, value: 15, appliedTurn: turnNumberRef.current },
+          { type: 'invisible', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
           { type: 'buff_atk', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
         ];
         addFloatingNumber(nextCasterX, nextCasterY, '⚡ [0 FPS AWAKENED] Invisível & +20% ATK!', 'status', '#EC4899');
@@ -7177,7 +7185,7 @@ export function App() {
       isShinobiAwakenedAttackSkill && skill?.id === 'kunai_corrompida'
         ? 3
         : isShinobiAwakenedAttackSkill && skill?.id === 'shuriken_ricochete_glitch'
-          ? 5
+          ? 4
           : (skill?.chainCount || 0);
 
     if (effectiveChainCount > 1) {
@@ -7434,7 +7442,7 @@ export function App() {
         }
       }
 
-      // Shinobi da Ruptura [0 FPS AWAKENED] Lâmina do Bug: purga buffs de ataque/movimento e detona Escudo ativo (60% Dano Verdadeiro)!
+      // Shinobi da Ruptura [0 FPS AWAKENED] Lâmina do Bug: purga buffs de ataque/movimento e detona Escudo ativo (50% Dano Verdadeiro)!
       if (isShinobiAwakenedAttackSkill && skill?.id === 'lamina_do_bug' && dmgResult.damageType !== 'healing' && !t.crystalsAlive) {
         const purgedBuffs = currentEffects.some((e) => e.type === 'buff_atk' || e.type === 'buff_mov');
         if (purgedBuffs) {
@@ -7445,7 +7453,7 @@ export function App() {
         if (shIdx >= 0) {
           const shVal = currentEffects[shIdx].value;
           currentEffects.splice(shIdx, 1);
-          const shieldBlast = Math.max(1, Math.round(shVal * 0.60));
+          const shieldBlast = Math.max(1, Math.round(shVal * 0.50));
           actualDmg += shieldBlast;
           addFloatingNumber(t.x, t.y, `💥 Escudo Detonado (+${shieldBlast} Verdadeiro)!`, 'status', '#EC4899');
         }
@@ -7763,7 +7771,7 @@ export function App() {
             } else if (skill.id === 'corte_de_frame') {
               awakenedEffectsToAdd.push(
                 { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-                { type: 'debuff_def', duration: 2, value: 25, appliedTurn: turnNumberRef.current }
+                { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
               );
             } else if (skill.id === 'shuriken_ricochete_glitch') {
               if (!isTargetBurnPoisonImmune) {
@@ -8878,10 +8886,10 @@ export function App() {
           } else if (isShinobiAwakenedAttackSkill) {
             nextAttackGlitchMeter = 0;
             if (skill?.id === 'execucao_404' && totalKills > 0) {
-              nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + 50);
-              addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ +50% Glitch (Execução 404 Awakened)!', 'status', '#EC4899');
+              nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + 30);
+              addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ +30% Glitch (Execução 404 Awakened)!', 'status', '#EC4899');
             } else if (skill?.id === 'apocalipse_do_codigo' && totalKills > 0) {
-              const refund = Math.min(100, totalKills * 40);
+              const refund = Math.min(100, totalKills * 25);
               nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + refund);
               addFloatingNumber(finalAttackerX, finalAttackerY, `⚡ +${refund}% Glitch (Kernel Awakened)!`, 'status', '#EC4899');
             }
@@ -9050,7 +9058,7 @@ export function App() {
       glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 2600);
 
       const totalComboHits = overclockDetonationMarksSnapshot.reduce((sum, mk) => sum + mk.hits, 0);
-      const burstRatio = 0.35 + Math.min(0.45, Math.max(0, totalComboHits - 1) * 0.10);
+      const burstRatio = 0.25 + Math.min(0.25, Math.max(0, totalComboHits - 1) * 0.05);
       const burstPctLabel = Math.round(burstRatio * 100);
       addFloatingNumber(
         finalAttackerX,
@@ -11292,13 +11300,6 @@ export function App() {
                 if (!cEffToApply) return;
                 const cEff = { ...cEffToApply, appliedTurn: turnNumberRef.current };
                 if (cEff.type === 'shield') {
-                  const hadExcessShield = finalMonsterEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
-                  if (hadExcessShield) {
-                    cEff.value = Math.max(1, Math.round(cEff.value * 0.5));
-                    addFloatingNumber(finalMonsterX, finalMonsterY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
-                  }
-                  if (cEffToApply.reflectRatio) {
-                    cEff.reflectRatio = cEffToApply.reflectRatio;
                     addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Escudo Espinhoso (${Math.round(cEff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
                   } else {
                     addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Escudo`, 'shield', '#38BDF8');
@@ -13745,6 +13746,80 @@ export function App() {
               FOGO, GELO, VENTO E RAIO... CURVEM-SE À CONVERGÊNCIA!
             </span>
             <div className="h-1.5 w-72 sm:w-[30rem] rounded-full bg-gradient-to-r from-[#FF5722] via-[#FACC15] via-[#06B6D4] to-[#14B8A6] shadow-[0_0_24px_rgba(217,70,239,0.9)]" />
+          </div>
+        </div>
+      )}
+
+      {isShinobiUltBannerActive && (
+        <div
+          className="fixed inset-0 z-[150] pointer-events-none flex flex-col items-center justify-center px-6 text-center animate-fade-in transition-opacity bg-[#040814]/55 backdrop-blur-[1.5px]"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(6,182,212,0.08) 0px, rgba(6,182,212,0.08) 1px, transparent 1px, transparent 4px)',
+          }}
+        >
+          <div className="relative flex flex-col items-center gap-4">
+            {/* Retícula Cyber 0-FPS Quebrada (Diamante + Split Cromático) */}
+            <div className="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center">
+              <div className="absolute inset-2 rotate-45 border-2 border-[#22D3EE]/85 shadow-[0_0_45px_rgba(34,211,238,0.75)] animate-pulse" />
+              <div className="absolute inset-4 -rotate-12 border-2 border-dashed border-[#EC4899]/85 shadow-[0_0_35px_rgba(236,72,153,0.75)]" />
+              <svg viewBox="0 0 120 120" className="w-32 h-32 sm:w-40 sm:h-40 drop-shadow-[0_0_20px_rgba(6,182,212,0.9)]">
+                {/* Moldura Octogonal Cyber */}
+                <polygon
+                  points="36,10 84,10 110,36 110,84 84,110 36,110 10,84 10,36"
+                  fill="rgba(4,10,24,0.88)"
+                  stroke="#06B6D4"
+                  strokeWidth="2.5"
+                />
+                {/* Split Cromático Interno */}
+                <polygon
+                  points="62,18 102,60 62,102 22,60"
+                  fill="none"
+                  stroke="#EC4899"
+                  strokeWidth="1.8"
+                  opacity="0.85"
+                />
+                <polygon
+                  points="58,18 98,60 58,102 18,60"
+                  fill="none"
+                  stroke="#22D3EE"
+                  strokeWidth="1.8"
+                  opacity="0.9"
+                />
+                {/* Barras de Scanline Glitch */}
+                <rect x="20" y="34" width="32" height="3" fill="#22D3EE" opacity="0.85" />
+                <rect x="68" y="38" width="32" height="3" fill="#EC4899" opacity="0.85" />
+                <rect x="24" y="81" width="28" height="3" fill="#EC4899" opacity="0.85" />
+                <rect x="66" y="77" width="34" height="3" fill="#22D3EE" opacity="0.85" />
+                {/* Núcleo 0 FPS */}
+                <rect x="34" y="47" width="52" height="26" rx="3" fill="rgba(236,72,153,0.22)" stroke="#F472B6" strokeWidth="1.6" />
+                <text
+                  x="60"
+                  y="65"
+                  textAnchor="middle"
+                  fill="#FFFFFF"
+                  fontSize="15"
+                  fontWeight="900"
+                  fontFamily="monospace"
+                  letterSpacing="1"
+                >
+                  0 FPS
+                </text>
+              </svg>
+            </div>
+            <span className="text-xs sm:text-sm font-black font-mono uppercase tracking-[0.26em] text-[#67E8F9]">
+              ⚡ OVERCLOCK 0 FPS // RUPTURA DO SISTEMA ⚡
+            </span>
+            <span
+              className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-[0.11em] text-white select-none max-w-4xl"
+              style={{
+                textShadow:
+                  '3px 0 0 rgba(6, 182, 212, 0.95), -3px 0 0 rgba(236, 72, 153, 0.95), 0 0 38px rgba(34, 211, 238, 0.85), 0 4px 14px rgba(0, 0, 0, 0.95)',
+              }}
+            >
+              TAXA DE QUADROS EM ZERO... ENTRE UM FRAME E OUTRO, VOCÊ JÁ CAIU!
+            </span>
+            <div className="h-1.5 w-72 sm:w-[30rem] rounded-full bg-gradient-to-r from-[#22D3EE] via-[#FFFFFF] to-[#EC4899] shadow-[0_0_24px_rgba(34,211,238,0.9)]" />
           </div>
         </div>
       )}

@@ -209,9 +209,9 @@ export function calculateBaseDamage(
     attackStat *= skill.power;
 
     if (attacker.lineageMissingHpDamageScaling && attacker.maxHp > 0) {
-    const lostHpRatio = Math.max(0, 1 - attacker.currentHp / attacker.maxHp);
-    attackStat = Math.round(attackStat * (1 + lostHpRatio * 0.35));
-  }
+      const lostHpRatio = Math.max(0, 1 - attacker.currentHp / attacker.maxHp);
+      attackStat = Math.round(attackStat * (1 + lostHpRatio * 0.35));
+    }
 
     if (attacker.lineageCentaurCharge && attacker.centaurMovedTilesThisTurn && attacker.centaurMovedTilesThisTurn > 0) {
       attackStat = Math.round(attackStat * (1 + (attacker.centaurMovedTilesThisTurn * 5) / 100));
@@ -227,7 +227,7 @@ export function calculateBaseDamage(
       attackStat = Math.round(attackStat * (1 + shinobiGlitch.damageBonusPercent / 100));
     }
     if (shinobiGlitch.isAwakened && skill.id === 'execucao_404' && target.maxHp > 0 && target.currentHp / target.maxHp <= 0.5) {
-      attackStat = Math.round(attackStat * 1.35);
+      attackStat = Math.round(attackStat * 1.25);
     }
     if (shinobiGlitch.isAwakened && skill.id === 'substituicao_dimensional') {
       const targetHasShield = target.statusEffects?.some((e) => e.type === 'shield' && e.value > 0);
@@ -430,8 +430,8 @@ export function getDamagePreview(
   const targetShield = skill?.ignoresShield || alchemistSummary?.ignoresShield || previewReaction?.ignoresShield
     ? 0
     : (target.statusEffects
-        ?.filter((e) => e.type === 'shield' && e.value > 0)
-        .reduce((sum, e) => sum + e.value, 0) || 0);
+      ?.filter((e) => e.type === 'shield' && e.value > 0)
+      .reduce((sum, e) => sum + e.value, 0) || 0);
 
   const effectiveMaxDamage = Math.max(0, maxDamage - targetShield);
   const effectiveMinDamage = Math.max(0, minDamage - targetShield);

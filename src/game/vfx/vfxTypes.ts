@@ -16,6 +16,7 @@ export type VFXAnimationType =
   | 'black_hole'         // Gravitational singularity with accretion disk & cross pull
   | 'crimson_horizon'    // 5x5 world-darkening dome + criss-crossing crimson horizon slashes
   | 'prismatic_apocalypse' // 5x5 tetra-elemental convergence dome, 4 orbiting orbs, prismatic sky pillar & 4 shockwaves
+  | 'glitch_overclock'   // 0 FPS wireframe cyber-matrix cage, RGB chromatic split pillars, voxel shatter & square shockwaves
   | 'dimensional_wave'   // Traveling wide crescent wave / ground fissure (rect_3x2, line, cleave)
   | 'chain_hook'         // 3D roots, chains, tentacles or webs binding the target
   | 'sonic_symphony'     // Expanding 3D soundwave rings & musical/roar resonance
@@ -33,7 +34,8 @@ export type VFXCasterMotion =
   | 'blink_strike'       // Teleports via shadow/void portal beside target, strikes, returns
   | 'recoil_shot'        // Backward recoil kick when firing heavy shot
   | 'levitate_cast'      // Floats upward while channeling spell
-  | 'stance_guard';      // Enters defensive/iaijutsu guard posture with subtle pulse
+  | 'stance_guard'       // Enters defensive/iaijutsu guard posture with subtle pulse
+  | 'glitch_desync';     // Rapid 0-FPS frame-snap teleport jitters around caster tile
 
 export type VFXSlashStyle =
   | 'single'

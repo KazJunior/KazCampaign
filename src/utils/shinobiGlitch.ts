@@ -16,39 +16,39 @@ export interface ShinobiGlitchState {
   accentColor: string;
 }
 
-export const SHINOBI_MOVE_GLITCH_PER_TILE = 8;
+export const SHINOBI_MOVE_GLITCH_PER_TILE = 6;
 export const SHINOBI_BASIC_ATTACK_GLITCH_GAIN = 15;
 
 export const SHINOBI_SKILL_GLITCH_GAIN: Record<string, number> = {
-  kunai_corrompida: 20,
-  passo_dessincronizado: 35,
-  corte_de_frame: 25,
-  shuriken_ricochete_glitch: 25,
-  jutsu_clone_estatico: 30,
-  lamina_do_bug: 25,
-  corte_em_x_corrompido: 25,
-  espelhamento_fantasma: 30,
-  vortice_de_dados: 25,
-  execucao_404: 25,
-  substituicao_dimensional: 30,
-  apocalipse_do_codigo: 30,
+  kunai_corrompida: 15,
+  passo_dessincronizado: 25,
+  corte_de_frame: 20,
+  shuriken_ricochete_glitch: 20,
+  jutsu_clone_estatico: 25,
+  lamina_do_bug: 20,
+  corte_em_x_corrompido: 20,
+  espelhamento_fantasma: 25,
+  vortice_de_dados: 20,
+  execucao_404: 20,
+  substituicao_dimensional: 25,
+  apocalipse_do_codigo: 25,
   tela_azul_fatal: 100,
 };
 
 export const SHINOBI_AWAKENED_EFFECTS: Record<string, string> = {
   kunai_corrompida: 'Ricocheteia em +2 alvos próximos e aplica Eletrificado (2T) + -20% DEF/RES (2T)!',
-  passo_dessincronizado: 'Reduz todas as recargas em -1T e aumenta o buff para +30% ATK (2T)!',
-  corte_de_frame: 'Aplica Silêncio (1T) e Quebra de Defesa (-25% DEF/RES, 2T)!',
-  shuriken_ricochete_glitch: 'Aumenta os saltos para até 5 inimigos e aplica Queimadura Digital (2T)!',
-  jutsu_clone_estatico: 'Dobra o Escudo para 90% ATK e concede +2 MOV (2T)!',
-  lamina_do_bug: 'Remove buffs do alvo e detona Escudo ativo causando 60% do valor como Dano Verdadeiro!',
+  passo_dessincronizado: 'Reduz todas as recargas em -1T e aumenta o buff para +20% ATK (2T)!',
+  corte_de_frame: 'Aplica Silêncio (1T) e Quebra de Defesa (-20% DEF/RES, 2T)!',
+  shuriken_ricochete_glitch: 'Aumenta os saltos para até 4 inimigos e aplica Queimadura Digital (2T)!',
+  jutsu_clone_estatico: 'Aumenta o Escudo para 70% ATK e concede +2 MOV (2T)!',
+  lamina_do_bug: 'Remove buffs do alvo e detona Escudo ativo causando 50% do valor como Dano Verdadeiro!',
   corte_em_x_corrompido: 'Aplica também Lentidão (-1 MOV, 2T) e -20% DEF/RES (2T) em todo o X!',
   espelhamento_fantasma: 'Concede também Invisibilidade (1T) e +20% ATK (2T)!',
   vortice_de_dados: 'Aplica também Silêncio (1T) e Eletrificado (2T) em todos os puxados!',
-  execucao_404: '+35% Dano extra abaixo de 50% HP e devolve +50% de Glitch ao abater!',
+  execucao_404: '+25% Dano extra abaixo de 50% HP e devolve +30% de Glitch ao abater!',
   substituicao_dimensional: 'Aplica Atordoamento (1T) se roubar escudo ou +20% Dano extra!',
-  apocalipse_do_codigo: 'Restaura +40% no Medidor de Glitch por inimigo abatido!',
-  tela_azul_fatal: 'Força 0 FPS por 2 ações extras consecutivas e detona todo dano do combo (+35% Verdadeiro + Stun/Silêncio)!',
+  apocalipse_do_codigo: 'Restaura +25% no Medidor de Glitch por inimigo abatido!',
+  tela_azul_fatal: 'Força 0 FPS por 2 ações extras consecutivas e detona todo dano do combo (+25% + 5%/golpe em Verdadeiro + Stun/Silêncio)!',
 };
 
 export function isShinobiRuptura(unit?: Pick<Unit, 'className' | 'avatarKey'> | null): boolean {
@@ -94,8 +94,8 @@ export function getShinobiGlitchState(unit?: Unit | null): ShinobiGlitchState {
         ? `0 FPS — OVERCLOCK (${overclockActionsLeft} ${overclockActionsLeft === 1 ? 'ação' : 'ações'})`
         : '0 FPS — AWAKENED!',
       shortLabel: '0 FPS',
-      damageBonusPercent: 30,
-      defenseIgnoreRatio: 0.30,
+      damageBonusPercent: 20,
+      defenseIgnoreRatio: 0.25,
       ignoresShield: true,
       isAwakened: true,
       isOverclockActive,
@@ -112,9 +112,9 @@ export function getShinobiGlitchState(unit?: Unit | null): ShinobiGlitchState {
       tier: 2,
       tierLabel: '15 FPS — Packet Loss',
       shortLabel: '15 FPS',
-      damageBonusPercent: 15,
-      defenseIgnoreRatio: 0.25,
-      ignoresShield: true,
+      damageBonusPercent: 12,
+      defenseIgnoreRatio: 0.20,
+      ignoresShield: false,
       isAwakened: false,
       isOverclockActive: false,
       overclockActionsLeft: 0,
@@ -130,8 +130,8 @@ export function getShinobiGlitchState(unit?: Unit | null): ShinobiGlitchState {
       tier: 1,
       tierLabel: '30 FPS — Desync Leve',
       shortLabel: '30 FPS',
-      damageBonusPercent: 8,
-      defenseIgnoreRatio: 0.15,
+      damageBonusPercent: 5,
+      defenseIgnoreRatio: 0.10,
       ignoresShield: false,
       isAwakened: false,
       isOverclockActive: false,
