@@ -23,6 +23,9 @@ export interface TileData {
   clockZoneTurns?: number; // Duração restante da Zona do Relógio (Iota - Dançarina do Tempo)
   kernelNullTurns?: number; // Turnos restantes da Zona Nula (BSOD / Kernel Panic do Núcleo Null-0): bloqueia curas e causa dano verdadeiro crescente ao fim do turno
   kernelSafeModeTurns?: number; // Turnos restantes das ilhas de Modo de Segurança (Safe Mode) durante o Kernel Panic (BSOD)
+  malakorChaosTileTurns?: number; // Xadrez do Caos (Malakor): casa marcada em xadrez que detona no próximo turno do boss
+  malakorSupernovaDangerTurns?: number; // Supernova do Fim (Malakor): casa exposta à linha de visão
+  malakorSupernovaSafeTurns?: number; // Supernova do Fim (Malakor): casa protegida atrás de um Pilar ou Altar
 }
 
 export type UnitFaction = 'player' | 'enemy';
@@ -343,6 +346,16 @@ export interface Unit {
   hasUsedKitsuneReset?: boolean;
   lineagePhysicalDamageReductionPercent?: number;
   lineagePotentPoison?: boolean;
+  malakorEra?: 1 | 2 | 3 | 4; // Era atual de Malakor (Fase 50: 100%, 75%, 50%, 25% HP)
+  malakorOrbBonusDamagePercent?: number; // Bônus permanente de dano de Malakor por Orbes absorvidos e Era IV
+  malakorAbsorbedOrbsCount?: number; // Contador de Orbes das Eras absorvidos por Malakor
+  malakorFinalEraVulnerable?: boolean; // Era IV (<=25% HP): -20% DEF/RES permanente em Malakor
+  malakorOrbExplosionHandled?: boolean; // Evita disparar 2x o efeito de explosão ao abater um Orbe da Era
+  malakorJudgmentSealTurns?: number; // Sentença do Juízo (Malakor): 1T até detonar 100% HP Máx dividido entre heróis em 3x3
+  malakorEclipseChainPartnerId?: string; // Correntes do Eclipse (Malakor): ID do herói vinculado (inquebrável)
+  malakorEclipseChainTurns?: number; // Correntes do Eclipse (Malakor): turnos restantes do vínculo (2T, inquebrável)
+  malakorSupernovaCharging?: boolean; // Supernova do Fim: Malakor carregando para detonar no próximo turno
+  malakorLastOrbSpawnTurn?: number; // Último turno em que Malakor invocou Orbes das Eras automaticamente
 }
 
 export type ItemCategory = 'helmet' | 'chestplate' | 'leggings' | 'boots' | 'weapon' | 'accessory';

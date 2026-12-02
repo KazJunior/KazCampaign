@@ -183,6 +183,9 @@ export function calculateBaseDamage(
     if (atkBuff) {
       attackStat = Math.round(attackStat * (1 + atkBuff.value / 100));
     }
+    if (attacker.malakorOrbBonusDamagePercent && attacker.malakorOrbBonusDamagePercent > 0) {
+      attackStat = Math.round(attackStat * (1 + attacker.malakorOrbBonusDamagePercent / 100));
+    }
     const atkDebuff = attacker.statusEffects?.find((e) => e.type === 'debuff_atk' && e.duration > 0);
     if (atkDebuff) {
       attackStat = Math.round(attackStat * Math.max(0.1, 1 - (atkDebuff.value || 30) / 100));
@@ -257,6 +260,9 @@ export function calculateBaseDamage(
     if (freezingDebuff) {
       targetDef = Math.round(targetDef * (1 - (freezingDebuff.value || 20) / 100));
     }
+    if (target.malakorFinalEraVulnerable) {
+      targetDef = Math.round(targetDef * 0.80);
+    }
 
     const effectiveIgnoreRatio = Math.max(
       skill.defenseIgnoreRatio || 0,
@@ -298,6 +304,9 @@ export function calculateBaseDamage(
   const atkBuff = attacker.statusEffects?.find((e) => e.type === 'buff_atk' && e.duration > 0);
   if (atkBuff) {
     attackStat = Math.round(attackStat * (1 + atkBuff.value / 100));
+  }
+  if (attacker.malakorOrbBonusDamagePercent && attacker.malakorOrbBonusDamagePercent > 0) {
+    attackStat = Math.round(attackStat * (1 + attacker.malakorOrbBonusDamagePercent / 100));
   }
   const atkDebuff = attacker.statusEffects?.find((e) => e.type === 'debuff_atk' && e.duration > 0);
   if (atkDebuff) {
@@ -343,6 +352,9 @@ export function calculateBaseDamage(
   const freezingDebuff = target.statusEffects?.find((e) => e.type === 'freezing' && e.duration > 0);
   if (freezingDebuff) {
     targetDef = Math.round(targetDef * (1 - (freezingDebuff.value || 20) / 100));
+  }
+  if (target.malakorFinalEraVulnerable) {
+    targetDef = Math.round(targetDef * 0.80);
   }
   if (shinobiBasicGlitch.defenseIgnoreRatio > 0) {
     targetDef = Math.round(targetDef * (1 - Math.min(0.35, shinobiBasicGlitch.defenseIgnoreRatio)));

@@ -1204,6 +1204,18 @@ function buildCharacterMesh(unit: Unit): THREE.Group {
     case 'glitch_reboot_terminal':
       buildRebootTerminalMini(char);
       break;
+    case 'orbe_era_abismo':
+      buildMalakorEraOrbMini(char, 0xf97316, 0x9333ea);
+      break;
+    case 'orbe_era_sangue':
+      buildMalakorEraOrbMini(char, 0xdc2626, 0x84cc16);
+      break;
+    case 'orbe_era_vazio':
+      buildMalakorEraOrbMini(char, 0xa855f7, 0xfacc15);
+      break;
+    case 'orbe_era_caos':
+      buildMalakorEraOrbMini(char, 0xef4444, 0xfde047);
+      break;
     case 'totem_cura':
       buildTotemMini(char, 0x10b981);
       break;
@@ -6603,6 +6615,72 @@ function buildRebootTerminalMini(group: THREE.Group) {
   core.position.set(0, 0.82, 0);
   core.name = 'glitchPixelFlicker';
   group.add(core);
+}
+
+// Fase 50 (Malakor): Miniatura 3D dos Orbes das Eras (Esfera Flutuante + Anéis Giroscópicos + Fragmentos)
+function buildMalakorEraOrbMini(group: THREE.Group, primaryHex: number, secondaryHex: number) {
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: primaryHex,
+    emissive: primaryHex,
+    emissiveIntensity: 2.2,
+    roughness: 0.15,
+    metalness: 0.25,
+  });
+  const ringMat = new THREE.MeshStandardMaterial({
+    color: secondaryHex,
+    emissive: secondaryHex,
+    emissiveIntensity: 1.8,
+    roughness: 0.2,
+    metalness: 0.7,
+  });
+  const shellMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.28,
+    wireframe: true,
+  });
+
+  // Sombra / base etérea flutuante
+  const groundHalo = new THREE.Mesh(
+    new THREE.RingGeometry(0.16, 0.28, 20),
+    new THREE.MeshBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+  );
+  groundHalo.rotation.x = -Math.PI / 2;
+  groundHalo.position.y = 0.03;
+  group.add(groundHalo);
+
+  // Núcleo esférico levitante
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), coreMat);
+  core.position.set(0, 0.52, 0);
+  core.castShadow = true;
+  group.add(core);
+
+  // Casca wireframe brilhante
+  const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.27, 0), shellMat);
+  shell.position.set(0, 0.52, 0);
+  group.add(shell);
+
+  // 2 anéis giroscópicos cruzados
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.024, 8, 24), ringMat);
+  ring1.position.set(0, 0.52, 0);
+  ring1.rotation.set(Math.PI / 3, 0.2, 0);
+  ring1.name = 'glitchPixelFlicker';
+  group.add(ring1);
+
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.02, 8, 24), coreMat);
+  ring2.position.set(0, 0.52, 0);
+  ring2.rotation.set(-Math.PI / 3, 0.8, Math.PI / 4);
+  ring2.name = 'glitchPixelFlicker';
+  group.add(ring2);
+
+  // 4 cristais satélites em órbita
+  for (let i = 0; i < 4; i++) {
+    const angle = (i * Math.PI) / 2;
+    const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), ringMat);
+    shard.position.set(Math.cos(angle) * 0.36, 0.52 + (i % 2 === 0 ? 0.12 : -0.10), Math.sin(angle) * 0.36);
+    shard.name = 'glitchPixelFlicker';
+    group.add(shard);
+  }
 }
 
 

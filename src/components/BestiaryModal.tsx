@@ -611,6 +611,10 @@ function getAvatarIcon(key: string, size = 20) {
     case 'glitch_static_golem':
     case 'glitch_dead_pixel':
     case 'glitch_reboot_terminal':
+    case 'orbe_era_abismo':
+    case 'orbe_era_sangue':
+    case 'orbe_era_vazio':
+    case 'orbe_era_caos':
       return <Sparkles size={size} />;
     case 'valgar_butcher_boss':
       return <Hammer size={size} />;

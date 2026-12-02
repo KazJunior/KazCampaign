@@ -3036,6 +3036,53 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 68,
     shakeIntensity: 0.42,
   }),
+  // --- FASE 50: MALAKOR, O FIM DE TODAS AS ERAS ---
+  malakor_xadrez_caos: defVFX('malakor_xadrez_caos', 'dimensional_wave', {
+    durationMs: 900,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0x9333ea,
+    particleType: 'sparks',
+    burstCount: 44,
+    shakeIntensity: 0.30,
+  }),
+  malakor_ressonancia_orbes: defVFX('malakor_ressonancia_orbes', 'lightning_storm', {
+    durationMs: 820,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0xf97316,
+    secondaryColor: 0xa855f7,
+    particleType: 'sparks',
+    burstCount: 48,
+    shakeIntensity: 0.32,
+  }),
+  malakor_sentenca_juizo: defVFX('malakor_sentenca_juizo', 'holy_pillar', {
+    durationMs: 860,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0xfacc15,
+    secondaryColor: 0xdc2626,
+    particleType: 'stars',
+    burstCount: 42,
+    shakeIntensity: 0.34,
+  }),
+  malakor_supernova_fim: defVFX('malakor_supernova_fim', 'crimson_horizon', {
+    durationMs: 1150,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0xef4444,
+    secondaryColor: 0xfde047,
+    crater: true,
+    particleType: 'fire',
+    burstCount: 68,
+    shakeIntensity: 0.45,
+  }),
+  malakor_correntes_eclipse: defVFX('malakor_correntes_eclipse', 'chain_hook', {
+    durationMs: 780,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0xa855f7,
+    secondaryColor: 0xef4444,
+    particleType: 'sparks',
+    burstCount: 36,
+    shakeIntensity: 0.25,
+  }),
 };
 
 /**

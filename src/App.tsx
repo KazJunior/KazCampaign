@@ -50,6 +50,20 @@ import {
   addShinobiGlitch,
   SHINOBI_MOVE_GLITCH_PER_TILE,
 } from './utils/shinobiGlitch';
+import {
+  MALAKOR_ERAS,
+  MALAKOR_ORB_EXPLOSION_DAMAGE,
+  MALAKOR_MAX_ACTIVE_ORBS,
+  isMalakorBoss,
+  isMalakorEraOrb,
+  getMalakorEraForOrbType,
+  getMalakorCurrentEra,
+  findMalakorOrbSpawnTiles,
+  computeOrbMoveTowardMalakor,
+  computeSupernovaLineOfSight,
+  computeResonanceLaserTiles,
+  computeChaosCheckerboardTiles,
+} from './utils/malakorEras';
 import { LEVELS, getLevelById, createTrainingLevel, isTileInClockHands } from './data/levels';
 import { DEFAULT_CLASS_LINEAGES } from './data/lineages';
 import { createPlayerUnit, CLASS_DEFINITIONS, CLASS_UNLOCK_CONDITIONS, INITIAL_CLASSES, getMaxCompletedLevel, normalizeClassId, sanitizeAdventurePartyClasses, sanitizeUnlockedClasses, sanitizePartyClasses, isMeleeClassForSecretUnlock, isMageClassForSecretUnlock, checkChallengeClassUnlocks } from './data/units';
@@ -780,10 +794,12 @@ export function App() {
   const [isGlitchVisualActive, setIsGlitchVisualActive] = useState(false);
   const [isShinobiUltBannerActive, setIsShinobiUltBannerActive] = useState(false);
   const [isBsodBannerActive, setIsBsodBannerActive] = useState(false);
+  const [malakorEraBanner, setMalakorEraBanner] = useState<{ title: string; subtitle: string; quote: string; accentColor: string } | null>(null);
   const glitchRiftBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const glitchVisualTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shinobiUltBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bsodBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const malakorEraBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const kernelPanicTickCountRef = useRef<number>(0);
 
   const [showObjectives, setShowObjectives] = useState(false);
@@ -955,6 +971,7 @@ export function App() {
     setIsGlitchVisualActive(false);
     setIsShinobiUltBannerActive(false);
     setIsBsodBannerActive(false);
+    setMalakorEraBanner(null);
     kernelPanicTickCountRef.current = 0;
 
     if (lvlConfig.id === 110) {
@@ -2658,6 +2675,169 @@ export function App() {
   // Mecânica da Fase 45 (Destruição de Cristal) & Fase 210 (Destruição do Terminal de Reinicialização do BSOD)
   const checkAndTriggerCrystalDestruction = useCallback(
     async (candidateUnits: Unit[]): Promise<{ didTrigger: boolean; updatedUnits: Unit[] }> => {
+      // Fase 50 (Malakor — Panteão dos Orbes das Eras): explosão fixa de 300 Dano Verdadeiro por Orbe destruído + transições das 4 Eras
+      if (currentLevel?.id === 50) {
+        let nextUnits = [...candidateUnits];
+        let didMalakorTrigger = false;
+        const newlyDestroyedOrbs = nextUnits.filter(
+          (u) => isMalakorEraOrb(u) && (u.isDead || u.currentHp <= 0) && !u.malakorOrbExplosionHandled
+        );
+
+        if (newlyDestroyedOrbs.length > 0) {
+          didMalakorTrigger = true;
+          const destroyedIds = new Set(newlyDestroyedOrbs.map((o) => o.id));
+          nextUnits = nextUnits.map((u) =>
+            destroyedIds.has(u.id) ? { ...u, isDead: true, currentHp: 0, malakorOrbExplosionHandled: true } : u
+          );
+
+          for (const deadOrb of newlyDestroyedOrbs) {
+            const orbEra = getMalakorEraForOrbType(deadOrb.monsterTypeId);
+            const eraCfg = MALAKOR_ERAS[orbEra];
+            soundManager.playMagicSpell();
+            soundManager.playUpgrade();
+            addFloatingNumber(deadOrb.x, deadOrb.y, `💥 ${eraCfg.orbName} Destruído!`, 'status', eraCfg.accentColor);
+
+            // Dano Verdadeiro fixo de 300 em Malakor
+            const malakorIdx = nextUnits.findIndex((u) => isMalakorBoss(u) && !u.isDead && u.currentHp > 0);
+            if (malakorIdx >= 0) {
+              const m = nextUnits[malakorIdx];
+              const nextMalakorHp = Math.max(0, m.currentHp - MALAKOR_ORB_EXPLOSION_DAMAGE);
+              const malakorDied = nextMalakorHp === 0;
+              nextUnits[malakorIdx] = { ...m, currentHp: nextMalakorHp, isDead: malakorDied };
+              addFloatingNumber(m.x, m.y, `-${MALAKOR_ORB_EXPLOSION_DAMAGE} Explosão do Orbe (Verdadeiro)!`, 'magical', '#FACC15');
+              if (malakorDied) {
+                soundManager.playDeath();
+                if (boardRef.current) await boardRef.current.playDeathAnimation(m.id);
+              }
+            }
+
+            // Recompensa temática da Era para a equipe
+            const reduceUnitCooldowns = (u: Unit): Unit => ({
+              ...u,
+              skills: u.skills.map((sk) =>
+                sk.requiredSkillUses && sk.requiredSkillUses > 0
+                  ? sk
+                  : { ...sk, currentCooldown: Math.max(0, (sk.currentCooldown || 0) - 1) }
+              ),
+            });
+
+            const activeKillerId = selectedUnitId;
+            nextUnits = nextUnits.map((u) => {
+              if (u.faction !== 'player' || u.isDead) return u;
+              let updatedHero = u;
+              if (eraCfg.destroyHealPartyPct && eraCfg.destroyHealPartyPct > 0) {
+                const healAmt = Math.max(1, Math.round(u.maxHp * eraCfg.destroyHealPartyPct));
+                const nextHp = Math.min(u.maxHp, u.currentHp + healAmt);
+                if (nextHp > u.currentHp) {
+                  addFloatingNumber(u.x, u.y, `+${nextHp - u.currentHp} HP (Orbe Sangue)`, 'healing', '#56E59A');
+                }
+                updatedHero = { ...updatedHero, currentHp: nextHp };
+              }
+              if (eraCfg.destroyPartyAtkBuffPct && eraCfg.destroyPartyAtkBuffPct > 0) {
+                const nextEffs = [
+                  ...(updatedHero.statusEffects || []).filter((e) => e.type !== 'buff_atk'),
+                  { type: 'buff_atk' as const, duration: 2, value: eraCfg.destroyPartyAtkBuffPct, appliedTurn: turnNumberRef.current },
+                ];
+                addFloatingNumber(u.x, u.y, `+${eraCfg.destroyPartyAtkBuffPct}% Dano (Orbe Vazio)!`, 'status', '#C084FC');
+                updatedHero = { ...updatedHero, statusEffects: nextEffs };
+              }
+              if (eraCfg.destroyReduceAllPartyCooldowns) {
+                updatedHero = reduceUnitCooldowns(updatedHero);
+                addFloatingNumber(u.x, u.y, '⏳ -1T Recargas (Orbe Caos)!', 'status', '#38BDF8');
+              } else if (activeKillerId && u.id === activeKillerId) {
+                updatedHero = reduceUnitCooldowns(updatedHero);
+                addFloatingNumber(u.x, u.y, '⏳ -1T Recargas (Orbe)!', 'status', '#38BDF8');
+              }
+              return updatedHero;
+            });
+          }
+        }
+
+        // Verifica se Malakor morreu -> elimina Orbes restantes e limpa marcações da arena
+        const malakorUnit = nextUnits.find((u) => isMalakorBoss(u));
+        if (malakorUnit && (malakorUnit.isDead || malakorUnit.currentHp <= 0)) {
+          const strayOrbs = nextUnits.filter((u) => isMalakorEraOrb(u) && !u.isDead);
+          if (strayOrbs.length > 0) {
+            didMalakorTrigger = true;
+            nextUnits = nextUnits.map((u) =>
+              isMalakorEraOrb(u) ? { ...u, isDead: true, currentHp: 0, malakorOrbExplosionHandled: true } : u
+            );
+          }
+          setGrid((prevGrid) => {
+            const cleared = prevGrid.map((row) =>
+              row.map((cell) =>
+                cell.malakorChaosTileTurns || cell.malakorSupernovaDangerTurns || cell.malakorSupernovaSafeTurns
+                  ? { ...cell, malakorChaosTileTurns: undefined, malakorSupernovaDangerTurns: undefined, malakorSupernovaSafeTurns: undefined }
+                  : cell
+              )
+            );
+            gridRef.current = cleared;
+            return cleared;
+          });
+        } else if (malakorUnit && !malakorUnit.isDead && malakorUnit.currentHp > 0) {
+          // Transição automática de Era (75% -> Era II, 50% -> Era III, 25% -> Era IV)
+          const prevEra = malakorUnit.malakorEra || 1;
+          const nextEra = getMalakorCurrentEra(malakorUnit);
+          if (nextEra > prevEra) {
+            didMalakorTrigger = true;
+            const eraCfg = MALAKOR_ERAS[nextEra];
+            const enterFinalEra = nextEra === 4 && !malakorUnit.malakorFinalEraVulnerable;
+            nextUnits = nextUnits.map((u) =>
+              u.id === malakorUnit.id
+                ? {
+                    ...u,
+                    malakorEra: nextEra,
+                    bossPhase: nextEra,
+                    malakorFinalEraVulnerable: enterFinalEra ? true : u.malakorFinalEraVulnerable,
+                    malakorOrbBonusDamagePercent: enterFinalEra
+                      ? (u.malakorOrbBonusDamagePercent || 0) + 15
+                      : u.malakorOrbBonusDamagePercent,
+                    malakorLastOrbSpawnTurn: turnNumberRef.current,
+                  }
+                : u
+            );
+
+            soundManager.playVictory();
+            setMalakorEraBanner({
+              title: eraCfg.title,
+              subtitle: eraCfg.subtitle,
+              quote: eraCfg.quote,
+              accentColor: eraCfg.accentColor,
+            });
+            if (malakorEraBannerTimerRef.current) clearTimeout(malakorEraBannerTimerRef.current);
+            malakorEraBannerTimerRef.current = setTimeout(() => setMalakorEraBanner(null), 4200);
+            addFloatingNumber(malakorUnit.x, malakorUnit.y, `👑 ${eraCfg.title}!`, 'status', eraCfg.accentColor);
+            if (enterFinalEra) {
+              addFloatingNumber(malakorUnit.x, malakorUnit.y, '🔥 FORMA VERDADEIRA (-20% DEF/RES • +15% Dano)!', 'status', '#EF4444');
+            }
+
+            // Invoca os Orbes da nova Era (2 nas Eras II/III, 3 na Era IV, teto 3 ativos)
+            const livingOrbsCount = nextUnits.filter((u) => isMalakorEraOrb(u) && !u.isDead).length;
+            const desiredCount = nextEra === 4 ? 3 : 2;
+            const toSpawn = Math.min(desiredCount, Math.max(0, MALAKOR_MAX_ACTIVE_ORBS - livingOrbsCount));
+            if (toSpawn > 0 && gridRef.current) {
+              const spawnPts = findMalakorOrbSpawnTiles(gridRef.current, nextUnits, malakorUnit, toSpawn);
+              spawnPts.forEach((pt, idx) => {
+                const orbUnit = createMonsterUnit(
+                  eraCfg.orbTypeId,
+                  `enemy_${eraCfg.orbTypeId}_${Date.now()}_${idx}`,
+                  pt.x,
+                  pt.y,
+                  0
+                );
+                nextUnits.push(orbUnit);
+                addFloatingNumber(pt.x, pt.y, `🔮 ${eraCfg.orbName}!`, 'status', eraCfg.accentColor);
+              });
+            }
+          }
+        }
+
+        if (didMalakorTrigger) {
+          setUnits(nextUnits);
+          return { didTrigger: true, updatedUnits: nextUnits };
+        }
+      }
+
       // Fase Secreta 210: Terminal de Reinicialização destruído desliga o Kernel Panic (BSOD) e Atordoa/Vulnerabiliza o Núcleo Null-0
       if (currentLevel?.id === 210) {
         const hasKernelPanicActive = Boolean(
@@ -9500,6 +9680,357 @@ export function App() {
           break;
         }
 
+        // Orbes das Eras (Fase 50 — Malakor): avançam 2 casas/turno em direção a Malakor; ao encostar, Malakor absorve!
+        if (isMalakorEraOrb(freshMonster)) {
+          const livingMalakor = currentUnits.find((u) => isMalakorBoss(u) && !u.isDead && u.currentHp > 0);
+          if (!livingMalakor) {
+            currentUnits = currentUnits.map((u) =>
+              u.id === freshMonster.id ? { ...u, isDead: true, currentHp: 0, malakorOrbExplosionHandled: true } : u
+            );
+            setUnits([...currentUnits]);
+            break;
+          }
+
+          const nextPos = computeOrbMoveTowardMalakor(gridRef.current || grid, currentUnits, freshMonster, livingMalakor, 2);
+          if (nextPos.x !== freshMonster.x || nextPos.y !== freshMonster.y) {
+            if (boardRef.current) {
+              await boardRef.current.playMoveAnimation(freshMonster.id, freshMonster.x, freshMonster.y, nextPos.x, nextPos.y);
+            }
+            soundManager.playStep();
+            currentUnits = currentUnits.map((u) =>
+              u.id === freshMonster.id ? { ...u, x: nextPos.x, y: nextPos.y } : u
+            );
+            setUnits([...currentUnits]);
+            await new Promise((r) => setTimeout(r, 180 * delayMult));
+          }
+
+          const distToBoss = Math.abs(nextPos.x - livingMalakor.x) + Math.abs(nextPos.y - livingMalakor.y);
+          if (distToBoss <= 1) {
+            const orbEra = getMalakorEraForOrbType(freshMonster.monsterTypeId);
+            const eraCfg = MALAKOR_ERAS[orbEra];
+            soundManager.playHeal();
+            soundManager.playMagicSpell();
+            if (boardRef.current) {
+              await boardRef.current.playDeathAnimation(freshMonster.id);
+            }
+            addFloatingNumber(livingMalakor.x, livingMalakor.y, `🔮 ABSORVEU ${eraCfg.orbName}!`, 'status', eraCfg.accentColor);
+            addFloatingNumber(livingMalakor.x, livingMalakor.y, `+${eraCfg.absorbHeal} HP • +${eraCfg.absorbDamageBonusPct}% Dano Perm.!`, 'healing', '#56E59A');
+            if (eraCfg.absorbShield > 0) {
+              addFloatingNumber(livingMalakor.x, livingMalakor.y, `+${eraCfg.absorbShield} Escudo`, 'shield', '#38BDF8');
+            }
+
+            currentUnits = currentUnits.map((u) => {
+              if (u.id === freshMonster.id) {
+                return { ...u, isDead: true, currentHp: 0, malakorOrbExplosionHandled: true };
+              }
+              if (u.id === livingMalakor.id) {
+                let nextEffs = [...(u.statusEffects || [])];
+                if (eraCfg.absorbShield > 0) {
+                  nextEffs = [
+                    ...nextEffs.filter((e) => e.type !== 'shield'),
+                    { type: 'shield' as const, duration: 2, value: eraCfg.absorbShield, appliedTurn: turnNumberRef.current },
+                  ];
+                }
+                return {
+                  ...u,
+                  currentHp: Math.min(u.maxHp, u.currentHp + eraCfg.absorbHeal),
+                  malakorAbsorbedOrbsCount: (u.malakorAbsorbedOrbsCount || 0) + 1,
+                  malakorOrbBonusDamagePercent: (u.malakorOrbBonusDamagePercent || 0) + eraCfg.absorbDamageBonusPct,
+                  statusEffects: nextEffs,
+                };
+              }
+              return u;
+            });
+
+            // Penalidade temática extra da Era ao absorver
+            if (eraCfg.absorbBurnNearbyHeroes) {
+              currentUnits = currentUnits.map((u) => {
+                if (u.faction === 'player' && !u.isDead && !u.isUntargetable && Math.max(Math.abs(u.x - livingMalakor.x), Math.abs(u.y - livingMalakor.y)) <= 3) {
+                  const canBurn = !u.statusEffects?.some((e) => e.type === 'immune' || e.type === 'immune_burn_poison') && !u.lineageBurnImmune;
+                  if (canBurn) {
+                    addFloatingNumber(u.x, u.y, '🔥 Sangue Ardente (Orbe Absorvido)!', 'status', '#F97316');
+                    return {
+                      ...u,
+                      statusEffects: [
+                        ...(u.statusEffects || []).filter((e) => e.type !== 'burn'),
+                        { type: 'burn' as const, duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+                      ],
+                    };
+                  }
+                }
+                return u;
+              });
+            }
+            if (eraCfg.absorbSilenceNearestHero) {
+              const nearestHero = currentUnits
+                .filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable)
+                .sort((a, b) => (Math.abs(a.x - livingMalakor.x) + Math.abs(a.y - livingMalakor.y)) - (Math.abs(b.x - livingMalakor.x) + Math.abs(b.y - livingMalakor.y)))[0];
+              if (nearestHero && !nearestHero.lineageCrowdControlImmunity) {
+                addFloatingNumber(nearestHero.x, nearestHero.y, '🔇 Silenciado (Orbe do Vazio)!', 'status', '#A855F7');
+                currentUnits = currentUnits.map((u) =>
+                  u.id === nearestHero.id
+                    ? {
+                        ...u,
+                        statusEffects: [
+                          ...(u.statusEffects || []).filter((e) => e.type !== 'silence'),
+                          { type: 'silence' as const, duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+                        ],
+                      }
+                    : u
+                );
+              }
+            }
+
+            setUnits([...currentUnits]);
+            await new Promise((r) => setTimeout(r, 320 * delayMult));
+          }
+          break;
+        }
+
+        // Malakor (Fase 50): Detonações tardias (Xadrez do Caos, Sentença do Juízo 100%÷N, Supernova LoS) + Invocação passiva de Orbes
+        if (isMalakorBoss(freshMonster)) {
+          const replicateEclipseChainDamage = async (victimId: string, dmgTaken: number) => {
+            if (dmgTaken <= 0) return;
+            const victim = currentUnits.find((u) => u.id === victimId);
+            if (!victim || !victim.malakorEclipseChainPartnerId || (victim.malakorEclipseChainTurns || 0) <= 0) return;
+            const partner = currentUnits.find((u) => u.id === victim.malakorEclipseChainPartnerId && !u.isDead);
+            if (!partner) return;
+            const sharedDmg = Math.max(1, Math.round(dmgTaken * 0.35));
+            let pNextHp = Math.max(0, partner.currentHp - sharedDmg);
+            let pUsedPhoenix = false;
+            if (pNextHp === 0 && (partner.lineagePhoenixRevive || partner.lineagePhoenixRevive1Hp) && !partner.hasUsedPhoenixRevive) {
+              pNextHp = 1;
+              pUsedPhoenix = true;
+              soundManager.playHeal();
+              addFloatingNumber(partner.x, partner.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+            }
+            addFloatingNumber(partner.x, partner.y, `⛓️ -${sharedDmg} (Corrente do Eclipse 35%)`, 'magical', '#C084FC');
+            if (pNextHp === 0) {
+              soundManager.playDeath();
+              if (boardRef.current) await boardRef.current.playDeathAnimation(partner.id);
+            }
+            currentUnits = currentUnits.map((u) =>
+              u.id === partner.id
+                ? {
+                    ...u,
+                    currentHp: pNextHp,
+                    isDead: pNextHp === 0,
+                    statusEffects: pNextHp === 0 ? [] : u.statusEffects,
+                    hasUsedPhoenixRevive: pUsedPhoenix ? true : u.hasUsedPhoenixRevive,
+                  }
+                : u
+            );
+          };
+
+          // 1) Detonação do Xadrez do Caos
+          const activeMalakorGrid = gridRef.current || grid;
+          const hasChaosTiles = activeMalakorGrid.some((row) => row.some((c) => (c.malakorChaosTileTurns || 0) > 0));
+          if (hasChaosTiles) {
+            soundManager.playMagicSpell();
+            addFloatingNumber(freshMonster.x, freshMonster.y, '♟️ XADREZ DO CAOS DETONADO!', 'status', '#EF4444');
+            const chaosSkill = SKILLS.malakor_xadrez_caos;
+            const heroesNow = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
+            for (const h of heroesNow) {
+              const tile = activeMalakorGrid[h.y]?.[h.x];
+              if (tile && (tile.malakorChaosTileTurns || 0) > 0) {
+                const res = rollActualDamage(freshMonster, h, chaosSkill);
+                let dmg = res.finalDamage;
+                let hEffs = [...(h.statusEffects || [])];
+                for (let i = 0; i < hEffs.length; i++) {
+                  if (hEffs[i].type === 'shield' && hEffs[i].value > 0) {
+                    const abs = Math.min(hEffs[i].value, dmg);
+                    hEffs[i].value -= abs;
+                    dmg -= abs;
+                    addFloatingNumber(h.x, h.y, `-${abs} (Escudo)`, 'shield', '#38BDF8');
+                    if (dmg === 0) break;
+                  }
+                }
+                hEffs = hEffs.filter((e) => e.type !== 'shield' || e.value > 0);
+                if (!h.lineageCrowdControlImmunity && !hEffs.some((e) => e.type === 'immune' && e.duration > 0)) {
+                  hEffs = [...hEffs.filter((e) => e.type !== 'silence'), { type: 'silence' as const, duration: 1, value: 1, appliedTurn: turnNumberRef.current }];
+                  addFloatingNumber(h.x, h.y, '🔇 Silenciado (Xadrez)!', 'status', '#A855F7');
+                }
+                let nextHp = Math.max(0, h.currentHp - dmg);
+                let usedPhoenix = false;
+                if (nextHp === 0 && (h.lineagePhoenixRevive || h.lineagePhoenixRevive1Hp) && !h.hasUsedPhoenixRevive) {
+                  nextHp = 1;
+                  usedPhoenix = true;
+                  addFloatingNumber(h.x, h.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+                }
+                if (dmg > 0) addFloatingNumber(h.x, h.y, `-${dmg} (Xadrez do Caos)`, 'magical', '#EF4444');
+                if (nextHp === 0) {
+                  soundManager.playDeath();
+                  if (boardRef.current) await boardRef.current.playDeathAnimation(h.id);
+                }
+                currentUnits = currentUnits.map((u) =>
+                  u.id === h.id ? { ...u, currentHp: nextHp, isDead: nextHp === 0, statusEffects: nextHp === 0 ? [] : hEffs, hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive } : u
+                );
+                await replicateEclipseChainDamage(h.id, dmg);
+              } else {
+                addFloatingNumber(h.x, h.y, '✨ Padrão Decifrado (+15% Dano 1T)!', 'status', '#34D399');
+                currentUnits = currentUnits.map((u) =>
+                  u.id === h.id
+                    ? { ...u, statusEffects: [...(u.statusEffects || []).filter((e) => e.type !== 'buff_atk'), { type: 'buff_atk' as const, duration: 1, value: 15, appliedTurn: turnNumberRef.current }] }
+                    : u
+                );
+              }
+            }
+            setGrid((prevGrid) => {
+              const cleared = prevGrid.map((row) => row.map((c) => (c.malakorChaosTileTurns ? { ...c, malakorChaosTileTurns: undefined } : c)));
+              gridRef.current = cleared;
+              return cleared;
+            });
+            setUnits([...currentUnits]);
+            await new Promise((r) => setTimeout(r, 320 * delayMult));
+          }
+
+          // 2) Detonação da Sentença do Juízo (100% HP Máx Verdadeiro dividido pelos heróis em 3x3; sozinho = 100% fatal!)
+          const sealedUnit = currentUnits.find((u) => u.faction === 'player' && !u.isDead && (u.malakorJudgmentSealTurns || 0) > 0);
+          if (sealedUnit) {
+            const participants = currentUnits.filter(
+              (u) =>
+                u.faction === 'player' &&
+                !u.isDead &&
+                !u.isUntargetable &&
+                Math.max(Math.abs(u.x - sealedUnit.x), Math.abs(u.y - sealedUnit.y)) <= 1
+            );
+            const count = Math.max(1, participants.length);
+            const shareRatio = 1.0 / count;
+            const sharePct = Math.round(shareRatio * 100);
+            soundManager.playMagicSpell();
+            if (boardRef.current) {
+              await boardRef.current.playAttackAnimation(freshMonster.id, sealedUnit.id, 'magical', 1, SKILLS.malakor_sentenca_juizo);
+            }
+            addFloatingNumber(
+              sealedUnit.x,
+              sealedUnit.y,
+              count === 1 ? '⚖️ SENTENÇA FATAL (100% HP — NINGUÉM DIVIDIU!)' : `⚖️ Sentença Dividida (${count} heróis • ${sharePct}% HP cada)!`,
+              'status',
+              count === 1 ? '#EF4444' : '#FACC15'
+            );
+            for (const p of participants) {
+              const freshP = currentUnits.find((u) => u.id === p.id);
+              if (!freshP || freshP.isDead) continue;
+              const isImmuneAll = freshP.statusEffects?.some((e) => e.type === 'immune' && e.duration > 0);
+              const trueDmg = isImmuneAll ? 0 : Math.max(1, Math.round(freshP.maxHp * shareRatio));
+              let nextHp = Math.max(0, freshP.currentHp - trueDmg);
+              let usedPhoenix = false;
+              if (nextHp === 0 && (freshP.lineagePhoenixRevive || freshP.lineagePhoenixRevive1Hp) && !freshP.hasUsedPhoenixRevive) {
+                nextHp = 1;
+                usedPhoenix = true;
+                addFloatingNumber(freshP.x, freshP.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+              }
+              if (trueDmg > 0) addFloatingNumber(freshP.x, freshP.y, `-${trueDmg} (Juízo Verdadeiro)`, 'magical', '#F43F5E');
+              if (nextHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) await boardRef.current.playDeathAnimation(freshP.id);
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === freshP.id
+                  ? {
+                      ...u,
+                      currentHp: nextHp,
+                      isDead: nextHp === 0,
+                      malakorJudgmentSealTurns: 0,
+                      statusEffects: nextHp === 0 ? [] : u.statusEffects,
+                      hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive,
+                    }
+                  : u
+              );
+            }
+            currentUnits = currentUnits.map((u) => (u.malakorJudgmentSealTurns ? { ...u, malakorJudgmentSealTurns: 0 } : u));
+            setUnits([...currentUnits]);
+            await new Promise((r) => setTimeout(r, 340 * delayMult));
+          }
+
+          // 3) Detonação da Supernova do Fim (Cobertura real atrás dos Pilares/Altares)
+          if (freshMonster.malakorSupernovaCharging) {
+            const supGrid = gridRef.current || grid;
+            soundManager.playVictory();
+            soundManager.playMagicSpell();
+            addFloatingNumber(freshMonster.x, freshMonster.y, '☀️ SUPERNOVA DO FIM DETONADA!', 'status', '#EF4444');
+            const supSkill = SKILLS.malakor_supernova_fim;
+            if (boardRef.current) {
+              await boardRef.current.playAttackAnimation(freshMonster.id, freshMonster.id, 'magical', 4, supSkill);
+            }
+            const heroesNow = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
+            for (const h of heroesNow) {
+              const tile = supGrid[h.y]?.[h.x];
+              if (tile && (tile.malakorSupernovaSafeTurns || 0) > 0) {
+                addFloatingNumber(h.x, h.y, '🛡️ Protegido pelo Pilar! (0 Dano)', 'status', '#34D399');
+                continue;
+              }
+              const res = rollActualDamage(freshMonster, h, supSkill);
+              const dmg = res.finalDamage;
+              let nextHp = Math.max(0, h.currentHp - dmg);
+              let usedPhoenix = false;
+              if (nextHp === 0 && (h.lineagePhoenixRevive || h.lineagePhoenixRevive1Hp) && !h.hasUsedPhoenixRevive) {
+                nextHp = 1;
+                usedPhoenix = true;
+                addFloatingNumber(h.x, h.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+              }
+              addFloatingNumber(h.x, h.y, `-${dmg} (Supernova — Sem Cobertura!)`, 'magical', '#EF4444');
+              if (nextHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) await boardRef.current.playDeathAnimation(h.id);
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === h.id ? { ...u, currentHp: nextHp, isDead: nextHp === 0, statusEffects: nextHp === 0 ? [] : u.statusEffects, hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive } : u
+              );
+              await replicateEclipseChainDamage(h.id, dmg);
+            }
+            setGrid((prevGrid) => {
+              const cleared = prevGrid.map((row) =>
+                row.map((c) =>
+                  c.malakorSupernovaDangerTurns || c.malakorSupernovaSafeTurns
+                    ? { ...c, malakorSupernovaDangerTurns: undefined, malakorSupernovaSafeTurns: undefined }
+                    : c
+                )
+              );
+              gridRef.current = cleared;
+              return cleared;
+            });
+            currentUnits = currentUnits.map((u) =>
+              u.id === freshMonster.id ? { ...u, malakorSupernovaCharging: false } : u
+            );
+            setUnits([...currentUnits]);
+            await new Promise((r) => setTimeout(r, 380 * delayMult));
+            break;
+          }
+
+          // 4) Passiva Automática do Panteão: invoca 2 Orbes da Era atual no Turno 1 e a cada 3 turnos (teto 3 Orbes vivos)
+          const lastOrbSpawn = freshMonster.malakorLastOrbSpawnTurn ?? -99;
+          if (turnNumberRef.current - lastOrbSpawn >= 3) {
+            const livingOrbs = currentUnits.filter((u) => isMalakorEraOrb(u) && !u.isDead).length;
+            const toSpawn = Math.min(2, Math.max(0, MALAKOR_MAX_ACTIVE_ORBS - livingOrbs));
+            if (toSpawn > 0) {
+              const curEra = getMalakorCurrentEra(freshMonster);
+              const eraCfg = MALAKOR_ERAS[curEra];
+              const spawnPts = findMalakorOrbSpawnTiles(gridRef.current || grid, currentUnits, freshMonster, toSpawn);
+              if (spawnPts.length > 0) {
+                spawnPts.forEach((pt, idx) => {
+                  const orbUnit = createMonsterUnit(
+                    eraCfg.orbTypeId,
+                    `enemy_${eraCfg.orbTypeId}_${Date.now()}_${idx}`,
+                    pt.x,
+                    pt.y,
+                    0
+                  );
+                  currentUnits.push(orbUnit);
+                  addFloatingNumber(pt.x, pt.y, `🔮 ${eraCfg.orbName}!`, 'status', eraCfg.accentColor);
+                });
+                currentUnits = currentUnits.map((u) =>
+                  u.id === freshMonster.id ? { ...u, malakorLastOrbSpawnTurn: turnNumberRef.current } : u
+                );
+                freshMonster = currentUnits.find((u) => u.id === freshMonster.id) || freshMonster;
+                soundManager.playMagicSpell();
+                setUnits([...currentUnits]);
+                await new Promise((r) => setTimeout(r, 240 * delayMult));
+              }
+            }
+          }
+        }
+
         // Boss Threshold Skill (50% HP): Ativa no turno posterior a suas vidas chegarem a 50%, exatamente 1 vez por combate
         const isBossThresholdReady =
           freshMonster.isBoss &&
@@ -10072,8 +10603,9 @@ export function App() {
             soundManager.playShield();
             addFloatingNumber(freshMonster.x, freshMonster.y, '🛡️ +450 Escudo Kernel & +15% Overclock!', 'shield', '#06B6D4');
           } else {
-            // Fase 50: Malakor (cronos_abissal) - 220% de dano mágico em todos ignorando escudos + Stun de 2 turnos no alvo de maior ataque
-            addFloatingNumber(freshMonster.x, freshMonster.y, '⌛ COLAPSO TEMPORAL ETERNO (220% Direto)!', 'status', '#B91C1C');
+            // Fase 50: Malakor (cronos_abissal) — Suprema 50% HP: Colapso das Eras (210% MAG global ignorando escudos + Lentidão 1T)
+            addFloatingNumber(freshMonster.x, freshMonster.y, '🌌 COLAPSO DAS ERAS (210% Direto + Lentidão)!', 'status', '#A855F7');
+            soundManager.playVictory();
             soundManager.playMagicSpell();
 
             for (const target of livingPlayers) {
@@ -10082,11 +10614,25 @@ export function App() {
               }
               const res = rollActualDamage(freshMonster, target, bossSkill);
               const actualDmg = res.finalDamage;
-              addFloatingNumber(target.x, target.y, 'Perfurou Escudos!', 'status', '#EF4444');
+              addFloatingNumber(target.x, target.y, 'Perfurou Escudos!', 'status', '#A855F7');
 
-              const newHp = Math.max(0, target.currentHp - actualDmg);
+              let newHp = Math.max(0, target.currentHp - actualDmg);
+              let usedPhoenix = false;
+              if (newHp === 0 && (target.lineagePhoenixRevive || target.lineagePhoenixRevive1Hp) && !target.hasUsedPhoenixRevive) {
+                newHp = 1;
+                usedPhoenix = true;
+                addFloatingNumber(target.x, target.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+              }
               if (actualDmg > 0) {
                 addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#F43F5E');
+              }
+              let nextEffs = [...(target.statusEffects || [])];
+              if (newHp > 0 && !target.lineageCrowdControlImmunity && !nextEffs.some((e) => e.type === 'immune' && e.duration > 0)) {
+                nextEffs = [
+                  ...nextEffs.filter((e) => e.type !== 'slow'),
+                  { type: 'slow' as const, duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+                ];
+                addFloatingNumber(target.x, target.y, '❄️ Lentidão (1T)!', 'status', '#60A5FA');
               }
               if (newHp === 0) {
                 soundManager.playDeath();
@@ -10095,27 +10641,10 @@ export function App() {
                 }
               }
               currentUnits = currentUnits.map((u) =>
-                u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0 } : u
+                u.id === target.id
+                  ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: newHp === 0 ? [] : nextEffs, hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive }
+                  : u
               );
-            }
-
-            // Stun por 2 turnos no jogador com maior ataque/poder mágico
-            const highestDpsPlayer = livingPlayers.slice().sort((a, b) =>
-              Math.max(b.atk, b.mag) - Math.max(a.atk, a.mag)
-            )[0];
-
-            if (highestDpsPlayer) {
-              const updatedDps = currentUnits.find((u) => u.id === highestDpsPlayer.id);
-              if (updatedDps && !updatedDps.isDead) {
-                const currentEffects = [
-                  ...(updatedDps.statusEffects || []).filter((e) => e.type !== 'stun'),
-                  { type: 'stun' as const, duration: 2, value: 1, appliedTurn: turnNumberRef.current },
-                ];
-                addFloatingNumber(updatedDps.x, updatedDps.y, '⏳ Estase Temporal (Atordoado 2T)!', 'status', '#FACC15');
-                currentUnits = currentUnits.map((u) =>
-                  u.id === updatedDps.id ? { ...u, statusEffects: currentEffects } : u
-                );
-              }
             }
           }
 
@@ -10239,7 +10768,216 @@ export function App() {
                 skill.targetType === 'ally' ||
                 freshTarget.faction === 'enemy');
 
-            if (isSupportAction) {
+            const isMalakorUniqueSkill = Boolean(
+              skill &&
+                (skill.id === 'malakor_xadrez_caos' ||
+                  skill.id === 'malakor_ressonancia_orbes' ||
+                  skill.id === 'malakor_sentenca_juizo' ||
+                  skill.id === 'malakor_supernova_fim' ||
+                  skill.id === 'malakor_correntes_eclipse')
+            );
+
+            if (isMalakorUniqueSkill && skill) {
+              soundManager.playMagicSpell();
+              const propagateEclipseDamage = async (victimId: string, dmgDealt: number) => {
+                if (dmgDealt <= 0) return;
+                const victim = currentUnits.find((u) => u.id === victimId);
+                if (!victim || !victim.malakorEclipseChainPartnerId || (victim.malakorEclipseChainTurns || 0) <= 0) return;
+                const partner = currentUnits.find((u) => u.id === victim.malakorEclipseChainPartnerId && !u.isDead);
+                if (!partner) return;
+                const shared = Math.max(1, Math.round(dmgDealt * 0.35));
+                let pHp = Math.max(0, partner.currentHp - shared);
+                let pPhoenix = false;
+                if (pHp === 0 && (partner.lineagePhoenixRevive || partner.lineagePhoenixRevive1Hp) && !partner.hasUsedPhoenixRevive) {
+                  pHp = 1;
+                  pPhoenix = true;
+                  addFloatingNumber(partner.x, partner.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+                }
+                addFloatingNumber(partner.x, partner.y, `⛓️ -${shared} (Corrente do Eclipse 35%)`, 'magical', '#C084FC');
+                if (pHp === 0) {
+                  soundManager.playDeath();
+                  if (boardRef.current) await boardRef.current.playDeathAnimation(partner.id);
+                }
+                currentUnits = currentUnits.map((u) =>
+                  u.id === partner.id
+                    ? { ...u, currentHp: pHp, isDead: pHp === 0, statusEffects: pHp === 0 ? [] : u.statusEffects, hasUsedPhoenixRevive: pPhoenix ? true : u.hasUsedPhoenixRevive }
+                    : u
+                );
+              };
+
+              if (skill.id === 'malakor_xadrez_caos') {
+                if (boardRef.current) {
+                  await boardRef.current.playAttackAnimation(freshAttacker.id, freshAttacker.id, 'magical', 2, skill);
+                }
+                const parity = (turnNumberRef.current % 2) as 0 | 1;
+                const activeG = gridRef.current || grid;
+                const chaosKeys = computeChaosCheckerboardTiles(activeG, parity);
+                setGrid((prevGrid) => {
+                  const marked = prevGrid.map((row, ry) =>
+                    row.map((cell, rx) =>
+                      chaosKeys.has(`${rx},${ry}`) ? { ...cell, malakorChaosTileTurns: 1 } : { ...cell, malakorChaosTileTurns: undefined }
+                    )
+                  );
+                  gridRef.current = marked;
+                  return marked;
+                });
+                addFloatingNumber(freshAttacker.x, freshAttacker.y, '♟️ XADREZ DO CAOS! Pise fora das casas marcadas!', 'status', '#EF4444');
+              } else if (skill.id === 'malakor_ressonancia_orbes') {
+                const activeG = gridRef.current || grid;
+                const aliveOrbs = currentUnits.filter((u) => isMalakorEraOrb(u) && !u.isDead);
+                let beamTargets = aliveOrbs.map((o) => ({ x: o.x, y: o.y }));
+                if (beamTargets.length === 0) {
+                  // Fallback para os Altares (shrine) do mapa da Fase 50 quando não há Orbes vivos
+                  const shrinePts: Point[] = [];
+                  for (let ry = 0; ry < activeG.length; ry++) {
+                    for (let rx = 0; rx < (activeG[ry]?.length || 0); rx++) {
+                      if (activeG[ry][rx].obstacle === 'shrine') shrinePts.push({ x: rx, y: ry });
+                    }
+                  }
+                  beamTargets = shrinePts;
+                }
+                const laserTiles = computeResonanceLaserTiles(activeG, { x: freshAttacker.x, y: freshAttacker.y }, beamTargets);
+                const laserKeySet = new Set(laserTiles.map((pt) => `${pt.x},${pt.y}`));
+                if (boardRef.current) {
+                  const firstAnchor = beamTargets[0] || { x: freshAttacker.x, y: freshAttacker.y };
+                  await boardRef.current.playAttackAnimation(freshAttacker.id, freshAttacker.id, 'magical', 2, skill, firstAnchor);
+                }
+                addFloatingNumber(
+                  freshAttacker.x,
+                  freshAttacker.y,
+                  aliveOrbs.length > 0 ? `⚡ RESSONÂNCIA DOS ORBES (${aliveOrbs.length} Lasers)!` : '⚡ RESSONÂNCIA DOS ALTARES!',
+                  'status',
+                  '#F97316'
+                );
+                const laserVictims = currentUnits.filter(
+                  (u) => u.faction === 'player' && !u.isDead && !u.isUntargetable && laserKeySet.has(`${u.x},${u.y}`)
+                );
+                if (laserVictims.length === 0) {
+                  addFloatingNumber(freshAttacker.x, freshAttacker.y, '✨ Equipe desviou dos Lasers!', 'status', '#34D399');
+                }
+                for (const lv of laserVictims) {
+                  const res = rollActualDamage(freshAttacker, lv, skill);
+                  let dmg = res.finalDamage;
+                  let lvEffs = [...(lv.statusEffects || [])];
+                  for (let i = 0; i < lvEffs.length; i++) {
+                    if (lvEffs[i].type === 'shield' && lvEffs[i].value > 0) {
+                      const abs = Math.min(lvEffs[i].value, dmg);
+                      lvEffs[i].value -= abs;
+                      dmg -= abs;
+                      addFloatingNumber(lv.x, lv.y, `-${abs} (Escudo)`, 'shield', '#38BDF8');
+                      if (dmg === 0) break;
+                    }
+                  }
+                  lvEffs = lvEffs.filter((e) => e.type !== 'shield' || e.value > 0);
+                  if (!lvEffs.some((e) => e.type === 'immune' && e.duration > 0)) {
+                    lvEffs = [...lvEffs.filter((e) => e.type !== 'debuff_def'), { type: 'debuff_def' as const, duration: 2, value: 20, appliedTurn: turnNumberRef.current }];
+                    addFloatingNumber(lv.x, lv.y, 'Defesa -20% (Laser)!', 'status', '#EF4444');
+                  }
+                  let nextHp = Math.max(0, lv.currentHp - dmg);
+                  let usedPhoenix = false;
+                  if (nextHp === 0 && (lv.lineagePhoenixRevive || lv.lineagePhoenixRevive1Hp) && !lv.hasUsedPhoenixRevive) {
+                    nextHp = 1;
+                    usedPhoenix = true;
+                    addFloatingNumber(lv.x, lv.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+                  }
+                  if (dmg > 0) addFloatingNumber(lv.x, lv.y, `-${dmg} (Laser Orbe)`, 'magical', '#F97316');
+                  if (nextHp === 0) {
+                    soundManager.playDeath();
+                    if (boardRef.current) await boardRef.current.playDeathAnimation(lv.id);
+                  }
+                  currentUnits = currentUnits.map((u) =>
+                    u.id === lv.id ? { ...u, currentHp: nextHp, isDead: nextHp === 0, statusEffects: nextHp === 0 ? [] : lvEffs, hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive } : u
+                  );
+                  await propagateEclipseDamage(lv.id, dmg);
+                }
+              } else if (skill.id === 'malakor_sentenca_juizo') {
+                const livingH = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
+                const sealTarget = livingH.find((u) => u.id === freshTarget.id) || livingH[0];
+                if (sealTarget) {
+                  if (boardRef.current) {
+                    await boardRef.current.playAttackAnimation(freshAttacker.id, sealTarget.id, 'magical', 1, skill);
+                  }
+                  currentUnits = currentUnits.map((u) =>
+                    u.id === sealTarget.id ? { ...u, malakorJudgmentSealTurns: 1 } : u
+                  );
+                  addFloatingNumber(sealTarget.x, sealTarget.y, '⚖️ SELO DO JUÍZO (1T)! Juntem-se em 3x3 ou sofrerá 100% HP!', 'status', '#FACC15');
+                }
+              } else if (skill.id === 'malakor_supernova_fim') {
+                const activeG = gridRef.current || grid;
+                const { safeKeys, dangerKeys } = computeSupernovaLineOfSight(activeG, { x: freshAttacker.x, y: freshAttacker.y });
+                setGrid((prevGrid) => {
+                  const marked = prevGrid.map((row, ry) =>
+                    row.map((cell, rx) => {
+                      const k = `${rx},${ry}`;
+                      if (safeKeys.has(k)) return { ...cell, malakorSupernovaSafeTurns: 1, malakorSupernovaDangerTurns: undefined };
+                      if (dangerKeys.has(k)) return { ...cell, malakorSupernovaDangerTurns: 1, malakorSupernovaSafeTurns: undefined };
+                      return { ...cell, malakorSupernovaDangerTurns: undefined, malakorSupernovaSafeTurns: undefined };
+                    })
+                  );
+                  gridRef.current = marked;
+                  return marked;
+                });
+                currentUnits = currentUnits.map((u) =>
+                  u.id === freshAttacker.id ? { ...u, malakorSupernovaCharging: true } : u
+                );
+                addFloatingNumber(freshAttacker.x, freshAttacker.y, '☀️ SUPERNOVA CARREGANDO! Esconda-se atrás dos Pilares!', 'status', '#F97316');
+              } else if (skill.id === 'malakor_correntes_eclipse') {
+                const livingH = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
+                const heroA = livingH.find((u) => u.id === freshTarget.id) || livingH[0];
+                const others = livingH.filter((u) => u.id !== heroA?.id);
+                const heroB = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : undefined;
+                const targets = heroB ? [heroA, heroB] : heroA ? [heroA] : [];
+                if (boardRef.current && heroA) {
+                  await boardRef.current.playAttackAnimation(freshAttacker.id, heroA.id, 'magical', 0, skill);
+                }
+                addFloatingNumber(freshAttacker.x, freshAttacker.y, '⛓️ CORRENTES DO ECLIPSE (Inquebrável 2T)!', 'status', '#C084FC');
+                for (const chTarget of targets) {
+                  const res = rollActualDamage(freshAttacker, chTarget, skill);
+                  let dmg = res.finalDamage;
+                  let chEffs = [...(chTarget.statusEffects || [])];
+                  for (let i = 0; i < chEffs.length; i++) {
+                    if (chEffs[i].type === 'shield' && chEffs[i].value > 0) {
+                      const abs = Math.min(chEffs[i].value, dmg);
+                      chEffs[i].value -= abs;
+                      dmg -= abs;
+                      addFloatingNumber(chTarget.x, chTarget.y, `-${abs} (Escudo)`, 'shield', '#38BDF8');
+                      if (dmg === 0) break;
+                    }
+                  }
+                  chEffs = chEffs.filter((e) => e.type !== 'shield' || e.value > 0);
+                  let nextHp = Math.max(0, chTarget.currentHp - dmg);
+                  let usedPhoenix = false;
+                  if (nextHp === 0 && (chTarget.lineagePhoenixRevive || chTarget.lineagePhoenixRevive1Hp) && !chTarget.hasUsedPhoenixRevive) {
+                    nextHp = 1;
+                    usedPhoenix = true;
+                    addFloatingNumber(chTarget.x, chTarget.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+                  }
+                  if (dmg > 0) addFloatingNumber(chTarget.x, chTarget.y, `-${dmg} (Corrente)`, 'magical', '#C084FC');
+                  if (nextHp === 0) {
+                    soundManager.playDeath();
+                    if (boardRef.current) await boardRef.current.playDeathAnimation(chTarget.id);
+                  }
+                  const partnerId = heroA && heroB ? (chTarget.id === heroA.id ? heroB.id : heroA.id) : undefined;
+                  currentUnits = currentUnits.map((u) =>
+                    u.id === chTarget.id
+                      ? {
+                          ...u,
+                          currentHp: nextHp,
+                          isDead: nextHp === 0,
+                          statusEffects: nextHp === 0 ? [] : chEffs,
+                          hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive,
+                          malakorEclipseChainPartnerId: nextHp > 0 && partnerId ? partnerId : undefined,
+                          malakorEclipseChainTurns: nextHp > 0 && partnerId ? 2 : 0,
+                        }
+                      : u
+                  );
+                }
+                if (heroA && heroB) {
+                  addFloatingNumber(heroA.x, heroA.y, '⛓️ Vinculado (35% Dano • 2T)!', 'status', '#C084FC');
+                  addFloatingNumber(heroB.x, heroB.y, '⛓️ Vinculado (35% Dano • 2T)!', 'status', '#C084FC');
+                }
+              }
+            } else if (isSupportAction) {
               // --- MONSTER SUPPORT ACTION (HEAL / SHIELD / BUFF ON SELF OR ALLY) ---
               if (skill.damageType === 'healing' && skill.power > 0) {
                 soundManager.playHeal();
@@ -11255,6 +11993,31 @@ export function App() {
                     }
                     : u
                 );
+
+                // Correntes do Eclipse (Malakor — Inquebrável): 35% de todo dano sofrido é replicado no aliado vinculado
+                if (actualDmg > 0 && t.faction === 'player' && t.malakorEclipseChainPartnerId && (t.malakorEclipseChainTurns || 0) > 0) {
+                  const chainPartner = currentUnits.find((u) => u.id === t.malakorEclipseChainPartnerId && !u.isDead);
+                  if (chainPartner) {
+                    const sharedDmg = Math.max(1, Math.round(actualDmg * 0.35));
+                    let partnerHp = Math.max(0, chainPartner.currentHp - sharedDmg);
+                    let partnerPhoenix = false;
+                    if (partnerHp === 0 && (chainPartner.lineagePhoenixRevive || chainPartner.lineagePhoenixRevive1Hp) && !chainPartner.hasUsedPhoenixRevive) {
+                      partnerHp = 1;
+                      partnerPhoenix = true;
+                      addFloatingNumber(chainPartner.x, chainPartner.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+                    }
+                    addFloatingNumber(chainPartner.x, chainPartner.y, `⛓️ -${sharedDmg} (Corrente do Eclipse 35%)`, 'magical', '#C084FC');
+                    if (partnerHp === 0) {
+                      soundManager.playDeath();
+                      if (boardRef.current) await boardRef.current.playDeathAnimation(chainPartner.id);
+                    }
+                    currentUnits = currentUnits.map((u) =>
+                      u.id === chainPartner.id
+                        ? { ...u, currentHp: partnerHp, isDead: partnerHp === 0, statusEffects: partnerHp === 0 ? [] : u.statusEffects, hasUsedPhoenixRevive: partnerPhoenix ? true : u.hasUsedPhoenixRevive }
+                        : u
+                    );
+                  }
+                }
               }
 
               // Monster / AI Lifesteal & Golpe Sagrado
@@ -12053,6 +12816,9 @@ export function App() {
             cavalryMomentumTiles: 0,
             overclockActionsLeft: 0,
             overclockStoredMarks: [],
+            malakorEclipseChainTurns: nextIsDead ? 0 : Math.max(0, (u.malakorEclipseChainTurns || 0) - 1),
+            malakorEclipseChainPartnerId:
+              !nextIsDead && (u.malakorEclipseChainTurns || 0) > 1 ? u.malakorEclipseChainPartnerId : undefined,
             statusEffects: nextIsDead ? [] : finalEffects,
             skills: u.skills.map((s) => {
               if (s.requiredSkillUses && s.requiredSkillUses > 0) return s;
@@ -13294,6 +14060,25 @@ export function App() {
                 </div>
               );
             })()}
+            {currentLevel?.id === 50 && (() => {
+              const malakor = units.find((u) => isMalakorBoss(u) && !u.isDead);
+              if (!malakor) return null;
+              const eraCfg = MALAKOR_ERAS[getMalakorCurrentEra(malakor)];
+              const activeOrbs = units.filter((u) => isMalakorEraOrb(u) && !u.isDead).length;
+              const hasSupernova = Boolean(malakor.malakorSupernovaCharging);
+              const hasSeal = units.some((u) => u.faction === 'player' && !u.isDead && (u.malakorJudgmentSealTurns || 0) > 0);
+              const hasChaos = grid.some((row) => row.some((c) => (c.malakorChaosTileTurns || 0) > 0));
+              return (
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1A0B14]/95 border border-[#EF4444]/85 backdrop-blur-md shadow-lg shadow-red-950/80 text-white text-xs font-bold">
+                  <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ backgroundColor: eraCfg.accentColor }}></span>
+                  <span style={{ color: eraCfg.accentColor }}>👑 {eraCfg.shortLabel}</span>
+                  <span className="text-[#FDE047]">• 🔮 Orbes: {activeOrbs}/{MALAKOR_MAX_ACTIVE_ORBS}</span>
+                  {hasSupernova && <span className="text-[#34D399] font-black animate-pulse">• ☀️ SUPERNOVA: Esconda-se atrás dos Pilares!</span>}
+                  {!hasSupernova && hasSeal && <span className="text-[#FACC15] font-black animate-pulse">• ⚖️ SELO DO JUÍZO: Junte aliados em 3×3!</span>}
+                  {!hasSupernova && !hasSeal && hasChaos && <span className="text-[#FCA5A5] font-black animate-pulse">• ♟️ XADREZ DO CAOS: Pise fora das casas marcadas!</span>}
+                </div>
+              );
+            })()}
             {currentLevel?.id === 210 && grid.some((row) => row.some((c) => c.kernelNullTurns && c.kernelNullTurns > 0)) && (
               <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-950/95 border border-cyan-400/80 backdrop-blur-md shadow-lg shadow-blue-900/80 text-cyan-100 text-xs font-bold animate-pulse">
                 <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
@@ -13826,6 +14611,40 @@ export function App() {
               TAXA DE QUADROS EM ZERO... ENTRE UM FRAME E OUTRO, VOCÊ JÁ CAIU!
             </span>
             <div className="h-1.5 w-72 sm:w-[30rem] rounded-full bg-gradient-to-r from-[#22D3EE] via-[#FFFFFF] to-[#EC4899] shadow-[0_0_24px_rgba(34,211,238,0.9)]" />
+          </div>
+        </div>
+      )}
+
+      {malakorEraBanner && (
+        <div className="fixed inset-0 z-[155] pointer-events-none flex flex-col items-center justify-center px-6 text-center animate-fade-in transition-opacity bg-[#0B0410]/65 backdrop-blur-[2px]">
+          <div
+            className="relative flex flex-col items-center gap-3 px-8 py-6 rounded-2xl border-2 bg-[#120714]/92 max-w-2xl"
+            style={{
+              borderColor: malakorEraBanner.accentColor,
+              boxShadow: `0 0 70px ${malakorEraBanner.accentColor}88`,
+            }}
+          >
+            <span
+              className="text-xs sm:text-sm font-black uppercase tracking-[0.26em]"
+              style={{ color: malakorEraBanner.accentColor }}
+            >
+              👑 {malakorEraBanner.title} 👑
+            </span>
+            <span
+              className="text-2xl sm:text-4xl font-black uppercase tracking-[0.09em] text-white select-none"
+              style={{
+                textShadow: `0 0 24px ${malakorEraBanner.accentColor}, 0 4px 12px rgba(0,0,0,0.95)`,
+              }}
+            >
+              {malakorEraBanner.quote}
+            </span>
+            <span className="text-xs sm:text-sm text-[#E2E8F0] font-semibold">
+              {malakorEraBanner.subtitle} • Intercepte os Orbes das Eras (300 Dano Verdadeiro fixo em Malakor)!
+            </span>
+            <div
+              className="h-1 w-64 sm:w-96 rounded-full"
+              style={{ background: `linear-gradient(90deg, transparent, ${malakorEraBanner.accentColor}, transparent)` }}
+            />
           </div>
         </div>
       )}

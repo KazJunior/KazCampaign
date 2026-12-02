@@ -1250,7 +1250,7 @@ export const MONSTER_DEFINITIONS: Record<string, MonsterDefinition> = {
     name: 'Malakor, O Fim de Todas as Eras',
     role: 'attacker',
     act: 5,
-    maxHp: 15500,
+    maxHp: 30000,
     atk: 82,
     mag: 86,
     def: 76,
@@ -1259,10 +1259,84 @@ export const MONSTER_DEFINITIONS: Record<string, MonsterDefinition> = {
     range: 3,
     color: '#D50000',
     avatarKey: 'malakor_final_boss',
-    skillId: 'ruina_absoluta',
-    skillIds: ['ruina_absoluta', 'lanca_do_abismo', 'despertar_sombrio', 'apocalipse_runico', 'furia_draconica'],
-    description: 'BOSS SUPREMO FINAL (FASE 50): A divindade do caos definitivo. O teste final para a sua guilda.',
+    skillId: 'malakor_xadrez_caos',
+    skillIds: [
+      'malakor_xadrez_caos',
+      'malakor_ressonancia_orbes',
+      'malakor_sentenca_juizo',
+      'malakor_supernova_fim',
+      'malakor_correntes_eclipse',
+    ],
+    description: 'BOSS SUPREMO FINAL (FASE 50 — 30.000 HP): Atravessa 4 Eras (100%/75%/50%/25% HP) invocando Orbes das Eras que caminham até ele. Destruir Orbes causa 300 de Dano Verdadeiro fixo em Malakor e concede bônus à equipe; deixá-lo absorvê-los o cura e fortalece permanentemente!',
     isBoss: true,
+  },
+  orbe_era_abismo: {
+    typeId: 'orbe_era_abismo',
+    name: 'Orbe das Chamas Abissais',
+    role: 'support',
+    act: 5,
+    maxHp: 1200,
+    atk: 0,
+    mag: 0,
+    def: 18,
+    res: 18,
+    mov: 2,
+    range: 1,
+    color: '#F97316',
+    avatarKey: 'orbe_era_abismo',
+    skillIds: [],
+    description: 'ORBE DA ERA I (Abismo & Forja): Avança 2 casas por turno até Malakor. Destruí-lo causa 300 Dano Verdadeiro fixo em Malakor e reduz -1T das recargas do abatedor; se absorvido, cura Malakor em +2.000 HP, +350 Escudo e +8% Dano permanente!',
+  },
+  orbe_era_sangue: {
+    typeId: 'orbe_era_sangue',
+    name: 'Orbe da Sede de Sangue',
+    role: 'support',
+    act: 5,
+    maxHp: 1300,
+    atk: 0,
+    mag: 0,
+    def: 20,
+    res: 20,
+    mov: 2,
+    range: 1,
+    color: '#DC2626',
+    avatarKey: 'orbe_era_sangue',
+    skillIds: [],
+    description: 'ORBE DA ERA II (Sangue & Quimera): Avança 2 casas por turno até Malakor. Destruí-lo causa 300 Dano Verdadeiro fixo em Malakor, cura toda a equipe em +15% HP Máx e reduz -1T de recarga no abatedor; se absorvido, cura Malakor em +2.500 HP, +10% Dano permanente e incendeia heróis próximos!',
+  },
+  orbe_era_vazio: {
+    typeId: 'orbe_era_vazio',
+    name: 'Orbe do Vazio Eclipsado',
+    role: 'support',
+    act: 5,
+    maxHp: 1400,
+    atk: 0,
+    mag: 0,
+    def: 22,
+    res: 22,
+    mov: 2,
+    range: 1,
+    color: '#A855F7',
+    avatarKey: 'orbe_era_vazio',
+    skillIds: [],
+    description: 'ORBE DA ERA III (Vazio & Eclipse): Avança 2 casas por turno até Malakor. Destruí-lo causa 300 Dano Verdadeiro fixo em Malakor, concede +15% Dano (2T) à equipe e -1T de recarga no abatedor; se absorvido, cura Malakor em +2.500 HP, +500 Escudo, +10% Dano permanente e silencia (1T)!',
+  },
+  orbe_era_caos: {
+    typeId: 'orbe_era_caos',
+    name: 'Orbe do Caos Primordial',
+    role: 'support',
+    act: 5,
+    maxHp: 1200,
+    atk: 0,
+    mag: 0,
+    def: 20,
+    res: 20,
+    mov: 2,
+    range: 1,
+    color: '#EF4444',
+    avatarKey: 'orbe_era_caos',
+    skillIds: [],
+    description: 'ORBE DA ERA IV (Fim das Eras): Avança 2 casas por turno até Malakor. Destruí-lo causa 300 Dano Verdadeiro fixo em Malakor e reduz -1T das recargas de TODA a equipe; se absorvido, cura Malakor em +3.000 HP e +12% Dano permanente!',
   },
   fantasma_do_tempo: {
     typeId: 'fantasma_do_tempo',
@@ -1684,7 +1758,7 @@ export const STAGE_20_PLUS_BOSS_HP: Record<string, number> = {
   valgar_sanguinario: 12000,
   leviata_vazio: 15000,
   cavaleiro_apocalipse: 17500,
-  cronos_abissal: 15500,
+  cronos_abissal: 30000,
   fantasma_do_tempo: 1500,
   verme_cosmico_tempo: 3000,
   kage_corrompido: 1650,
@@ -1756,10 +1830,11 @@ export const STAGE_20_PLUS_BOSS_SKILL_POWERS: Record<string, Record<string, numb
     luz_corte_pesado_lentidao: 3.20,
   },
   cronos_abissal: {
-    lanca_do_abismo: 2.80,
-    despertar_sombrio: 2.90,
-    ruina_absoluta: 3.00,
-    apocalipse_runico: 3.20,
+    malakor_xadrez_caos: 2.40,
+    malakor_ressonancia_orbes: 2.50,
+    malakor_sentenca_juizo: 0,
+    malakor_supernova_fim: 2.70,
+    malakor_correntes_eclipse: 2.00,
   },
 };
 
@@ -1835,6 +1910,17 @@ export function createMonsterUnit(
     mag = 0;
     unitDef = 10;
     res = 10;
+  } else if (
+    typeId === 'orbe_era_abismo' ||
+    typeId === 'orbe_era_sangue' ||
+    typeId === 'orbe_era_vazio' ||
+    typeId === 'orbe_era_caos'
+  ) {
+    maxHp = def.maxHp;
+    atk = 0;
+    mag = 0;
+    unitDef = def.def;
+    res = def.res;
   } else if (STAGE_20_PLUS_BOSS_HP[typeId]) {
     // Bosses a partir da Fase 20 e Chefes do Tempo: Vida progressiva / predefinida
     maxHp = STAGE_20_PLUS_BOSS_HP[typeId];
@@ -1997,7 +2083,17 @@ export function createMonsterUnit(
     def: unitDef,
     res,
     // Aumento do alcance de movimentação a partir da Fase 10 (+1 MOV tanto para bosses quanto monstros normais, máximo de 4 casas)
-    mov: (typeId === 'cristal_da_luz' || typeId === 'cristal_das_trevas' || typeId === 'terminal_reinicializacao') ? 0 : Math.min(4, def.mov + (!isDailyDungeon && levelOffset >= 9 ? 1 : 0)),
+    mov:
+      typeId === 'cristal_da_luz' ||
+      typeId === 'cristal_das_trevas' ||
+      typeId === 'terminal_reinicializacao'
+        ? 0
+        : typeId === 'orbe_era_abismo' ||
+          typeId === 'orbe_era_sangue' ||
+          typeId === 'orbe_era_vazio' ||
+          typeId === 'orbe_era_caos'
+          ? 2
+          : Math.min(4, def.mov + (!isDailyDungeon && levelOffset >= 9 ? 1 : 0)),
     range: def.range,
     x,
     y,
@@ -2012,6 +2108,7 @@ export function createMonsterUnit(
     isBoss: def.isBoss,
     isMiniBoss: def.isMiniBoss,
     bossPhase: def.isBoss || def.isMiniBoss ? 1 : undefined,
+    malakorEra: typeId === 'cronos_abissal' ? 1 : undefined,
     crystalsAlive: (!isDailyDungeon && typeId === 'cavaleiro_apocalipse') ? true : undefined,
     bossVersion: (!isDailyDungeon && typeId === 'cavaleiro_apocalipse') ? 'neutral' : undefined,
     damageDealt: 0,

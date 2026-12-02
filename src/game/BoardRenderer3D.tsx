@@ -695,6 +695,119 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
           handMesh2.name = 'pulseRing';
           group.add(handMesh2);
         }
+        // Xadrez do Caos (Fase 50 — Malakor)
+        if (tile.malakorChaosTileTurns && tile.malakorChaosTileTurns > 0) {
+          addTileHighlight(x, y, 0x7f1d1d, 0.62, 0xef4444, true, 0.052);
+          const chaosDia = new THREE.Mesh(
+            new THREE.RingGeometry(0.18, 0.32, 4),
+            new THREE.MeshBasicMaterial({
+              color: 0xc084fc,
+              transparent: true,
+              opacity: 0.72,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          chaosDia.rotation.x = -Math.PI / 2;
+          chaosDia.position.set(x + 0.5, 0.055, y + 0.5);
+          chaosDia.name = 'pulseRing';
+          group.add(chaosDia);
+        }
+        // Supernova do Fim — Casas Expostas vs Cobertura atrás dos Pilares/Altares (Fase 50 — Malakor)
+        if (tile.malakorSupernovaDangerTurns && tile.malakorSupernovaDangerTurns > 0) {
+          addTileHighlight(x, y, 0x991b1b, 0.55, 0xf97316, true, 0.051);
+        }
+        if (tile.malakorSupernovaSafeTurns && tile.malakorSupernovaSafeTurns > 0) {
+          addTileHighlight(x, y, 0x065f46, 0.68, 0x34d399, true, 0.053);
+          const coverRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.22, 0.36, 18),
+            new THREE.MeshBasicMaterial({
+              color: 0x34d399,
+              transparent: true,
+              opacity: 0.85,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          coverRing.rotation.x = -Math.PI / 2;
+          coverRing.position.set(x + 0.5, 0.056, y + 0.5);
+          coverRing.name = 'pulseRing';
+          group.add(coverRing);
+        }
+      }
+    }
+
+    // 1.5. Indicadores 3D das Mecânicas Únicas de Malakor (Selo do Juízo 3x3 + Correntes do Eclipse + Linhas dos Orbes)
+    const sealedHeroes = units.filter((u) => u.faction === 'player' && !u.isDead && (u.malakorJudgmentSealTurns || 0) > 0);
+    for (const sh of sealedHeroes) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const sx = sh.x + dx;
+          const sy = sh.y + dy;
+          if (sy >= 0 && sy < grid.length && sx >= 0 && sx < (grid[0]?.length || 0) && grid[sy][sx].isWalkable) {
+            addTileHighlight(sx, sy, dx === 0 && dy === 0 ? 0xb45309 : 0xf59e0b, dx === 0 && dy === 0 ? 0.55 : 0.34, 0xfde047, true, 0.058);
+          }
+        }
+      }
+    }
+
+    const drawnChainPairs = new Set<string>();
+    const chainedHeroes = units.filter((u) => u.faction === 'player' && !u.isDead && (u.malakorEclipseChainTurns || 0) > 0 && u.malakorEclipseChainPartnerId);
+    for (const ch of chainedHeroes) {
+      const partner = units.find((u) => u.id === ch.malakorEclipseChainPartnerId && !u.isDead);
+      if (!partner) continue;
+      const pairKey = [ch.id, partner.id].sort().join('::');
+      if (drawnChainPairs.has(pairKey)) continue;
+      drawnChainPairs.add(pairKey);
+
+      const pA = new THREE.Vector3(ch.x + 0.5, 0.55, ch.y + 0.5);
+      const pB = new THREE.Vector3(partner.x + 0.5, 0.55, partner.y + 0.5);
+      const dist = pA.distanceTo(pB);
+      if (dist > 0.05) {
+        const beamGeo = new THREE.CylinderGeometry(0.045, 0.045, dist, 8);
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: 0xc084fc,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+        });
+        const beam = new THREE.Mesh(beamGeo, beamMat);
+        beam.position.copy(pA).add(pB).multiplyScalar(0.5);
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pB.clone().sub(pA).normalize());
+        beam.name = 'pulseRing';
+        group.add(beam);
+      }
+    }
+
+    const activeMalakor = units.find((u) => u.faction === 'enemy' && !u.isDead && u.monsterTypeId === 'cronos_abissal');
+    if (activeMalakor) {
+      const activeOrbs = units.filter(
+        (u) =>
+          u.faction === 'enemy' &&
+          !u.isDead &&
+          (u.monsterTypeId === 'orbe_era_abismo' ||
+            u.monsterTypeId === 'orbe_era_sangue' ||
+            u.monsterTypeId === 'orbe_era_vazio' ||
+            u.monsterTypeId === 'orbe_era_caos')
+      );
+      for (const orb of activeOrbs) {
+        const pM = new THREE.Vector3(activeMalakor.x + 0.5, 0.42, activeMalakor.y + 0.5);
+        const pO = new THREE.Vector3(orb.x + 0.5, 0.42, orb.y + 0.5);
+        const dist = pM.distanceTo(pO);
+        if (dist > 0.1) {
+          const laserGeo = new THREE.CylinderGeometry(0.025, 0.025, dist, 6);
+          const laserMat = new THREE.MeshBasicMaterial({
+            color: orb.monsterTypeId === 'orbe_era_vazio' ? 0xa855f7 : orb.monsterTypeId === 'orbe_era_sangue' ? 0xdc2626 : 0xf97316,
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+          });
+          const laser = new THREE.Mesh(laserGeo, laserMat);
+          laser.position.copy(pM).add(pO).multiplyScalar(0.5);
+          laser.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pO.clone().sub(pM).normalize());
+          laser.name = 'pulseRing';
+          group.add(laser);
+        }
       }
     }
 

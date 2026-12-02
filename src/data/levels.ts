@@ -1370,11 +1370,11 @@ export const LEVELS: LevelConfig[] = [
     environment: 'abyss',
     width: 10,
     height: 8,
-    description: 'Malakor, O Fim de Todas as Eras, surge em seu esplendor apocalíptico! A batalha final da humanidade.',
+    description: 'Malakor, O Fim de Todas as Eras (30.000 HP), atravessa 4 Eras invocando Orbes das Eras! Intercepte os Orbes (300 de Dano Verdadeiro fixo em Malakor), divida a Sentença do Juízo (100% HP se sozinho!) e use os Pilares como abrigo contra a Supernova!',
     objectives: [
-      'Derrote Malakor, O Fim de Todas as Eras (BOSS SUPREMO)!',
-      'Conclua a Campanha Épica de 50 Fases com glória eterna!',
-      'Sobreviva à Ruína Absoluta, Lança do Abismo e Apocalipse Rúnico.',
+      'Derrote Malakor, O Fim de Todas as Eras (30.000 HP • 4 Eras)!',
+      'Destrua os Orbes das Eras antes que alcancem Malakor (300 Dano Verdadeiro + bônus)!',
+      'Divida o Selo do Juízo em 3x3, esconda-se atrás dos Pilares na Supernova e sobreviva às Correntes Inquebráveis!',
     ],
     grid: createGrid(10, 8, 'stone', {
       '1,2': { obstacle: 'shrine' }, '8,2': { obstacle: 'shrine' },

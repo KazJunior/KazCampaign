@@ -2,6 +2,7 @@ import React from 'react';
 import type { Unit, SelectedAction } from '../types/game';
 import { getAlchemistMixtureSummary } from '../utils/damage';
 import { getShinobiGlitchState } from '../utils/shinobiGlitch';
+import { MALAKOR_ERAS, getMalakorCurrentEra, isMalakorBoss, isMalakorEraOrb } from '../utils/malakorEras';
 import {ClassLineageAvatar } from './ClassLineageAvatar';
 import {
   Footprints,
@@ -294,6 +295,69 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                 </span>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Painel do Panteão das Eras (Malakor - Fase 50) */}
+        {isMalakorBoss(selectedUnit) && (() => {
+          const eraCfg = MALAKOR_ERAS[getMalakorCurrentEra(selectedUnit)];
+          return (
+            <div className="p-2.5 rounded-xl border bg-red-950/35 border-[#EF4444]/60 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: eraCfg.accentColor }}>
+                  👑 {eraCfg.title}
+                </span>
+                <span className="text-[10px] font-mono font-black text-[#FDE047]">
+                  Orbes Absorvidos: {selectedUnit.malakorAbsorbedOrbsCount || 0}
+                </span>
+              </div>
+              <p className="text-[10px] text-[#E2E8F0] leading-snug">{eraCfg.subtitle}</p>
+              <div className="flex flex-wrap gap-1 text-[10px]">
+                {(selectedUnit.malakorOrbBonusDamagePercent || 0) > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#EF4444]/25 border border-[#EF4444]/50 text-[#FCA5A5] font-bold">
+                    +{selectedUnit.malakorOrbBonusDamagePercent}% Dano (Eras/Orbes)
+                  </span>
+                )}
+                {selectedUnit.malakorFinalEraVulnerable && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#FACC15]/20 border border-[#FACC15]/50 text-[#FEF08A] font-bold">
+                    -20% DEF/RES (Era IV)
+                  </span>
+                )}
+                {selectedUnit.malakorSupernovaCharging && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#F97316]/30 border border-[#F97316] text-white font-black animate-pulse">
+                    ☀️ Carregando Supernova! Esconda-se atrás dos Pilares!
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Alerta de Orbe das Eras */}
+        {isMalakorEraOrb(selectedUnit) && (
+          <div className="p-2.5 rounded-xl border bg-amber-950/35 border-[#F59E0B]/60 space-y-1 text-[10px] text-[#FEF3C7]">
+            <div className="font-black text-[#FBBF24] uppercase tracking-wider">
+              🔮 Orbe das Eras (Avança 2 casas → Malakor)
+            </div>
+            <p className="leading-snug">
+              Destruí-lo causa <strong>300 Dano Verdadeiro fixo</strong> em Malakor + bônus para a equipe. Se alcançar Malakor, ele absorve o Orbe e se cura!
+            </p>
+          </div>
+        )}
+
+        {/* Alertas das Mecânicas de Malakor em Heróis */}
+        {((selectedUnit.malakorJudgmentSealTurns || 0) > 0 || (selectedUnit.malakorEclipseChainTurns || 0) > 0) && (
+          <div className="p-2.5 rounded-xl border bg-fuchsia-950/35 border-[#EC4899]/60 space-y-1.5 text-[10px]">
+            {(selectedUnit.malakorJudgmentSealTurns || 0) > 0 && (
+              <div className="text-[#FEF08A] font-bold">
+                ⚖️ <strong>Selo do Juízo ({selectedUnit.malakorJudgmentSealTurns}T):</strong> Detona 100% HP Máx em Dano Verdadeiro dividido em 3×3! Junte aliados ao redor!
+              </div>
+            )}
+            {(selectedUnit.malakorEclipseChainTurns || 0) > 0 && (
+              <div className="text-[#E9D5FF] font-bold">
+                ⛓️ <strong>Correntes do Eclipse — Inquebrável ({selectedUnit.malakorEclipseChainTurns}T):</strong> 35% do dano sofrido é replicado no aliado vinculado!
+              </div>
+            )}
           </div>
         )}
 
@@ -810,6 +874,10 @@ export function getUnitAvatar(key: string, size = 16) {
     case 'glitch_static_golem':
     case 'glitch_dead_pixel':
     case 'glitch_reboot_terminal':
+    case 'orbe_era_abismo':
+    case 'orbe_era_sangue':
+    case 'orbe_era_vazio':
+    case 'orbe_era_caos':
       return <Zap size={size} />;
     case 'astaroth_boss':
     case 'malakor_final_boss':

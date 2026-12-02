@@ -21,6 +21,7 @@ export function decideMonsterAction(
   if (monster.monsterTypeId?.startsWith('boneco_')) return null;
   if (monster.monsterTypeId?.startsWith('cristal_')) return null;
   if (monster.monsterTypeId === 'terminal_reinicializacao') return null;
+  if (monster.monsterTypeId?.startsWith('orbe_era_')) return null;
   if (monster.statusEffects?.some((e) => e.type === 'stun' && e.duration > 0)) return null;
 
   const allAlivePlayers = allUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
@@ -95,6 +96,23 @@ export function decideMonsterAction(
           if (aliveDeadPixels < 2) {
             score = 260;
           }
+        } else if (act.skill.id === 'malakor_xadrez_caos') {
+          const hasBoardHazard = grid.some((row) =>
+            row.some((c) => (c.malakorChaosTileTurns || 0) > 0 || (c.malakorSupernovaDangerTurns || 0) > 0)
+          );
+          if (!hasBoardHazard && !monster.malakorSupernovaCharging) {
+            score = 620 + Math.random() * 45;
+          }
+        } else if (act.skill.id === 'malakor_supernova_fim') {
+          const hasBoardHazard = grid.some((row) =>
+            row.some((c) => (c.malakorChaosTileTurns || 0) > 0 || (c.malakorSupernovaDangerTurns || 0) > 0)
+          );
+          if (!hasBoardHazard && !monster.malakorSupernovaCharging) {
+            score = 640 + Math.random() * 45;
+          }
+        } else if (act.skill.id === 'malakor_ressonancia_orbes') {
+          const aliveOrbs = allyMonsters.filter((m) => m.monsterTypeId?.startsWith('orbe_era_')).length;
+          score = (aliveOrbs > 0 ? 660 : 540) + Math.random() * 45;
         } else if (act.skill.debuffsAllPlayersAtk) {
           const anyPlayerUndebuffed = allAlivePlayers.some((p) => !p.statusEffects?.some((e) => e.type === 'debuff_atk' && e.duration > 0));
           if (anyPlayerUndebuffed || !hasActiveShield) {
@@ -238,6 +256,13 @@ export function decideMonsterAction(
 
         let score = damage * 2;
         if (isKill) score += 600;
+        if (act.skill?.id === 'malakor_sentenca_juizo') {
+          const anySealed = allAlivePlayers.some((p) => (p.malakorJudgmentSealTurns || 0) > 0);
+          score = anySealed ? -100 : 650 + Math.random() * 45;
+        } else if (act.skill?.id === 'malakor_correntes_eclipse') {
+          const anyChained = allAlivePlayers.some((p) => (p.malakorEclipseChainTurns || 0) > 0);
+          score = anyChained || allAlivePlayers.length < 2 ? 120 : 630 + Math.random() * 45;
+        }
 
         const hpPercent = (target.currentHp / target.maxHp) * 100;
         score += (100 - hpPercent) * 2;
