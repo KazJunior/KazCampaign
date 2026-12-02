@@ -290,14 +290,14 @@ export function App() {
           ])
         ).map(normalizeClassId);
         const safeUnlocked = sanitizeUnlockedClasses(combinedUnlocked, maxCompleted, mergedCompletedLevels);
-        
+
         // Prefer local selectedPartyClasses if it has 4 valid classes (to prevent stale cloud overwrites)
         const rawPartyChoice =
           Array.isArray(localP.selectedPartyClasses) && localP.selectedPartyClasses.length === 4
             ? localP.selectedPartyClasses
             : (Array.isArray(cloudP.selectedPartyClasses) && cloudP.selectedPartyClasses.length === 4
-                ? cloudP.selectedPartyClasses
-                : INITIAL_CLASSES);
+              ? cloudP.selectedPartyClasses
+              : INITIAL_CLASSES);
         const safeParty = sanitizePartyClasses(rawPartyChoice, safeUnlocked);
 
         const mergeLevelMaps = (
@@ -738,7 +738,7 @@ export function App() {
   });
   const turnNumberRef = useRef<number>(turnNumber);
   turnNumberRef.current = turnNumber;
-  const handleVictoryRef = useRef<(finalUnitsState: Unit[]) => void>(() => {});
+  const handleVictoryRef = useRef<(finalUnitsState: Unit[]) => void>(() => { });
   const [phase, setPhase] = useState<BattlePhase>(() => {
     const liveBattle = loadLiveBattleState();
     const loadedProg = loadPlayerProgress();
@@ -1510,12 +1510,12 @@ export function App() {
       setTrainingConfig((prev) =>
         prev
           ? {
-              ...prev,
-              customSkills: {
-                ...(prev.customSkills || {}),
-                [className]: newSkillIds,
-              },
-            }
+            ...prev,
+            customSkills: {
+              ...(prev.customSkills || {}),
+              [className]: newSkillIds,
+            },
+          }
           : prev
       );
     }
@@ -1704,9 +1704,9 @@ export function App() {
 
       const itemIdx =
         inventoryIndex !== undefined &&
-        inventoryIndex >= 0 &&
-        inventoryIndex < currentInventory.length &&
-        currentInventory[inventoryIndex] === itemId
+          inventoryIndex >= 0 &&
+          inventoryIndex < currentInventory.length &&
+          currentInventory[inventoryIndex] === itemId
           ? inventoryIndex
           : currentInventory.indexOf(itemId);
 
@@ -1852,9 +1852,9 @@ export function App() {
 
     const itemIdx =
       inventoryIndex !== undefined &&
-      inventoryIndex >= 0 &&
-      inventoryIndex < currentInventory.length &&
-      currentInventory[inventoryIndex] === itemId
+        inventoryIndex >= 0 &&
+        inventoryIndex < currentInventory.length &&
+        currentInventory[inventoryIndex] === itemId
         ? inventoryIndex
         : currentInventory.indexOf(itemId);
 
@@ -3421,19 +3421,19 @@ export function App() {
           prev.map((u) =>
             u.id === selectedUnit.id
               ? {
-                  ...u,
-                  x,
-                  y,
-                  hasMoved: shinobiZeroFpsMoveExtraAction ? false : true,
-                  hasAttacked: shinobiZeroFpsMoveExtraAction ? false : u.hasAttacked,
-                  currentHp: updatedHp,
-                  isDead: unitDead,
-                  statusEffects: updatedMoveEffects,
-                  centaurMovedTilesThisTurn: selectedUnit.lineageCentaurCharge ? centaurBonus : u.centaurMovedTilesThisTurn,
-                  cavalryMomentumTiles: isCavalryKnight(selectedUnit) ? nextCavalryMomentum : u.cavalryMomentumTiles,
-                  glitchMeter: isShinobiRuptura(selectedUnit) ? nextShinobiGlitchMeter : u.glitchMeter,
-                  glitchZeroFpsTriggeredTurn: shinobiZeroFpsMoveExtraAction ? turnNumberRef.current : u.glitchZeroFpsTriggeredTurn,
-                }
+                ...u,
+                x,
+                y,
+                hasMoved: shinobiZeroFpsMoveExtraAction ? false : true,
+                hasAttacked: shinobiZeroFpsMoveExtraAction ? false : u.hasAttacked,
+                currentHp: updatedHp,
+                isDead: unitDead,
+                statusEffects: updatedMoveEffects,
+                centaurMovedTilesThisTurn: selectedUnit.lineageCentaurCharge ? centaurBonus : u.centaurMovedTilesThisTurn,
+                cavalryMomentumTiles: isCavalryKnight(selectedUnit) ? nextCavalryMomentum : u.cavalryMomentumTiles,
+                glitchMeter: isShinobiRuptura(selectedUnit) ? nextShinobiGlitchMeter : u.glitchMeter,
+                glitchZeroFpsTriggeredTurn: shinobiZeroFpsMoveExtraAction ? turnNumberRef.current : u.glitchZeroFpsTriggeredTurn,
+              }
               : u
           )
         );
@@ -3534,12 +3534,12 @@ export function App() {
             const chargeDist = Math.abs(x - selectedUnit.x) + Math.abs(y - selectedUnit.y);
             const boostedAttacker: Unit = isCavalryKnight(selectedUnit)
               ? {
-                  ...selectedUnit,
-                  cavalryMomentumTiles: Math.min(
-                    MAX_CAVALRY_MOMENTUM_TILES,
-                    (selectedUnit.cavalryMomentumTiles || 0) + chargeDist
-                  ),
-                }
+                ...selectedUnit,
+                cavalryMomentumTiles: Math.min(
+                  MAX_CAVALRY_MOMENTUM_TILES,
+                  (selectedUnit.cavalryMomentumTiles || 0) + chargeDist
+                ),
+              }
               : selectedUnit;
             const sampleTarget = trampledEnemies[0] || selectedUnit;
             const preview = getDamagePreview(boostedAttacker, sampleTarget, activeSkill);
@@ -3687,8 +3687,8 @@ export function App() {
           const barrelsInAoE = activeSkill.detonatesAllBarrels
             ? units.filter((u) => !u.isDead && isPowderBarrelUnit(u))
             : units.filter(
-                (u) => !u.isDead && isPowderBarrelUnit(u) && hitTiles.some((pt) => pt.x === u.x && pt.y === u.y)
-              );
+              (u) => !u.isDead && isPowderBarrelUnit(u) && hitTiles.some((pt) => pt.x === u.x && pt.y === u.y)
+            );
 
           const canCastOnEmptyGround = Boolean(
             activeSkill.createsObstacle ||
@@ -3815,12 +3815,12 @@ export function App() {
           const previewAttacker: Unit =
             extraChargeTiles > 0
               ? {
-                  ...selectedUnit,
-                  cavalryMomentumTiles: Math.min(
-                    MAX_CAVALRY_MOMENTUM_TILES,
-                    (selectedUnit.cavalryMomentumTiles || 0) + extraChargeTiles
-                  ),
-                }
+                ...selectedUnit,
+                cavalryMomentumTiles: Math.min(
+                  MAX_CAVALRY_MOMENTUM_TILES,
+                  (selectedUnit.cavalryMomentumTiles || 0) + extraChargeTiles
+                ),
+              }
               : selectedUnit;
           const preview = getDamagePreview(previewAttacker, clickedUnit, effectiveSkill);
           preview.isGroundTarget = false;
@@ -3904,9 +3904,9 @@ export function App() {
     const isElementalCrystal =
       currentLevel?.id === 25 &&
       (currentObstacle === 'crystal_fire' ||
-       currentObstacle === 'crystal_ice' ||
-       currentObstacle === 'crystal_wind' ||
-       currentObstacle === 'crystal_lightning');
+        currentObstacle === 'crystal_ice' ||
+        currentObstacle === 'crystal_wind' ||
+        currentObstacle === 'crystal_lightning');
 
     if (isElementalCrystal && !clickedUnit) {
       const crystalType = currentObstacle as string;
@@ -4436,302 +4436,302 @@ export function App() {
       : undefined;
 
     const executeConfirmAttackBody = async () => {
-    if (!timePortalSpawnedRef.current) {
-      hasPlayerActedInStage1Ref.current = true;
-    }
-    setIsAnimatingAction(true);
-    setDamagePreview(null);
-
-    const skill = activeSkill || undefined;
-
-    // 0.9. Alchemist Mixture Skill (Preparation: does NOT consume attack, accumulates mixture for 2 attacks)
-    if (skill?.isAlchemistMixture && skill.alchemistMixture) {
-      soundManager.playUpgrade();
-      const mix = {
-        ...skill.alchemistMixture,
-        remainingAttacks: skill.alchemistMixture.remainingAttacks ?? ALCHEMIST_MIXTURE_DEFAULT_ATTACKS,
-      };
-      const currentMixtures = selectedUnit.alchemistMixtures || [];
-      const updatedMixtures = [...currentMixtures.filter((m) => m.id !== mix.id), mix];
-      addFloatingNumber(
-        selectedUnit.x,
-        selectedUnit.y,
-        `⚗️ Mistura: ${mix.name} (${mix.remainingAttacks} ataques)!`,
-        'status',
-        mix.color || '#F59E0B'
-      );
-
-      const updatedSkills = selectedUnit.skills.map((s) =>
-        s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
-      );
-
-      setUnits((prev) =>
-        prev.map((u) =>
-          u.id === selectedUnit.id
-            ? { ...u, skills: updatedSkills, alchemistMixtures: updatedMixtures }
-            : u
-        )
-      );
-
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
+      if (!timePortalSpawnedRef.current) {
+        hasPlayerActedInStage1Ref.current = true;
       }
+      setIsAnimatingAction(true);
+      setDamagePreview(null);
 
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setSelectedAction('none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
+      const skill = activeSkill || undefined;
 
-    // 0.92. Canhoneiro: Posicionamento de Barril de Pólvora em casa livre (Ação Livre!)
-    if (skill?.placesBarrelVariant && skill.targetType === 'empty_tile' && targetTeleportPoint) {
-      const spawnX = targetTeleportPoint.x;
-      const spawnY = targetTeleportPoint.y;
-      const variant = skill.placesBarrelVariant;
-      const meta = getBarrelVariantMeta(variant);
+      // 0.9. Alchemist Mixture Skill (Preparation: does NOT consume attack, accumulates mixture for 2 attacks)
+      if (skill?.isAlchemistMixture && skill.alchemistMixture) {
+        soundManager.playUpgrade();
+        const mix = {
+          ...skill.alchemistMixture,
+          remainingAttacks: skill.alchemistMixture.remainingAttacks ?? ALCHEMIST_MIXTURE_DEFAULT_ATTACKS,
+        };
+        const currentMixtures = selectedUnit.alchemistMixtures || [];
+        const updatedMixtures = [...currentMixtures.filter((m) => m.id !== mix.id), mix];
+        addFloatingNumber(
+          selectedUnit.x,
+          selectedUnit.y,
+          `⚗️ Mistura: ${mix.name} (${mix.remainingAttacks} ataques)!`,
+          'status',
+          mix.color || '#F59E0B'
+        );
 
-      soundManager.playUpgrade();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'physical', 0, skill, { x: spawnX, y: spawnY });
-      }
+        const updatedSkills = selectedUnit.skills.map((s) =>
+          s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
+        );
 
-      const { units: limitedUnits, removedBarrels } = enforceBarrelLimit(units, selectedUnit.id, 1);
-      for (const oldB of removedBarrels) {
-        if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
-        addFloatingNumber(oldB.x, oldB.y, '💨 Barril Antigo Removido', 'status', '#94A3B8');
-      }
+        setUnits((prev) =>
+          prev.map((u) =>
+            u.id === selectedUnit.id
+              ? { ...u, skills: updatedSkills, alchemistMixtures: updatedMixtures }
+              : u
+          )
+        );
 
-      const newBarrel = createPowderBarrelUnit(
-        selectedUnit,
-        spawnX,
-        spawnY,
-        variant,
-        skill.power,
-        turnNumberRef.current
-      );
-      addFloatingNumber(
-        spawnX,
-        spawnY,
-        `${meta.emoji} ${meta.name}!${skill.isFreeAction ? ' (Ação Livre)' : ''}`,
-        'status',
-        meta.color
-      );
-
-      // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
-      const nextSkillUsesCount = skill.isFreeAction
-        ? (selectedUnit.skillUsesCount || 0)
-        : (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
-          return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
         }
-        return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
-      });
 
-      const updatedUnits = limitedUnits.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setSelectedAction('none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
+      }
+
+      // 0.92. Canhoneiro: Posicionamento de Barril de Pólvora em casa livre (Ação Livre!)
+      if (skill?.placesBarrelVariant && skill.targetType === 'empty_tile' && targetTeleportPoint) {
+        const spawnX = targetTeleportPoint.x;
+        const spawnY = targetTeleportPoint.y;
+        const variant = skill.placesBarrelVariant;
+        const meta = getBarrelVariantMeta(variant);
+
+        soundManager.playUpgrade();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'physical', 0, skill, { x: spawnX, y: spawnY });
+        }
+
+        const { units: limitedUnits, removedBarrels } = enforceBarrelLimit(units, selectedUnit.id, 1);
+        for (const oldB of removedBarrels) {
+          if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+          addFloatingNumber(oldB.x, oldB.y, '💨 Barril Antigo Removido', 'status', '#94A3B8');
+        }
+
+        const newBarrel = createPowderBarrelUnit(
+          selectedUnit,
+          spawnX,
+          spawnY,
+          variant,
+          skill.power,
+          turnNumberRef.current
+        );
+        addFloatingNumber(
+          spawnX,
+          spawnY,
+          `${meta.emoji} ${meta.name}!${skill.isFreeAction ? ' (Ação Livre)' : ''}`,
+          'status',
+          meta.color
+        );
+
+        // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
+        const nextSkillUsesCount = skill.isFreeAction
+          ? (selectedUnit.skillUsesCount || 0)
+          : (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
+            return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+          }
+          return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        });
+
+        const updatedUnits = limitedUnits.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               hasAttacked: skill.isFreeAction ? u.hasAttacked : true,
               skills: updatedSkills,
               skillUsesCount: nextSkillUsesCount,
             }
-          : u
-      );
-      updatedUnits.push(newBarrel);
-      setUnits(updatedUnits);
-
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
-      }
-
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setSelectedAction(skill.isFreeAction ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 0.93. Cavaleiro: Atropelamento Real & Cavalgada do Trovão (galopa em linha reta atravessando inimigos!)
-    if (skill?.isTrampleCharge && targetTeleportPoint) {
-      const originPt = { x: selectedUnit.x, y: selectedUnit.y };
-      const destX = targetTeleportPoint.x;
-      const destY = targetTeleportPoint.y;
-      const chargeDist = Math.abs(destX - originPt.x) + Math.abs(destY - originPt.y);
-
-      const pathPts = getTramplePathTiles(originPt, { x: destX, y: destY });
-      const endAoePts =
-        skill.trampleEndAoeRadius && skill.trampleEndAoeRadius > 0
-          ? getAoETiles({ x: destX, y: destY }, skill.trampleEndAoeRadius, grid[0].length, grid.length, 'circle', null)
-          : [];
-
-      const endAoeKeySet = new Set(endAoePts.map((pt) => `${pt.x},${pt.y}`));
-      const allHitMap = new Map<string, Point>();
-      [...pathPts, ...endAoePts].forEach((pt) => allHitMap.set(`${pt.x},${pt.y}`, pt));
-      const allHitPts = Array.from(allHitMap.values());
-
-      // Soma a distância da cavalgada ao Ímpeto de Galope antes de calcular o dano
-      const totalMomentumTiles = isCavalryKnight(selectedUnit)
-        ? Math.min(MAX_CAVALRY_MOMENTUM_TILES, (selectedUnit.cavalryMomentumTiles || 0) + chargeDist)
-        : 0;
-      const chargedCaster: Unit = { ...selectedUnit, cavalryMomentumTiles: totalMomentumTiles };
-      const momentumPct = getCavalryMomentumPercent(chargedCaster);
-
-      soundManager.playPhysicalAttack();
-      if (boardRef.current) {
-        await boardRef.current.playMoveAnimation(selectedUnit.id, originPt.x, originPt.y, destX, destY);
-        await boardRef.current.playAttackAnimation(
-          selectedUnit.id,
-          selectedUnit.id,
-          'physical',
-          skill.trampleEndAoeRadius || 1,
-          skill,
-          { x: destX, y: destY }
+            : u
         );
+        updatedUnits.push(newBarrel);
+        setUnits(updatedUnits);
+
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
+        }
+
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setSelectedAction(skill.isFreeAction ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
       }
 
-      addFloatingNumber(
-        destX,
-        destY,
-        skill.id === 'cavalgada_do_trovao'
-          ? `⚡ CAVALGADA DO TROVÃO!${momentumPct > 0 ? ` (+${momentumPct}% Ímpeto)` : ''}`
-          : `🐎 ATROPELAMENTO REAL!${momentumPct > 0 ? ` (+${momentumPct}% Ímpeto)` : ''}`,
-        'status',
-        '#38BDF8'
-      );
+      // 0.93. Cavaleiro: Atropelamento Real & Cavalgada do Trovão (galopa em linha reta atravessando inimigos!)
+      if (skill?.isTrampleCharge && targetTeleportPoint) {
+        const originPt = { x: selectedUnit.x, y: selectedUnit.y };
+        const destX = targetTeleportPoint.x;
+        const destY = targetTeleportPoint.y;
+        const chargeDist = Math.abs(destX - originPt.x) + Math.abs(destY - originPt.y);
 
-      let workingUnits = units.map((u) =>
-        u.id === selectedUnit.id ? { ...u, x: destX, y: destY } : u
-      );
+        const pathPts = getTramplePathTiles(originPt, { x: destX, y: destY });
+        const endAoePts =
+          skill.trampleEndAoeRadius && skill.trampleEndAoeRadius > 0
+            ? getAoETiles({ x: destX, y: destY }, skill.trampleEndAoeRadius, grid[0].length, grid.length, 'circle', null)
+            : [];
 
-      const enemiesHit = workingUnits.filter(
-        (u) =>
-          u.faction === 'enemy' &&
-          !u.isDead &&
-          allHitPts.some((pt) => pt.x === u.x && pt.y === u.y)
-      );
-      const barrelsHitIds = workingUnits
-        .filter((u) => !u.isDead && isPowderBarrelUnit(u) && allHitPts.some((pt) => pt.x === u.x && pt.y === u.y))
-        .map((b) => b.id);
+        const endAoeKeySet = new Set(endAoePts.map((pt) => `${pt.x},${pt.y}`));
+        const allHitMap = new Map<string, Point>();
+        [...pathPts, ...endAoePts].forEach((pt) => allHitMap.set(`${pt.x},${pt.y}`, pt));
+        const allHitPts = Array.from(allHitMap.values());
 
-      let totalTrampleDmg = 0;
-      let totalTrampleKills = 0;
-      const trampleKilledTypes: string[] = [];
-      let trampleStatusCount = 0;
-      let tramplePushedCount = 0;
-      const gridW = grid[0]?.length || 0;
-      const gridH = grid.length || 0;
+        // Soma a distância da cavalgada ao Ímpeto de Galope antes de calcular o dano
+        const totalMomentumTiles = isCavalryKnight(selectedUnit)
+          ? Math.min(MAX_CAVALRY_MOMENTUM_TILES, (selectedUnit.cavalryMomentumTiles || 0) + chargeDist)
+          : 0;
+        const chargedCaster: Unit = { ...selectedUnit, cavalryMomentumTiles: totalMomentumTiles };
+        const momentumPct = getCavalryMomentumPercent(chargedCaster);
 
-      for (const enemy of enemiesHit) {
-        const freshEnemy = workingUnits.find((u) => u.id === enemy.id && !u.isDead);
-        if (!freshEnemy) continue;
-
-        let curEffects = [...(freshEnemy.statusEffects || [])];
-        const rolled = rollActualDamage(chargedCaster, freshEnemy, skill);
-        let dmg = freshEnemy.crystalsAlive ? 0 : rolled.finalDamage;
-
-        if (freshEnemy.crystalsAlive) {
-          addFloatingNumber(freshEnemy.x, freshEnemy.y, '🛡️ Imune pelos Cristais!', 'status', '#A855F7');
-        } else if (dmg > 0) {
-          const shieldIdx = curEffects.findIndex((e) => e.type === 'shield' && e.value > 0);
-          if (shieldIdx >= 0) {
-            const sh = curEffects[shieldIdx];
-            const absorbed = Math.min(sh.value, dmg);
-            dmg -= absorbed;
-            const rem = sh.value - absorbed;
-            if (rem > 0) curEffects[shieldIdx] = { ...sh, value: rem };
-            else curEffects.splice(shieldIdx, 1);
-            addFloatingNumber(freshEnemy.x, freshEnemy.y, `🛡️ -${absorbed}`, 'shield', '#38BDF8');
-          }
+        soundManager.playPhysicalAttack();
+        if (boardRef.current) {
+          await boardRef.current.playMoveAnimation(selectedUnit.id, originPt.x, originPt.y, destX, destY);
+          await boardRef.current.playAttackAnimation(
+            selectedUnit.id,
+            selectedUnit.id,
+            'physical',
+            skill.trampleEndAoeRadius || 1,
+            skill,
+            { x: destX, y: destY }
+          );
         }
 
-        let nextHp = Math.max(0, freshEnemy.currentHp - dmg);
-        let died = nextHp === 0;
-        totalTrampleDmg += dmg;
-        if (dmg > 0) addFloatingNumber(freshEnemy.x, freshEnemy.y, `-${dmg}`, 'physical', '#FF5252');
+        addFloatingNumber(
+          destX,
+          destY,
+          skill.id === 'cavalgada_do_trovao'
+            ? `⚡ CAVALGADA DO TROVÃO!${momentumPct > 0 ? ` (+${momentumPct}% Ímpeto)` : ''}`
+            : `🐎 ATROPELAMENTO REAL!${momentumPct > 0 ? ` (+${momentumPct}% Ímpeto)` : ''}`,
+          'status',
+          '#38BDF8'
+        );
 
-        let nextLastStunTurn = freshEnemy.lastStunTurn;
-        if (!died && skill.statusEffect) {
-          const isImmune = curEffects.some((e) => e.type === 'immune' && e.duration > 0);
-          const isStun = skill.statusEffect.type === 'stun';
-          const isEndTarget = endAoeKeySet.size === 0 || endAoeKeySet.has(`${freshEnemy.x},${freshEnemy.y}`);
-          const isBossStunRes =
-            isStun &&
-            Boolean(freshEnemy.isBoss || freshEnemy.isMiniBoss) &&
-            freshEnemy.lastStunTurn !== undefined &&
-            turnNumberRef.current - freshEnemy.lastStunTurn <= 1;
+        let workingUnits = units.map((u) =>
+          u.id === selectedUnit.id ? { ...u, x: destX, y: destY } : u
+        );
 
-          if (!isImmune && (!isStun || (isEndTarget && !isBossStunRes))) {
-            curEffects = [
-              ...curEffects.filter((e) => e.type !== skill.statusEffect!.type),
-              { ...skill.statusEffect, appliedTurn: turnNumberRef.current },
-            ];
-            trampleStatusCount++;
-            if (isStun) {
-              nextLastStunTurn = turnNumberRef.current;
-              addFloatingNumber(freshEnemy.x, freshEnemy.y, '⚡ Atordoado!', 'status', '#FACC15');
-            } else if (skill.statusEffect.type === 'slow') {
-              addFloatingNumber(freshEnemy.x, freshEnemy.y, '👣 Lentidão (-1 Mov)!', 'status', '#38BDF8');
+        const enemiesHit = workingUnits.filter(
+          (u) =>
+            u.faction === 'enemy' &&
+            !u.isDead &&
+            allHitPts.some((pt) => pt.x === u.x && pt.y === u.y)
+        );
+        const barrelsHitIds = workingUnits
+          .filter((u) => !u.isDead && isPowderBarrelUnit(u) && allHitPts.some((pt) => pt.x === u.x && pt.y === u.y))
+          .map((b) => b.id);
+
+        let totalTrampleDmg = 0;
+        let totalTrampleKills = 0;
+        const trampleKilledTypes: string[] = [];
+        let trampleStatusCount = 0;
+        let tramplePushedCount = 0;
+        const gridW = grid[0]?.length || 0;
+        const gridH = grid.length || 0;
+
+        for (const enemy of enemiesHit) {
+          const freshEnemy = workingUnits.find((u) => u.id === enemy.id && !u.isDead);
+          if (!freshEnemy) continue;
+
+          let curEffects = [...(freshEnemy.statusEffects || [])];
+          const rolled = rollActualDamage(chargedCaster, freshEnemy, skill);
+          let dmg = freshEnemy.crystalsAlive ? 0 : rolled.finalDamage;
+
+          if (freshEnemy.crystalsAlive) {
+            addFloatingNumber(freshEnemy.x, freshEnemy.y, '🛡️ Imune pelos Cristais!', 'status', '#A855F7');
+          } else if (dmg > 0) {
+            const shieldIdx = curEffects.findIndex((e) => e.type === 'shield' && e.value > 0);
+            if (shieldIdx >= 0) {
+              const sh = curEffects[shieldIdx];
+              const absorbed = Math.min(sh.value, dmg);
+              dmg -= absorbed;
+              const rem = sh.value - absorbed;
+              if (rem > 0) curEffects[shieldIdx] = { ...sh, value: rem };
+              else curEffects.splice(shieldIdx, 1);
+              addFloatingNumber(freshEnemy.x, freshEnemy.y, `🛡️ -${absorbed}`, 'shield', '#38BDF8');
             }
-          } else if (isBossStunRes) {
-            addFloatingNumber(freshEnemy.x, freshEnemy.y, '🛡️ Boss Resiste Atordoamento!', 'status', '#94A3B8');
           }
-        }
 
-        // Empurrão na chegada (Cavalgada do Trovão)
-        let finalEx = freshEnemy.x;
-        let finalEy = freshEnemy.y;
-        if (!died && skill.knockback && skill.knockback > 0) {
-          const dx = freshEnemy.x - destX;
-          const dy = freshEnemy.y - destY;
-          let pX = 0;
-          let pY = 0;
-          if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pX = Math.sign(dx);
-          else if (dy !== 0) pY = Math.sign(dy);
-          if (pX !== 0 || pY !== 0) {
-            let cx = freshEnemy.x;
-            let cy = freshEnemy.y;
-            let steps = 0;
-            for (let s = 0; s < skill.knockback + (selectedUnit.lineageExtraPushDistance || 0); s++) {
-              const nx = cx + pX;
-              const ny = cy + pY;
-              const inB = nx >= 0 && nx < gridW && ny >= 0 && ny < gridH;
-              const walk = inB && grid[ny][nx].isWalkable;
-              const blocker = inB ? workingUnits.find((u) => !u.isDead && u.id !== freshEnemy.id && u.x === nx && u.y === ny) : undefined;
-              if (inB && walk && !blocker) {
-                cx = nx;
-                cy = ny;
-                steps++;
-              } else {
-                if (blocker && isPowderBarrelUnit(blocker) && !barrelsHitIds.includes(blocker.id)) {
-                  barrelsHitIds.push(blocker.id);
+          let nextHp = Math.max(0, freshEnemy.currentHp - dmg);
+          let died = nextHp === 0;
+          totalTrampleDmg += dmg;
+          if (dmg > 0) addFloatingNumber(freshEnemy.x, freshEnemy.y, `-${dmg}`, 'physical', '#FF5252');
+
+          let nextLastStunTurn = freshEnemy.lastStunTurn;
+          if (!died && skill.statusEffect) {
+            const isImmune = curEffects.some((e) => e.type === 'immune' && e.duration > 0);
+            const isStun = skill.statusEffect.type === 'stun';
+            const isEndTarget = endAoeKeySet.size === 0 || endAoeKeySet.has(`${freshEnemy.x},${freshEnemy.y}`);
+            const isBossStunRes =
+              isStun &&
+              Boolean(freshEnemy.isBoss || freshEnemy.isMiniBoss) &&
+              freshEnemy.lastStunTurn !== undefined &&
+              turnNumberRef.current - freshEnemy.lastStunTurn <= 1;
+
+            if (!isImmune && (!isStun || (isEndTarget && !isBossStunRes))) {
+              curEffects = [
+                ...curEffects.filter((e) => e.type !== skill.statusEffect!.type),
+                { ...skill.statusEffect, appliedTurn: turnNumberRef.current },
+              ];
+              trampleStatusCount++;
+              if (isStun) {
+                nextLastStunTurn = turnNumberRef.current;
+                addFloatingNumber(freshEnemy.x, freshEnemy.y, '⚡ Atordoado!', 'status', '#FACC15');
+              } else if (skill.statusEffect.type === 'slow') {
+                addFloatingNumber(freshEnemy.x, freshEnemy.y, '👣 Lentidão (-1 Mov)!', 'status', '#38BDF8');
+              }
+            } else if (isBossStunRes) {
+              addFloatingNumber(freshEnemy.x, freshEnemy.y, '🛡️ Boss Resiste Atordoamento!', 'status', '#94A3B8');
+            }
+          }
+
+          // Empurrão na chegada (Cavalgada do Trovão)
+          let finalEx = freshEnemy.x;
+          let finalEy = freshEnemy.y;
+          if (!died && skill.knockback && skill.knockback > 0) {
+            const dx = freshEnemy.x - destX;
+            const dy = freshEnemy.y - destY;
+            let pX = 0;
+            let pY = 0;
+            if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pX = Math.sign(dx);
+            else if (dy !== 0) pY = Math.sign(dy);
+            if (pX !== 0 || pY !== 0) {
+              let cx = freshEnemy.x;
+              let cy = freshEnemy.y;
+              let steps = 0;
+              for (let s = 0; s < skill.knockback + (selectedUnit.lineageExtraPushDistance || 0); s++) {
+                const nx = cx + pX;
+                const ny = cy + pY;
+                const inB = nx >= 0 && nx < gridW && ny >= 0 && ny < gridH;
+                const walk = inB && grid[ny][nx].isWalkable;
+                const blocker = inB ? workingUnits.find((u) => !u.isDead && u.id !== freshEnemy.id && u.x === nx && u.y === ny) : undefined;
+                if (inB && walk && !blocker) {
+                  cx = nx;
+                  cy = ny;
+                  steps++;
+                } else {
+                  if (blocker && isPowderBarrelUnit(blocker) && !barrelsHitIds.includes(blocker.id)) {
+                    barrelsHitIds.push(blocker.id);
+                  }
+                  const colDmg = Math.max(6, Math.round(selectedUnit.atk * 0.4));
+                  nextHp = Math.max(0, nextHp - colDmg);
+                  totalTrampleDmg += colDmg;
+                  died = nextHp === 0;
+                  addFloatingNumber(cx, cy, `💥 Colisão! -${colDmg}`, 'physical', '#F97316');
+                  break;
                 }
-                const colDmg = Math.max(6, Math.round(selectedUnit.atk * 0.4));
-                nextHp = Math.max(0, nextHp - colDmg);
-                totalTrampleDmg += colDmg;
-                died = nextHp === 0;
-                addFloatingNumber(cx, cy, `💥 Colisão! -${colDmg}`, 'physical', '#F97316');
-                break;
               }
-            }
-            if (steps > 0) {
-              finalEx = cx;
-              finalEy = cy;
-              tramplePushedCount++;
-              if (boardRef.current) {
-                await boardRef.current.playMoveAnimation(freshEnemy.id, freshEnemy.x, freshEnemy.y, finalEx, finalEy);
+              if (steps > 0) {
+                finalEx = cx;
+                finalEy = cy;
+                tramplePushedCount++;
+                if (boardRef.current) {
+                  await boardRef.current.playMoveAnimation(freshEnemy.id, freshEnemy.x, freshEnemy.y, finalEx, finalEy);
+                }
               }
             }
           }
-        }
 
-        workingUnits = workingUnits.map((u) =>
-          u.id === freshEnemy.id
-            ? {
+          workingUnits = workingUnits.map((u) =>
+            u.id === freshEnemy.id
+              ? {
                 ...u,
                 x: finalEx,
                 y: finalEy,
@@ -4740,58 +4740,58 @@ export function App() {
                 lastStunTurn: nextLastStunTurn,
                 statusEffects: died ? [] : curEffects,
               }
-            : u
-        );
+              : u
+          );
 
-        if (died) {
-          totalTrampleKills++;
-          if (freshEnemy.monsterTypeId) trampleKilledTypes.push(freshEnemy.monsterTypeId);
-          soundManager.playDeath();
-          if (boardRef.current) await boardRef.current.playDeathAnimation(freshEnemy.id);
+          if (died) {
+            totalTrampleKills++;
+            if (freshEnemy.monsterTypeId) trampleKilledTypes.push(freshEnemy.monsterTypeId);
+            soundManager.playDeath();
+            if (boardRef.current) await boardRef.current.playDeathAnimation(freshEnemy.id);
+          }
         }
-      }
 
-      if (barrelsHitIds.length > 0) {
-        const detRes = await detonateBarrelChain(barrelsHitIds, workingUnits, chargedCaster, { triggerSkill: skill });
-        workingUnits = detRes.updatedUnits;
-        totalTrampleDmg += detRes.totalDmgDone;
-        totalTrampleKills += detRes.totalKills;
-        trampleKilledTypes.push(...detRes.killedMonsterTypeIds);
-        trampleStatusCount += detRes.statusInflictedCount;
-        tramplePushedCount += detRes.enemiesPushedCount;
-      }
-
-      // Escudo do conjurador (ex: Cavalgada do Trovão)
-      let nextCasterEffects = [...(selectedUnit.statusEffects || [])];
-      if (skill.casterStatusEffect?.type === 'shield') {
-        const shVal = skill.shieldPercentOfMaxHp
-          ? Math.max(1, Math.round(selectedUnit.maxHp * skill.shieldPercentOfMaxHp))
-          : skill.casterStatusEffect.value;
-        soundManager.playShield();
-        addFloatingNumber(destX, destY, `+${shVal} Escudo`, 'shield', '#38BDF8');
-        nextCasterEffects = [
-          ...nextCasterEffects.filter((e) => e.type !== 'shield'),
-          { type: 'shield', duration: skill.casterStatusEffect.duration, value: shVal, appliedTurn: turnNumberRef.current },
-        ];
-      }
-
-      const isReqUlt = Boolean(skill.requiredSkillUses && skill.requiredSkillUses > 0);
-      const nextSkillUsesCount = isReqUlt ? 0 : (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (s.requiredSkillUses && s.requiredSkillUses > 0) {
-          return {
-            ...s,
-            currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount),
-            lastUsedTurn: s.id === skill.id ? turnNumberRef.current : s.lastUsedTurn,
-          };
+        if (barrelsHitIds.length > 0) {
+          const detRes = await detonateBarrelChain(barrelsHitIds, workingUnits, chargedCaster, { triggerSkill: skill });
+          workingUnits = detRes.updatedUnits;
+          totalTrampleDmg += detRes.totalDmgDone;
+          totalTrampleKills += detRes.totalKills;
+          trampleKilledTypes.push(...detRes.killedMonsterTypeIds);
+          trampleStatusCount += detRes.statusInflictedCount;
+          tramplePushedCount += detRes.enemiesPushedCount;
         }
-        return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
-      });
-      const isNefalimTrampleExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
 
-      workingUnits = workingUnits.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        // Escudo do conjurador (ex: Cavalgada do Trovão)
+        let nextCasterEffects = [...(selectedUnit.statusEffects || [])];
+        if (skill.casterStatusEffect?.type === 'shield') {
+          const shVal = skill.shieldPercentOfMaxHp
+            ? Math.max(1, Math.round(selectedUnit.maxHp * skill.shieldPercentOfMaxHp))
+            : skill.casterStatusEffect.value;
+          soundManager.playShield();
+          addFloatingNumber(destX, destY, `+${shVal} Escudo`, 'shield', '#38BDF8');
+          nextCasterEffects = [
+            ...nextCasterEffects.filter((e) => e.type !== 'shield'),
+            { type: 'shield', duration: skill.casterStatusEffect.duration, value: shVal, appliedTurn: turnNumberRef.current },
+          ];
+        }
+
+        const isReqUlt = Boolean(skill.requiredSkillUses && skill.requiredSkillUses > 0);
+        const nextSkillUsesCount = isReqUlt ? 0 : (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (s.requiredSkillUses && s.requiredSkillUses > 0) {
+            return {
+              ...s,
+              currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount),
+              lastUsedTurn: s.id === skill.id ? turnNumberRef.current : s.lastUsedTurn,
+            };
+          }
+          return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        });
+        const isNefalimTrampleExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+
+        workingUnits = workingUnits.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               x: destX,
               y: destY,
@@ -4807,659 +4807,659 @@ export function App() {
               damageDealt: u.damageDealt + totalTrampleDmg,
               kills: u.kills + totalTrampleKills,
             }
-          : u
-      );
+            : u
+        );
 
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => {
-          let p = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          if (totalTrampleDmg > 0) p = incrementClassStat(p, selectedUnit.className, 'damage_dealt', totalTrampleDmg);
-          if (totalTrampleKills > 0) p = incrementClassStat(p, selectedUnit.className, 'kills', totalTrampleKills);
-          if (trampleKilledTypes.length > 0) {
-            const cur = { ...(p.monsterKills || {}) };
-            trampleKilledTypes.forEach((id) => { cur[id] = (cur[id] || 0) + 1; });
-            p = { ...p, monsterKills: cur };
-          }
-          progressRef.current = p;
-          savePlayerProgress(p);
-          return p;
-        });
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => {
+            let p = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            if (totalTrampleDmg > 0) p = incrementClassStat(p, selectedUnit.className, 'damage_dealt', totalTrampleDmg);
+            if (totalTrampleKills > 0) p = incrementClassStat(p, selectedUnit.className, 'kills', totalTrampleKills);
+            if (trampleKilledTypes.length > 0) {
+              const cur = { ...(p.monsterKills || {}) };
+              trampleKilledTypes.forEach((id) => { cur[id] = (cur[id] || 0) + 1; });
+              p = { ...p, monsterKills: cur };
+            }
+            progressRef.current = p;
+            savePlayerProgress(p);
+            return p;
+          });
+        }
+
+        const splitCheck = await checkAndTriggerChimeraSplit(workingUnits);
+        if (splitCheck.didSplit) workingUnits = splitCheck.updatedUnits;
+        const crystalCheck = await checkAndTriggerCrystalDestruction(workingUnits);
+        if (crystalCheck.didTrigger) workingUnits = crystalCheck.updatedUnits;
+
+        setUnits(workingUnits);
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setSelectedAction(skill.grantsCantoMove ? 'move' : isNefalimTrampleExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        setTimeout(() => checkBattleStatusWithUnits(workingUnits), 200);
+        return;
       }
 
-      const splitCheck = await checkAndTriggerChimeraSplit(workingUnits);
-      if (splitCheck.didSplit) workingUnits = splitCheck.updatedUnits;
-      const crystalCheck = await checkAndTriggerCrystalDestruction(workingUnits);
-      if (crystalCheck.didTrigger) workingUnits = crystalCheck.updatedUnits;
+      // 0.95. Invocador Creature Summon & Temporal Clone (Empty tile creature summon)
+      if (skill?.summonCreatureType && targetTeleportPoint) {
+        soundManager.playMagicSpell();
+        const spawnX = targetTeleportPoint.x;
+        const spawnY = targetTeleportPoint.y;
 
-      setUnits(workingUnits);
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setSelectedAction(skill.grantsCantoMove ? 'move' : isNefalimTrampleExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      setTimeout(() => checkBattleStatusWithUnits(workingUnits), 200);
-      return;
-    }
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', 0, skill, { x: spawnX, y: spawnY });
+        }
 
-    // 0.95. Invocador Creature Summon & Temporal Clone (Empty tile creature summon)
-    if (skill?.summonCreatureType && targetTeleportPoint) {
-      soundManager.playMagicSpell();
-      const spawnX = targetTeleportPoint.x;
-      const spawnY = targetTeleportPoint.y;
+        const sType = skill.summonCreatureType;
+        // Helper para garantir que todos os status das invocações sejam sempre estritamente menores que os do invocador
+        const getSummonStat = (val: number, ratio: number) =>
+          Math.max(1, Math.min(Math.max(1, val - 1), Math.round(val * ratio)));
 
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', 0, skill, { x: spawnX, y: spawnY });
-      }
+        let newCreature: Unit;
+        if (sType === 'wolf') {
+          addFloatingNumber(spawnX, spawnY, '🐺 Lobo Astral Conjurado!', 'status', '#10B981');
+          newCreature = {
+            id: `summon_wolf_${Date.now()}`,
+            name: 'Lobo Astral',
+            className: 'Lobo Astral',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.5),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.5),
+            atk: getSummonStat(selectedUnit.atk, 0.8),
+            mag: getSummonStat(selectedUnit.mag, 0.5),
+            def: getSummonStat(selectedUnit.def, 0.5),
+            res: getSummonStat(selectedUnit.res, 0.5),
+            mov: Math.max(1, Math.min(selectedUnit.mov, 4)),
+            range: 1,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#10B981',
+            avatarKey: 'spectral_wolf',
+            skills: [JSON.parse(JSON.stringify(SKILLS.golpe_lobo_astral))],
+            learnedSkillIds: ['golpe_lobo_astral'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'golem') {
+          addFloatingNumber(spawnX, spawnY, '🪨 Guardião de Pedra Erguido!', 'status', '#64748B');
+          newCreature = {
+            id: `summon_golem_${Date.now()}`,
+            name: 'Guardião de Rocha',
+            className: 'Guardião de Rocha',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.8),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.8),
+            atk: getSummonStat(selectedUnit.atk, 0.5),
+            mag: getSummonStat(selectedUnit.mag, 0.5),
+            def: getSummonStat(selectedUnit.def, 0.8),
+            res: getSummonStat(selectedUnit.res, 0.8),
+            mov: Math.max(1, Math.min(selectedUnit.mov, 2)),
+            range: 1,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#64748B',
+            avatarKey: 'basalt_golem',
+            skills: [JSON.parse(JSON.stringify(SKILLS.golpe_golem_rocha))],
+            learnedSkillIds: ['golpe_golem_rocha'],
+            statusEffects: [
+              { type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current },
+            ],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'flame_spirit') {
+          addFloatingNumber(spawnX, spawnY, '🔥 Espírito de Chamas Conjurado!', 'status', '#F97316');
+          newCreature = {
+            id: `summon_flame_${Date.now()}`,
+            name: 'Espírito de Chamas',
+            className: 'Espírito de Chamas',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.5),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.5),
+            atk: getSummonStat(selectedUnit.atk, 0.5),
+            mag: getSummonStat(selectedUnit.mag, 0.8),
+            def: getSummonStat(selectedUnit.def, 0.5),
+            res: getSummonStat(selectedUnit.res, 0.5),
+            mov: selectedUnit.mov,
+            range: selectedUnit.range,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#F97316',
+            avatarKey: 'ember_elemental',
+            skills: [JSON.parse(JSON.stringify(SKILLS.tiro_espirito_chamas))],
+            learnedSkillIds: ['tiro_espirito_chamas'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'rabbit') {
+          addFloatingNumber(spawnX, spawnY, '🐇 Coelho Lunar Conjurado!', 'status', '#F472B6');
+          newCreature = {
+            id: `summon_rabbit_${Date.now()}`,
+            name: 'Coelho Lunar',
+            className: 'Coelho Lunar',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.55),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.55),
+            atk: getSummonStat(selectedUnit.atk, 0.4),
+            mag: getSummonStat(selectedUnit.mag, 0.8),
+            def: getSummonStat(selectedUnit.def, 0.55),
+            res: getSummonStat(selectedUnit.res, 0.75),
+            mov: Math.max(1, Math.min(selectedUnit.mov, 4)),
+            range: 2,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#F472B6',
+            avatarKey: 'astral_rabbit',
+            skills: [
+              JSON.parse(JSON.stringify(SKILLS.cura_coelho_astral)),
+              JSON.parse(JSON.stringify(SKILLS.escudo_coelho_astral)),
+            ],
+            learnedSkillIds: ['cura_coelho_astral', 'escudo_coelho_astral'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'dancarina_clone') {
+          addFloatingNumber(spawnX, spawnY, '⏳ Versão Paralela Manifestada!', 'status', '#DC2626');
+          newCreature = {
+            id: `summon_dancarina_${Date.now()}`,
+            name: 'Versão Paralela',
+            className: 'Versão Paralela',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 2,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.5),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.5),
+            atk: getSummonStat(selectedUnit.atk, 0.8),
+            mag: getSummonStat(selectedUnit.mag, 0.8),
+            def: getSummonStat(selectedUnit.def, 0.5),
+            res: getSummonStat(selectedUnit.res, 0.5),
+            mov: selectedUnit.mov,
+            range: selectedUnit.range,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#DC2626',
+            avatarKey: 'dancarina_tempo',
+            skills: [JSON.parse(JSON.stringify(SKILLS.estocada_clone_eco))],
+            learnedSkillIds: ['estocada_clone_eco'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'totem_cura') {
+          addFloatingNumber(spawnX, spawnY, '🗿 Totem da Nascente (Inalvejável 2T)!', 'status', '#10B981');
+          newCreature = {
+            id: `summon_totem_cura_${Date.now()}`,
+            name: 'Totem da Nascente',
+            className: 'Totem da Nascente',
+            faction: 'player',
+            isSummoned: true,
+            isUntargetable: true,
+            summonTurnsLeft: 2,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            atk: getSummonStat(selectedUnit.atk, 0.3),
+            mag: getSummonStat(selectedUnit.mag, 0.7),
+            def: getSummonStat(selectedUnit.def, 0.6),
+            res: getSummonStat(selectedUnit.res, 0.7),
+            mov: 1,
+            range: 2,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: true,
+            hasAttacked: false,
+            isDead: false,
+            color: '#10B981',
+            avatarKey: 'totem_cura',
+            skills: [JSON.parse(JSON.stringify(SKILLS.cura_totem_xama))],
+            learnedSkillIds: ['cura_totem_xama'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'totem_trovao') {
+          addFloatingNumber(spawnX, spawnY, '⚡ Totem do Trovão (Inalvejável 2T)!', 'status', '#FACC15');
+          newCreature = {
+            id: `summon_totem_trovao_${Date.now()}`,
+            name: 'Totem do Trovão',
+            className: 'Totem do Trovão',
+            faction: 'player',
+            isSummoned: true,
+            isUntargetable: true,
+            summonTurnsLeft: 2,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            atk: getSummonStat(selectedUnit.atk, 0.3),
+            mag: getSummonStat(selectedUnit.mag, 0.75),
+            def: getSummonStat(selectedUnit.def, 0.55),
+            res: getSummonStat(selectedUnit.res, 0.65),
+            mov: 1,
+            range: 3,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: true,
+            hasAttacked: false,
+            isDead: false,
+            color: '#FACC15',
+            avatarKey: 'totem_trovao',
+            skills: [JSON.parse(JSON.stringify(SKILLS.descarga_totem_xama))],
+            learnedSkillIds: ['descarga_totem_xama'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'totem_pedra') {
+          addFloatingNumber(spawnX, spawnY, '🪨 Totem Guardião (Inalvejável 2T)!', 'status', '#78716C');
+          newCreature = {
+            id: `summon_totem_pedra_${Date.now()}`,
+            name: 'Totem Guardião',
+            className: 'Totem Guardião',
+            faction: 'player',
+            isSummoned: true,
+            isUntargetable: true,
+            summonTurnsLeft: 2,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.7),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.7),
+            atk: getSummonStat(selectedUnit.atk, 0.35),
+            mag: getSummonStat(selectedUnit.mag, 0.65),
+            def: getSummonStat(selectedUnit.def, 0.8),
+            res: getSummonStat(selectedUnit.res, 0.8),
+            mov: 1,
+            range: 2,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: true,
+            hasAttacked: false,
+            isDead: false,
+            color: '#78716C',
+            avatarKey: 'totem_pedra',
+            skills: [JSON.parse(JSON.stringify(SKILLS.escudo_totem_xama))],
+            learnedSkillIds: ['escudo_totem_xama'],
+            statusEffects: [
+              { type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+            ],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'torreta_balista') {
+          addFloatingNumber(spawnX, spawnY, '⚙️ Torreta Balista Montada!', 'status', '#0284C7');
+          newCreature = {
+            id: `summon_torreta_${Date.now()}`,
+            name: 'Torreta Balista',
+            className: 'Torreta Balista',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            atk: getSummonStat(selectedUnit.atk, 0.75),
+            mag: getSummonStat(selectedUnit.mag, 0.35),
+            def: getSummonStat(selectedUnit.def, 0.65),
+            res: getSummonStat(selectedUnit.res, 0.55),
+            mov: 1,
+            range: 4,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: true,
+            hasAttacked: false,
+            isDead: false,
+            color: '#0284C7',
+            avatarKey: 'torreta_balista',
+            skills: [JSON.parse(JSON.stringify(SKILLS.tiro_torreta_balista))],
+            learnedSkillIds: ['tiro_torreta_balista'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'bobina_tesla') {
+          addFloatingNumber(spawnX, spawnY, '⚡ Bobina de Choque Ativada!', 'status', '#EAB308');
+          newCreature = {
+            id: `summon_bobina_${Date.now()}`,
+            name: 'Bobina Voltaica',
+            className: 'Bobina Voltaica',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            atk: getSummonStat(selectedUnit.atk, 0.35),
+            mag: getSummonStat(selectedUnit.mag, 0.75),
+            def: getSummonStat(selectedUnit.def, 0.6),
+            res: getSummonStat(selectedUnit.res, 0.65),
+            mov: 1,
+            range: 3,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: true,
+            hasAttacked: false,
+            isDead: false,
+            color: '#EAB308',
+            avatarKey: 'bobina_tesla',
+            skills: [JSON.parse(JSON.stringify(SKILLS.arco_bobina_tesla))],
+            learnedSkillIds: ['arco_bobina_tesla'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else if (sType === 'drone_medico') {
+          addFloatingNumber(spawnX, spawnY, '🤖 Drone Reparador Lançado!', 'status', '#38BDF8');
+          newCreature = {
+            id: `summon_drone_${Date.now()}`,
+            name: 'Drone Reparador',
+            className: 'Drone Reparador',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
+            atk: getSummonStat(selectedUnit.atk, 0.3),
+            mag: getSummonStat(selectedUnit.mag, 0.75),
+            def: getSummonStat(selectedUnit.def, 0.55),
+            res: getSummonStat(selectedUnit.res, 0.65),
+            mov: 3,
+            range: 2,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#38BDF8',
+            avatarKey: 'drone_medico',
+            skills: [JSON.parse(JSON.stringify(SKILLS.reparo_drone_medico))],
+            learnedSkillIds: ['reparo_drone_medico'],
+            statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
+            damageDealt: 0,
+            kills: 0,
+          };
+        } else {
+          // Behemoth (Colosso de Rocha e Fogo)
+          addFloatingNumber(spawnX, spawnY, '🌋 Titã Behemoth Desperto!', 'status', '#F59E0B');
+          newCreature = {
+            id: `summon_behemoth_${Date.now()}`,
+            name: 'Titã Behemoth',
+            className: 'Titã Behemoth',
+            faction: 'player',
+            isSummoned: true,
+            summonTurnsLeft: 3,
+            summonedByUnitId: selectedUnit.id,
+            summonedBySkillId: skill.id,
+            level: selectedUnit.level,
+            xp: 0,
+            maxXp: 100,
+            maxHp: selectedUnit.maxHp,
+            currentHp: selectedUnit.maxHp,
+            atk: selectedUnit.atk,
+            mag: selectedUnit.mag,
+            def: selectedUnit.def,
+            res: selectedUnit.res,
+            mov: selectedUnit.mov,
+            range: 1,
+            x: spawnX,
+            y: spawnY,
+            hasMoved: false,
+            hasAttacked: false,
+            isDead: false,
+            color: '#F59E0B',
+            avatarKey: 'war_bear',
+            skills: [JSON.parse(JSON.stringify(SKILLS.golpe_golem_rocha))],
+            learnedSkillIds: ['golpe_golem_rocha'],
+            statusEffects: [
+              { type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current },
+            ],
+            damageDealt: 0,
+            kills: 0,
+          };
+        }
+        const updatedSkills = selectedUnit.skills.map((s) =>
+          s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
+        );
 
-      const sType = skill.summonCreatureType;
-      // Helper para garantir que todos os status das invocações sejam sempre estritamente menores que os do invocador
-      const getSummonStat = (val: number, ratio: number) =>
-        Math.max(1, Math.min(Math.max(1, val - 1), Math.round(val * ratio)));
+        const isNefalimSummonExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimSummonExtra) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
 
-      let newCreature: Unit;
-      if (sType === 'wolf') {
-        addFloatingNumber(spawnX, spawnY, '🐺 Lobo Astral Conjurado!', 'status', '#10B981');
-        newCreature = {
-          id: `summon_wolf_${Date.now()}`,
-          name: 'Lobo Astral',
-          className: 'Lobo Astral',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.5),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.5),
-          atk: getSummonStat(selectedUnit.atk, 0.8),
-          mag: getSummonStat(selectedUnit.mag, 0.5),
-          def: getSummonStat(selectedUnit.def, 0.5),
-          res: getSummonStat(selectedUnit.res, 0.5),
-          mov: Math.max(1, Math.min(selectedUnit.mov, 4)),
-          range: 1,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#10B981',
-          avatarKey: 'spectral_wolf',
-          skills: [JSON.parse(JSON.stringify(SKILLS.golpe_lobo_astral))],
-          learnedSkillIds: ['golpe_lobo_astral'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'golem') {
-        addFloatingNumber(spawnX, spawnY, '🪨 Guardião de Pedra Erguido!', 'status', '#64748B');
-        newCreature = {
-          id: `summon_golem_${Date.now()}`,
-          name: 'Guardião de Rocha',
-          className: 'Guardião de Rocha',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.8),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.8),
-          atk: getSummonStat(selectedUnit.atk, 0.5),
-          mag: getSummonStat(selectedUnit.mag, 0.5),
-          def: getSummonStat(selectedUnit.def, 0.8),
-          res: getSummonStat(selectedUnit.res, 0.8),
-          mov: Math.max(1, Math.min(selectedUnit.mov, 2)),
-          range: 1,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#64748B',
-          avatarKey: 'basalt_golem',
-          skills: [JSON.parse(JSON.stringify(SKILLS.golpe_golem_rocha))],
-          learnedSkillIds: ['golpe_golem_rocha'],
-          statusEffects: [
-            { type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current },
-          ],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'flame_spirit') {
-        addFloatingNumber(spawnX, spawnY, '🔥 Espírito de Chamas Conjurado!', 'status', '#F97316');
-        newCreature = {
-          id: `summon_flame_${Date.now()}`,
-          name: 'Espírito de Chamas',
-          className: 'Espírito de Chamas',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.5),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.5),
-          atk: getSummonStat(selectedUnit.atk, 0.5),
-          mag: getSummonStat(selectedUnit.mag, 0.8),
-          def: getSummonStat(selectedUnit.def, 0.5),
-          res: getSummonStat(selectedUnit.res, 0.5),
-          mov: selectedUnit.mov,
-          range: selectedUnit.range,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#F97316',
-          avatarKey: 'ember_elemental',
-          skills: [JSON.parse(JSON.stringify(SKILLS.tiro_espirito_chamas))],
-          learnedSkillIds: ['tiro_espirito_chamas'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'rabbit') {
-        addFloatingNumber(spawnX, spawnY, '🐇 Coelho Lunar Conjurado!', 'status', '#F472B6');
-        newCreature = {
-          id: `summon_rabbit_${Date.now()}`,
-          name: 'Coelho Lunar',
-          className: 'Coelho Lunar',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.55),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.55),
-          atk: getSummonStat(selectedUnit.atk, 0.4),
-          mag: getSummonStat(selectedUnit.mag, 0.8),
-          def: getSummonStat(selectedUnit.def, 0.55),
-          res: getSummonStat(selectedUnit.res, 0.75),
-          mov: Math.max(1, Math.min(selectedUnit.mov, 4)),
-          range: 2,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#F472B6',
-          avatarKey: 'astral_rabbit',
-          skills: [
-            JSON.parse(JSON.stringify(SKILLS.cura_coelho_astral)),
-            JSON.parse(JSON.stringify(SKILLS.escudo_coelho_astral)),
-          ],
-          learnedSkillIds: ['cura_coelho_astral', 'escudo_coelho_astral'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'dancarina_clone') {
-        addFloatingNumber(spawnX, spawnY, '⏳ Versão Paralela Manifestada!', 'status', '#DC2626');
-        newCreature = {
-          id: `summon_dancarina_${Date.now()}`,
-          name: 'Versão Paralela',
-          className: 'Versão Paralela',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 2,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.5),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.5),
-          atk: getSummonStat(selectedUnit.atk, 0.8),
-          mag: getSummonStat(selectedUnit.mag, 0.8),
-          def: getSummonStat(selectedUnit.def, 0.5),
-          res: getSummonStat(selectedUnit.res, 0.5),
-          mov: selectedUnit.mov,
-          range: selectedUnit.range,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#DC2626',
-          avatarKey: 'dancarina_tempo',
-          skills: [JSON.parse(JSON.stringify(SKILLS.estocada_clone_eco))],
-          learnedSkillIds: ['estocada_clone_eco'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'totem_cura') {
-        addFloatingNumber(spawnX, spawnY, '🗿 Totem da Nascente (Inalvejável 2T)!', 'status', '#10B981');
-        newCreature = {
-          id: `summon_totem_cura_${Date.now()}`,
-          name: 'Totem da Nascente',
-          className: 'Totem da Nascente',
-          faction: 'player',
-          isSummoned: true,
-          isUntargetable: true,
-          summonTurnsLeft: 2,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          atk: getSummonStat(selectedUnit.atk, 0.3),
-          mag: getSummonStat(selectedUnit.mag, 0.7),
-          def: getSummonStat(selectedUnit.def, 0.6),
-          res: getSummonStat(selectedUnit.res, 0.7),
-          mov: 1,
-          range: 2,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: true,
-          hasAttacked: false,
-          isDead: false,
-          color: '#10B981',
-          avatarKey: 'totem_cura',
-          skills: [JSON.parse(JSON.stringify(SKILLS.cura_totem_xama))],
-          learnedSkillIds: ['cura_totem_xama'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'totem_trovao') {
-        addFloatingNumber(spawnX, spawnY, '⚡ Totem do Trovão (Inalvejável 2T)!', 'status', '#FACC15');
-        newCreature = {
-          id: `summon_totem_trovao_${Date.now()}`,
-          name: 'Totem do Trovão',
-          className: 'Totem do Trovão',
-          faction: 'player',
-          isSummoned: true,
-          isUntargetable: true,
-          summonTurnsLeft: 2,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          atk: getSummonStat(selectedUnit.atk, 0.3),
-          mag: getSummonStat(selectedUnit.mag, 0.75),
-          def: getSummonStat(selectedUnit.def, 0.55),
-          res: getSummonStat(selectedUnit.res, 0.65),
-          mov: 1,
-          range: 3,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: true,
-          hasAttacked: false,
-          isDead: false,
-          color: '#FACC15',
-          avatarKey: 'totem_trovao',
-          skills: [JSON.parse(JSON.stringify(SKILLS.descarga_totem_xama))],
-          learnedSkillIds: ['descarga_totem_xama'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'totem_pedra') {
-        addFloatingNumber(spawnX, spawnY, '🪨 Totem Guardião (Inalvejável 2T)!', 'status', '#78716C');
-        newCreature = {
-          id: `summon_totem_pedra_${Date.now()}`,
-          name: 'Totem Guardião',
-          className: 'Totem Guardião',
-          faction: 'player',
-          isSummoned: true,
-          isUntargetable: true,
-          summonTurnsLeft: 2,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.7),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.7),
-          atk: getSummonStat(selectedUnit.atk, 0.35),
-          mag: getSummonStat(selectedUnit.mag, 0.65),
-          def: getSummonStat(selectedUnit.def, 0.8),
-          res: getSummonStat(selectedUnit.res, 0.8),
-          mov: 1,
-          range: 2,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: true,
-          hasAttacked: false,
-          isDead: false,
-          color: '#78716C',
-          avatarKey: 'totem_pedra',
-          skills: [JSON.parse(JSON.stringify(SKILLS.escudo_totem_xama))],
-          learnedSkillIds: ['escudo_totem_xama'],
-          statusEffects: [
-            { type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
-          ],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'torreta_balista') {
-        addFloatingNumber(spawnX, spawnY, '⚙️ Torreta Balista Montada!', 'status', '#0284C7');
-        newCreature = {
-          id: `summon_torreta_${Date.now()}`,
-          name: 'Torreta Balista',
-          className: 'Torreta Balista',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          atk: getSummonStat(selectedUnit.atk, 0.75),
-          mag: getSummonStat(selectedUnit.mag, 0.35),
-          def: getSummonStat(selectedUnit.def, 0.65),
-          res: getSummonStat(selectedUnit.res, 0.55),
-          mov: 1,
-          range: 4,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: true,
-          hasAttacked: false,
-          isDead: false,
-          color: '#0284C7',
-          avatarKey: 'torreta_balista',
-          skills: [JSON.parse(JSON.stringify(SKILLS.tiro_torreta_balista))],
-          learnedSkillIds: ['tiro_torreta_balista'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'bobina_tesla') {
-        addFloatingNumber(spawnX, spawnY, '⚡ Bobina de Choque Ativada!', 'status', '#EAB308');
-        newCreature = {
-          id: `summon_bobina_${Date.now()}`,
-          name: 'Bobina Voltaica',
-          className: 'Bobina Voltaica',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          atk: getSummonStat(selectedUnit.atk, 0.35),
-          mag: getSummonStat(selectedUnit.mag, 0.75),
-          def: getSummonStat(selectedUnit.def, 0.6),
-          res: getSummonStat(selectedUnit.res, 0.65),
-          mov: 1,
-          range: 3,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: true,
-          hasAttacked: false,
-          isDead: false,
-          color: '#EAB308',
-          avatarKey: 'bobina_tesla',
-          skills: [JSON.parse(JSON.stringify(SKILLS.arco_bobina_tesla))],
-          learnedSkillIds: ['arco_bobina_tesla'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else if (sType === 'drone_medico') {
-        addFloatingNumber(spawnX, spawnY, '🤖 Drone Reparador Lançado!', 'status', '#38BDF8');
-        newCreature = {
-          id: `summon_drone_${Date.now()}`,
-          name: 'Drone Reparador',
-          className: 'Drone Reparador',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          currentHp: getSummonStat(selectedUnit.maxHp, 0.45),
-          atk: getSummonStat(selectedUnit.atk, 0.3),
-          mag: getSummonStat(selectedUnit.mag, 0.75),
-          def: getSummonStat(selectedUnit.def, 0.55),
-          res: getSummonStat(selectedUnit.res, 0.65),
-          mov: 3,
-          range: 2,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#38BDF8',
-          avatarKey: 'drone_medico',
-          skills: [JSON.parse(JSON.stringify(SKILLS.reparo_drone_medico))],
-          learnedSkillIds: ['reparo_drone_medico'],
-          statusEffects: [{ type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current }],
-          damageDealt: 0,
-          kills: 0,
-        };
-      } else {
-        // Behemoth (Colosso de Rocha e Fogo)
-        addFloatingNumber(spawnX, spawnY, '🌋 Titã Behemoth Desperto!', 'status', '#F59E0B');
-        newCreature = {
-          id: `summon_behemoth_${Date.now()}`,
-          name: 'Titã Behemoth',
-          className: 'Titã Behemoth',
-          faction: 'player',
-          isSummoned: true,
-          summonTurnsLeft: 3,
-          summonedByUnitId: selectedUnit.id,
-          summonedBySkillId: skill.id,
-          level: selectedUnit.level,
-          xp: 0,
-          maxXp: 100,
-          maxHp: selectedUnit.maxHp,
-          currentHp: selectedUnit.maxHp,
-          atk: selectedUnit.atk,
-          mag: selectedUnit.mag,
-          def: selectedUnit.def,
-          res: selectedUnit.res,
-          mov: selectedUnit.mov,
-          range: 1,
-          x: spawnX,
-          y: spawnY,
-          hasMoved: false,
-          hasAttacked: false,
-          isDead: false,
-          color: '#F59E0B',
-          avatarKey: 'war_bear',
-          skills: [JSON.parse(JSON.stringify(SKILLS.golpe_golem_rocha))],
-          learnedSkillIds: ['golpe_golem_rocha'],
-          statusEffects: [
-            { type: 'summon_lifetime', duration: 3, value: 3, appliedTurn: turnNumberRef.current },
-          ],
-          damageDealt: 0,
-          kills: 0,
-        };
-      }
-      const updatedSkills = selectedUnit.skills.map((s) =>
-        s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
-      );
-
-      const isNefalimSummonExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimSummonExtra) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
-
-      const updatedUnits = units.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        const updatedUnits = units.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               hasAttacked: isNefalimSummonExtra ? false : true,
               nefalimExtraAttackUsed: isNefalimSummonExtra ? true : u.nefalimExtraAttackUsed,
               nefalimSkillUsedThisTurn: true,
               skills: updatedSkills,
             }
-          : u
-      );
-      updatedUnits.push(newCreature);
-      setUnits(updatedUnits);
+            : u
+        );
+        updatedUnits.push(newCreature);
+        setUnits(updatedUnits);
 
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
-      }
-
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setSelectedAction(isNefalimSummonExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 1. Teleport skill to empty tile (e.g. Teleporte Místico)
-    if (skill && skill.isTeleport && targetTeleportPoint) {
-      soundManager.playMagicSpell();
-      const destX = targetTeleportPoint.x;
-      const destY = targetTeleportPoint.y;
-
-      if (boardRef.current) {
-        await boardRef.current.playMoveAnimation(selectedUnit.id, selectedUnit.x, selectedUnit.y, destX, destY);
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'healing', 0, skill, { x: destX, y: destY });
-      }
-
-      addFloatingNumber(destX, destY, skill.name || 'Teleporte!', 'status', '#8B5CF6');
-
-      let updatedEffects = [...(selectedUnit.statusEffects || [])];
-      const teleportEffectsToApply = [
-        skill.statusEffect || skill.casterStatusEffect,
-        skill.secondaryStatusEffect,
-      ].filter(Boolean) as StatusEffect[];
-
-      for (const effToApply of teleportEffectsToApply) {
-        const eff = { ...effToApply, appliedTurn: turnNumberRef.current };
-        if (eff.type === 'shield') {
-          if (skill.shieldPercentOfAtk) {
-            eff.value = Math.max(1, Math.round(selectedUnit.atk * skill.shieldPercentOfAtk));
-          } else if (skill.shieldPercentOfMaxHp) {
-            eff.value = Math.max(1, Math.round(selectedUnit.maxHp * skill.shieldPercentOfMaxHp));
-          } else if (skill.shieldPercentOfMag) {
-            eff.value = Math.max(1, Math.round(selectedUnit.mag * skill.shieldPercentOfMag));
-          }
-          soundManager.playShield();
-          addFloatingNumber(destX, destY, `+${eff.value} Escudo!`, 'shield', '#38BDF8');
-        } else if (eff.type === 'buff_atk') {
-          addFloatingNumber(destX, destY, `+${eff.value}% Dano`, 'status', '#F97316');
-        } else if (eff.type === 'invisible') {
-          addFloatingNumber(destX, destY, 'Invisível!', 'status', '#8B5CF6');
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
         }
-        updatedEffects = [...updatedEffects.filter((e) => e.type !== eff.type), eff];
+
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setSelectedAction(isNefalimSummonExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
       }
 
+      // 1. Teleport skill to empty tile (e.g. Teleporte Místico)
+      if (skill && skill.isTeleport && targetTeleportPoint) {
+        soundManager.playMagicSpell();
+        const destX = targetTeleportPoint.x;
+        const destY = targetTeleportPoint.y;
 
-      const shinobiTeleportState = getShinobiGlitchState(selectedUnit);
-      const isShinobiTeleportAwakened = Boolean(shinobiTeleportState.isShinobi && shinobiTeleportState.isAwakened);
-      let nextTeleportGlitchMeter = selectedUnit.glitchMeter || 0;
-      let nextTeleportOverclockLeft = selectedUnit.overclockActionsLeft || 0;
-      let grantsShinobiTeleportExtraTurn = false;
-      let triggeredZeroFpsTeleport = false;
-      let teleportCooldownReduction = 0;
+        if (boardRef.current) {
+          await boardRef.current.playMoveAnimation(selectedUnit.id, selectedUnit.x, selectedUnit.y, destX, destY);
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'healing', 0, skill, { x: destX, y: destY });
+        }
 
-      if (isShinobiTeleportAwakened && skill.id === 'passo_dessincronizado') {
-        teleportCooldownReduction = 1;
-        updatedEffects = [
-          ...updatedEffects.filter((e) => e.type !== 'buff_atk'),
-          { type: 'buff_atk', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
-        ];
-        addFloatingNumber(destX, destY, '⚡ [0 FPS AWAKENED] +20% ATK & -1T Recargas!', 'status', '#EC4899');
-        soundManager.playUpgrade();
-      }
+        addFloatingNumber(destX, destY, skill.name || 'Teleporte!', 'status', '#8B5CF6');
 
-      if (shinobiTeleportState.isShinobi) {
-        if (shinobiTeleportState.isOverclockActive) {
-          nextTeleportOverclockLeft = Math.max(0, nextTeleportOverclockLeft - 1);
-          if (nextTeleportOverclockLeft > 0) {
-            grantsShinobiTeleportExtraTurn = true;
-            addFloatingNumber(destX, destY, `⚡ OVERCLOCK 0 FPS (${nextTeleportOverclockLeft} ação restante)!`, 'status', '#22D3EE');
-          } else {
-            nextTeleportGlitchMeter = 0;
-          }
-        } else if (isShinobiTeleportAwakened) {
-          nextTeleportGlitchMeter = 0;
-        } else {
-          const gain = getShinobiSkillGlitchGain(skill);
-          const res = addShinobiGlitch(nextTeleportGlitchMeter, gain);
-          nextTeleportGlitchMeter = res.nextMeter;
-          if (res.hitZeroFps) {
-            soundManager.playUpgrade();
-            const existingDodge = updatedEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
-            if (!existingDodge) {
-              updatedEffects = [
-                ...updatedEffects.filter((e) => e.type !== 'dodge_counter'),
-                { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
-              ];
+        let updatedEffects = [...(selectedUnit.statusEffects || [])];
+        const teleportEffectsToApply = [
+          skill.statusEffect || skill.casterStatusEffect,
+          skill.secondaryStatusEffect,
+        ].filter(Boolean) as StatusEffect[];
+
+        for (const effToApply of teleportEffectsToApply) {
+          const eff = { ...effToApply, appliedTurn: turnNumberRef.current };
+          if (eff.type === 'shield') {
+            if (skill.shieldPercentOfAtk) {
+              eff.value = Math.max(1, Math.round(selectedUnit.atk * skill.shieldPercentOfAtk));
+            } else if (skill.shieldPercentOfMaxHp) {
+              eff.value = Math.max(1, Math.round(selectedUnit.maxHp * skill.shieldPercentOfMaxHp));
+            } else if (skill.shieldPercentOfMag) {
+              eff.value = Math.max(1, Math.round(selectedUnit.mag * skill.shieldPercentOfMag));
             }
-            if (selectedUnit.glitchZeroFpsTriggeredTurn !== turnNumberRef.current) {
+            soundManager.playShield();
+            addFloatingNumber(destX, destY, `+${eff.value} Escudo!`, 'shield', '#38BDF8');
+          } else if (eff.type === 'buff_atk') {
+            addFloatingNumber(destX, destY, `+${eff.value}% Dano`, 'status', '#F97316');
+          } else if (eff.type === 'invisible') {
+            addFloatingNumber(destX, destY, 'Invisível!', 'status', '#8B5CF6');
+          }
+          updatedEffects = [...updatedEffects.filter((e) => e.type !== eff.type), eff];
+        }
+
+
+        const shinobiTeleportState = getShinobiGlitchState(selectedUnit);
+        const isShinobiTeleportAwakened = Boolean(shinobiTeleportState.isShinobi && shinobiTeleportState.isAwakened);
+        let nextTeleportGlitchMeter = selectedUnit.glitchMeter || 0;
+        let nextTeleportOverclockLeft = selectedUnit.overclockActionsLeft || 0;
+        let grantsShinobiTeleportExtraTurn = false;
+        let triggeredZeroFpsTeleport = false;
+        let teleportCooldownReduction = 0;
+
+        if (isShinobiTeleportAwakened && skill.id === 'passo_dessincronizado') {
+          teleportCooldownReduction = 1;
+          updatedEffects = [
+            ...updatedEffects.filter((e) => e.type !== 'buff_atk'),
+            { type: 'buff_atk', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
+          ];
+          addFloatingNumber(destX, destY, '⚡ [0 FPS AWAKENED] +20% ATK & -1T Recargas!', 'status', '#EC4899');
+          soundManager.playUpgrade();
+        }
+
+        if (shinobiTeleportState.isShinobi) {
+          if (shinobiTeleportState.isOverclockActive) {
+            nextTeleportOverclockLeft = Math.max(0, nextTeleportOverclockLeft - 1);
+            if (nextTeleportOverclockLeft > 0) {
               grantsShinobiTeleportExtraTurn = true;
-              triggeredZeroFpsTeleport = true;
-              addFloatingNumber(destX, destY, '⚡ 0 FPS ATINGIDO! +1 Ação Extra & Skill AWAKENED!', 'status', '#EC4899');
+              addFloatingNumber(destX, destY, `⚡ OVERCLOCK 0 FPS (${nextTeleportOverclockLeft} ação restante)!`, 'status', '#22D3EE');
             } else {
-              addFloatingNumber(destX, destY, '⚡ 0 FPS ATINGIDO! Próxima Skill AWAKENED!', 'status', '#EC4899');
+              nextTeleportGlitchMeter = 0;
             }
+          } else if (isShinobiTeleportAwakened) {
+            nextTeleportGlitchMeter = 0;
           } else {
-            addFloatingNumber(destX, destY, `⚡ +${gain}% Glitch (${nextTeleportGlitchMeter}%)`, 'status', '#22D3EE');
+            const gain = getShinobiSkillGlitchGain(skill);
+            const res = addShinobiGlitch(nextTeleportGlitchMeter, gain);
+            nextTeleportGlitchMeter = res.nextMeter;
+            if (res.hitZeroFps) {
+              soundManager.playUpgrade();
+              const existingDodge = updatedEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
+              if (!existingDodge) {
+                updatedEffects = [
+                  ...updatedEffects.filter((e) => e.type !== 'dodge_counter'),
+                  { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
+                ];
+              }
+              if (selectedUnit.glitchZeroFpsTriggeredTurn !== turnNumberRef.current) {
+                grantsShinobiTeleportExtraTurn = true;
+                triggeredZeroFpsTeleport = true;
+                addFloatingNumber(destX, destY, '⚡ 0 FPS ATINGIDO! +1 Ação Extra & Skill AWAKENED!', 'status', '#EC4899');
+              } else {
+                addFloatingNumber(destX, destY, '⚡ 0 FPS ATINGIDO! Próxima Skill AWAKENED!', 'status', '#EC4899');
+              }
+            } else {
+              addFloatingNumber(destX, destY, `⚡ +${gain}% Glitch (${nextTeleportGlitchMeter}%)`, 'status', '#22D3EE');
+            }
           }
         }
-      }
 
-      // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
-      const nextSkillUsesCount = skill.isFreeAction
-        ? (selectedUnit.skillUsesCount || 0)
-        : (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
-          return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
-        }
-        if (s.id === skill.id) {
-          return { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current };
-        }
-        if (teleportCooldownReduction > 0) {
-          return { ...s, currentCooldown: Math.max(0, s.currentCooldown - teleportCooldownReduction) };
-        }
-        return s;
-      });
+        // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
+        const nextSkillUsesCount = skill.isFreeAction
+          ? (selectedUnit.skillUsesCount || 0)
+          : (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
+            return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+          }
+          if (s.id === skill.id) {
+            return { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current };
+          }
+          if (teleportCooldownReduction > 0) {
+            return { ...s, currentCooldown: Math.max(0, s.currentCooldown - teleportCooldownReduction) };
+          }
+          return s;
+        });
 
-      const isNefalimTeleportExtra =
-        !grantsShinobiTeleportExtraTurn &&
-        Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimTeleportExtra) {
-        addFloatingNumber(destX, destY, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
-
-      const originX = selectedUnit.x;
-      const originY = selectedUnit.y;
-      let baseUnitsForTeleport = units;
-      if (skill.leavesBarrelAtOrigin) {
-        const lim = enforceBarrelLimit(units, selectedUnit.id, 1);
-        baseUnitsForTeleport = lim.units;
-        for (const oldB of lim.removedBarrels) {
-          if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+        const isNefalimTeleportExtra =
+          !grantsShinobiTeleportExtraTurn &&
+          Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimTeleportExtra) {
+          addFloatingNumber(destX, destY, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
         }
-      }
 
-      const updatedUnits = baseUnitsForTeleport.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        const originX = selectedUnit.x;
+        const originY = selectedUnit.y;
+        let baseUnitsForTeleport = units;
+        if (skill.leavesBarrelAtOrigin) {
+          const lim = enforceBarrelLimit(units, selectedUnit.id, 1);
+          baseUnitsForTeleport = lim.units;
+          for (const oldB of lim.removedBarrels) {
+            if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+          }
+        }
+
+        const updatedUnits = baseUnitsForTeleport.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               x: destX,
               y: destY,
@@ -5478,862 +5478,862 @@ export function App() {
               statusEffects: updatedEffects,
               skillUsesCount: nextSkillUsesCount,
             }
-          : u
-      );
-
-      if (skill.leavesBarrelAtOrigin && (originX !== destX || originY !== destY)) {
-        const originBarrel = createPowderBarrelUnit(
-          selectedUnit,
-          originX,
-          originY,
-          'standard',
-          undefined,
-          turnNumberRef.current
+            : u
         );
-        updatedUnits.push(originBarrel);
-        addFloatingNumber(originX, originY, '🛢️ Barril Armado!', 'status', '#EA580C');
-      }
 
-      setUnits(updatedUnits);
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => {
-          let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          const prevStats = updated.lineageQuestStats || {};
-          updated = {
-            ...updated,
-            lineageQuestStats: {
-              ...prevStats,
-              skillsCast: (prevStats.skillsCast || 0) + 1,
-            },
-          };
-          const newLineages = checkLineageUnlockQuests(updated);
-          if (newLineages.length > 0) {
+        if (skill.leavesBarrelAtOrigin && (originX !== destX || originY !== destY)) {
+          const originBarrel = createPowderBarrelUnit(
+            selectedUnit,
+            originX,
+            originY,
+            'standard',
+            undefined,
+            turnNumberRef.current
+          );
+          updatedUnits.push(originBarrel);
+          addFloatingNumber(originX, originY, '🛢️ Barril Armado!', 'status', '#EA580C');
+        }
+
+        setUnits(updatedUnits);
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => {
+            let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            const prevStats = updated.lineageQuestStats || {};
             updated = {
               ...updated,
-              unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              lineageQuestStats: {
+                ...prevStats,
+                skillsCast: (prevStats.skillsCast || 0) + 1,
+              },
             };
-            setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
-          }
-          progressRef.current = updated;
-          savePlayerProgress(updated);
-          return updated;
-        });
-      }
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setSelectedAction(isNefalimTeleportExtra ? 'attack' : 'none');
-      if (grantsShinobiTeleportExtraTurn) {
-        setSelectedUnitId(selectedUnit.id);
-      }
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 1.5. Necromancer Corpse Resurrection Skill
-    if (skill && (skill.targetType === 'corpse' || skill.summonType === 'corpse_skeleton')) {
-      const deadMonster = targetUnitId ? units.find((u) => u.id === targetUnitId) : null;
-      const spawnX = deadMonster ? deadMonster.x : (targetTeleportPoint?.x ?? selectedUnit.x);
-      const spawnY = deadMonster ? deadMonster.y : (targetTeleportPoint?.y ?? selectedUnit.y);
-
-      soundManager.playMagicSpell();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', 0, skill, { x: spawnX, y: spawnY });
-      }
-
-      addFloatingNumber(spawnX, spawnY, '💀 Esqueleto Reanimado!', 'status', '#94A3B8');
-
-      const newSkeleton: Unit = {
-        id: `skeleton_resurrected_${Date.now()}`,
-        name: 'Esqueleto Reanimado',
-        className: 'Esqueleto',
-        faction: 'player',
-        isSummoned: true,
-        summonTurnsLeft: 2,
-        summonedByUnitId: selectedUnit.id,
-        summonedBySkillId: skill.id,
-        level: selectedUnit.level,
-        xp: 0,
-        maxXp: 100,
-        maxHp: 1,
-        currentHp: 1,
-        atk: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.6))),
-        mag: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.5))),
-        def: 0,
-        res: 0,
-        mov: 3,
-        range: 1,
-        x: spawnX,
-        y: spawnY,
-        hasMoved: false,
-        hasAttacked: false,
-        isDead: false,
-        color: '#E2E8F0',
-        avatarKey: 'skeleton',
-        skills: [JSON.parse(JSON.stringify(SKILLS.golpe_esqueleto))],
-        learnedSkillIds: ['golpe_esqueleto'],
-        statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
-        damageDealt: 0,
-        kills: 0,
+            const newLineages = checkLineageUnlockQuests(updated);
+            if (newLineages.length > 0) {
+              updated = {
+                ...updated,
+                unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
               };
-
-      const updatedSkills = selectedUnit.skills.map((s) =>
-        s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
-      );
-
-      const isNefalimCorpseExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimCorpseExtra) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+              setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+            }
+            progressRef.current = updated;
+            savePlayerProgress(updated);
+            return updated;
+          });
+        }
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setSelectedAction(isNefalimTeleportExtra ? 'attack' : 'none');
+        if (grantsShinobiTeleportExtraTurn) {
+          setSelectedUnitId(selectedUnit.id);
+        }
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
       }
 
-      const updatedUnits = units.map((u) => {
-        if (u.id === selectedUnit.id) {
-          return {
-            ...u,
-            hasAttacked: isNefalimCorpseExtra ? false : true,
-            nefalimExtraAttackUsed: isNefalimCorpseExtra ? true : u.nefalimExtraAttackUsed,
-            nefalimSkillUsedThisTurn: true,
-            skills: updatedSkills,
-          };
-        }
-        if (deadMonster && u.id === deadMonster.id) {
-          return { ...u, corpseConsumed: true };
-        }
-        return u;
-      });
+      // 1.5. Necromancer Corpse Resurrection Skill
+      if (skill && (skill.targetType === 'corpse' || skill.summonType === 'corpse_skeleton')) {
+        const deadMonster = targetUnitId ? units.find((u) => u.id === targetUnitId) : null;
+        const spawnX = deadMonster ? deadMonster.x : (targetTeleportPoint?.x ?? selectedUnit.x);
+        const spawnY = deadMonster ? deadMonster.y : (targetTeleportPoint?.y ?? selectedUnit.y);
 
-      updatedUnits.push(newSkeleton);
-      setUnits(updatedUnits);
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => {
-          let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          const prevStats = updated.lineageQuestStats || {};
-          updated = {
-            ...updated,
-            lineageQuestStats: {
-              ...prevStats,
-              skillsCast: (prevStats.skillsCast || 0) + 1,
-            },
-          };
-          const newLineages = checkLineageUnlockQuests(updated);
-          if (newLineages.length > 0) {
+        soundManager.playMagicSpell();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', 0, skill, { x: spawnX, y: spawnY });
+        }
+
+        addFloatingNumber(spawnX, spawnY, '💀 Esqueleto Reanimado!', 'status', '#94A3B8');
+
+        const newSkeleton: Unit = {
+          id: `skeleton_resurrected_${Date.now()}`,
+          name: 'Esqueleto Reanimado',
+          className: 'Esqueleto',
+          faction: 'player',
+          isSummoned: true,
+          summonTurnsLeft: 2,
+          summonedByUnitId: selectedUnit.id,
+          summonedBySkillId: skill.id,
+          level: selectedUnit.level,
+          xp: 0,
+          maxXp: 100,
+          maxHp: 1,
+          currentHp: 1,
+          atk: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.6))),
+          mag: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.5))),
+          def: 0,
+          res: 0,
+          mov: 3,
+          range: 1,
+          x: spawnX,
+          y: spawnY,
+          hasMoved: false,
+          hasAttacked: false,
+          isDead: false,
+          color: '#E2E8F0',
+          avatarKey: 'skeleton',
+          skills: [JSON.parse(JSON.stringify(SKILLS.golpe_esqueleto))],
+          learnedSkillIds: ['golpe_esqueleto'],
+          statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+          damageDealt: 0,
+          kills: 0,
+        };
+
+        const updatedSkills = selectedUnit.skills.map((s) =>
+          s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
+        );
+
+        const isNefalimCorpseExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimCorpseExtra) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
+
+        const updatedUnits = units.map((u) => {
+          if (u.id === selectedUnit.id) {
+            return {
+              ...u,
+              hasAttacked: isNefalimCorpseExtra ? false : true,
+              nefalimExtraAttackUsed: isNefalimCorpseExtra ? true : u.nefalimExtraAttackUsed,
+              nefalimSkillUsedThisTurn: true,
+              skills: updatedSkills,
+            };
+          }
+          if (deadMonster && u.id === deadMonster.id) {
+            return { ...u, corpseConsumed: true };
+          }
+          return u;
+        });
+
+        updatedUnits.push(newSkeleton);
+        setUnits(updatedUnits);
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => {
+            let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            const prevStats = updated.lineageQuestStats || {};
             updated = {
               ...updated,
-              unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              lineageQuestStats: {
+                ...prevStats,
+                skillsCast: (prevStats.skillsCast || 0) + 1,
+              },
             };
-            setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
-          }
-          progressRef.current = updated;
-          savePlayerProgress(updated);
-          return updated;
-        });
+            const newLineages = checkLineageUnlockQuests(updated);
+            if (newLineages.length > 0) {
+              updated = {
+                ...updated,
+                unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              };
+              setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+            }
+            progressRef.current = updated;
+            savePlayerProgress(updated);
+            return updated;
+          });
+        }
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setSelectedAction(isNefalimCorpseExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
       }
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setSelectedAction(isNefalimCorpseExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
 
-    // 1.6. Necromancer Skeleton Army Skill
-    if (skill && skill.summonType === 'skeleton_army') {
-      soundManager.playMagicSpell();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', 1, skill);
-      }
+      // 1.6. Necromancer Skeleton Army Skill
+      if (skill && skill.summonType === 'skeleton_army') {
+        soundManager.playMagicSpell();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', 1, skill);
+        }
 
-      const occupied = new Set(units.filter((u) => !u.isDead).map((u) => `${u.x},${u.y}`));
-      const freeTiles: Point[] = [];
-      const gWidth = grid[0]?.length || 10;
-      const gHeight = grid.length || 8;
+        const occupied = new Set(units.filter((u) => !u.isDead).map((u) => `${u.x},${u.y}`));
+        const freeTiles: Point[] = [];
+        const gWidth = grid[0]?.length || 10;
+        const gHeight = grid.length || 8;
 
-      for (let r = 1; r <= 3 && freeTiles.length < 3; r++) {
-        for (let dx = -r; dx <= r && freeTiles.length < 3; dx++) {
-          for (let dy = -r; dy <= r && freeTiles.length < 3; dy++) {
-            if (Math.abs(dx) + Math.abs(dy) === 0) continue;
-            const nx = selectedUnit.x + dx;
-            const ny = selectedUnit.y + dy;
-            if (
-              nx >= 0 && nx < gWidth &&
-              ny >= 0 && ny < gHeight &&
-              grid[ny]?.[nx]?.isWalkable &&
-              !occupied.has(`${nx},${ny}`) &&
-              !freeTiles.some((t) => t.x === nx && t.y === ny)
-            ) {
-              freeTiles.push({ x: nx, y: ny });
-              occupied.add(`${nx},${ny}`);
+        for (let r = 1; r <= 3 && freeTiles.length < 3; r++) {
+          for (let dx = -r; dx <= r && freeTiles.length < 3; dx++) {
+            for (let dy = -r; dy <= r && freeTiles.length < 3; dy++) {
+              if (Math.abs(dx) + Math.abs(dy) === 0) continue;
+              const nx = selectedUnit.x + dx;
+              const ny = selectedUnit.y + dy;
+              if (
+                nx >= 0 && nx < gWidth &&
+                ny >= 0 && ny < gHeight &&
+                grid[ny]?.[nx]?.isWalkable &&
+                !occupied.has(`${nx},${ny}`) &&
+                !freeTiles.some((t) => t.x === nx && t.y === ny)
+              ) {
+                freeTiles.push({ x: nx, y: ny });
+                occupied.add(`${nx},${ny}`);
+              }
             }
           }
         }
-      }
 
-      const now = Date.now();
-      const spawnedSkeletons: Unit[] = freeTiles.map((tile, i) => ({
-        id: `skeleton_army_${now}_${i}`,
-        name: `Esqueleto Servo ${i + 1}`,
-        className: 'Esqueleto',
-        faction: 'player',
-        isSummoned: true,
-        summonTurnsLeft: 2,
-        summonedByUnitId: selectedUnit.id,
-        summonedBySkillId: skill.id,
-        level: selectedUnit.level,
-        xp: 0,
-        maxXp: 100,
-        maxHp: 1,
-        currentHp: 1,
-        atk: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.6))),
-        mag: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.5))),
-        def: 0,
-        res: 0,
-        mov: 3,
-        range: 1,
-        x: tile.x,
-        y: tile.y,
-        hasMoved: false,
-        hasAttacked: false,
-        isDead: false,
-        color: '#E2E8F0',
-        avatarKey: 'skeleton',
-        skills: [JSON.parse(JSON.stringify(SKILLS.golpe_esqueleto))],
-        learnedSkillIds: ['golpe_esqueleto'],
-        statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
-        damageDealt: 0,
-        kills: 0,
-              }));
+        const now = Date.now();
+        const spawnedSkeletons: Unit[] = freeTiles.map((tile, i) => ({
+          id: `skeleton_army_${now}_${i}`,
+          name: `Esqueleto Servo ${i + 1}`,
+          className: 'Esqueleto',
+          faction: 'player',
+          isSummoned: true,
+          summonTurnsLeft: 2,
+          summonedByUnitId: selectedUnit.id,
+          summonedBySkillId: skill.id,
+          level: selectedUnit.level,
+          xp: 0,
+          maxXp: 100,
+          maxHp: 1,
+          currentHp: 1,
+          atk: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.6))),
+          mag: Math.max(1, Math.min(Math.max(1, selectedUnit.mag - 1), Math.round(selectedUnit.mag * 0.5))),
+          def: 0,
+          res: 0,
+          mov: 3,
+          range: 1,
+          x: tile.x,
+          y: tile.y,
+          hasMoved: false,
+          hasAttacked: false,
+          isDead: false,
+          color: '#E2E8F0',
+          avatarKey: 'skeleton',
+          skills: [JSON.parse(JSON.stringify(SKILLS.golpe_esqueleto))],
+          learnedSkillIds: ['golpe_esqueleto'],
+          statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+          damageDealt: 0,
+          kills: 0,
+        }));
 
-      spawnedSkeletons.forEach((skel) => {
-        addFloatingNumber(skel.x, skel.y, '💀 Esqueleto Erguido!', 'status', '#94A3B8');
-      });
+        spawnedSkeletons.forEach((skel) => {
+          addFloatingNumber(skel.x, skel.y, '💀 Esqueleto Erguido!', 'status', '#94A3B8');
+        });
 
-      const updatedSkills = selectedUnit.skills.map((s) =>
-        s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
-      );
+        const updatedSkills = selectedUnit.skills.map((s) =>
+          s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
+        );
 
-      const isNefalimArmyExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimArmyExtra) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
+        const isNefalimArmyExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimArmyExtra) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
 
-      const updatedUnits = units.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        const updatedUnits = units.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               hasAttacked: isNefalimArmyExtra ? false : true,
               nefalimExtraAttackUsed: isNefalimArmyExtra ? true : u.nefalimExtraAttackUsed,
               nefalimSkillUsedThisTurn: true,
               skills: updatedSkills,
             }
-          : u
-      );
+            : u
+        );
 
-      setUnits([...updatedUnits, ...spawnedSkeletons]);
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => {
-          let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          const prevStats = updated.lineageQuestStats || {};
-          updated = {
-            ...updated,
-            lineageQuestStats: {
-              ...prevStats,
-              skillsCast: (prevStats.skillsCast || 0) + 1,
-            },
-          };
-          const newLineages = checkLineageUnlockQuests(updated);
-          if (newLineages.length > 0) {
+        setUnits([...updatedUnits, ...spawnedSkeletons]);
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => {
+            let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            const prevStats = updated.lineageQuestStats || {};
             updated = {
               ...updated,
-              unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              lineageQuestStats: {
+                ...prevStats,
+                skillsCast: (prevStats.skillsCast || 0) + 1,
+              },
             };
-            setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
-          }
-          progressRef.current = updated;
-          savePlayerProgress(updated);
-          return updated;
-        });
-      }
-      setTargetTeleportPoint(null);
-      setTargetUnitId(null);
-      setSelectedAction(isNefalimArmyExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    const target = (skill && skill.targetType === 'self')
-      ? selectedUnit
-      : units.find((u) => u.id === targetUnitId);
-    if (!target) {
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 0.96. Sacrifício Explosivo (sacrifica uma invocação aliada em área 2 sem stun)
-    if (skill?.id === 'sacrificio_explosivo') {
-      const sacrificedSummon = units.find((u) => u.id === targetUnitId);
-      if (!sacrificedSummon || !sacrificedSummon.isSummoned) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Apenas invocações podem ser sacrificadas!', 'status', '#EF4444');
+            const newLineages = checkLineageUnlockQuests(updated);
+            if (newLineages.length > 0) {
+              updated = {
+                ...updated,
+                unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              };
+              setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+            }
+            progressRef.current = updated;
+            savePlayerProgress(updated);
+            return updated;
+          });
+        }
+        setTargetTeleportPoint(null);
+        setTargetUnitId(null);
+        setSelectedAction(isNefalimArmyExtra ? 'attack' : 'none');
+        setActiveSkill(null);
         setIsAnimatingAction(false);
         return;
       }
 
-      soundManager.playMagicSpell();
-      const originX = sacrificedSummon.x;
-      const originY = sacrificedSummon.y;
-
-      if (boardRef.current) {
-        await boardRef.current.playDeathAnimation(sacrificedSummon.id);
+      const target = (skill && skill.targetType === 'self')
+        ? selectedUnit
+        : units.find((u) => u.id === targetUnitId);
+      if (!target) {
+        setIsAnimatingAction(false);
+        return;
       }
-      addFloatingNumber(originX, originY, '💥 Detonação da Criatura!', 'status', '#EF4444');
 
-      const boomRadius = 2;
-      const boomTiles = getAoETiles({ x: originX, y: originY }, boomRadius, grid[0].length, grid.length, 'circle', { x: originX, y: originY });
-      const baseMagDmg = Math.max(1, Math.round(selectedUnit.mag * (skill.power || 2.2)));
-
-      let updatedUnitsAfterSacrifice = units.map((u) => {
-        if (u.id === sacrificedSummon.id) {
-          return {
-            ...u,
-            currentHp: 0,
-            isDead: true,
-            statusEffects: [],
-          };
-        }
-        return u;
-      });
-
-      const enemiesHit = updatedUnitsAfterSacrifice.filter(
-        (u) => u.faction === 'enemy' && !u.isDead && boomTiles.some((pt) => pt.x === u.x && pt.y === u.y)
-      );
-
-      for (const enemy of enemiesHit) {
-        const enemyRes = enemy.res || 0;
-        const actualDmg = Math.max(1, Math.round(baseMagDmg * (100 / (100 + enemyRes))));
-        const nextHp = Math.max(0, enemy.currentHp - actualDmg);
-        const enemyDead = nextHp === 0;
-
-        addFloatingNumber(enemy.x, enemy.y, `-${actualDmg}`, 'magical', '#EF4444');
-        if (enemyDead && boardRef.current) {
-          boardRef.current.playDeathAnimation(enemy.id);
+      // 0.96. Sacrifício Explosivo (sacrifica uma invocação aliada em área 2 sem stun)
+      if (skill?.id === 'sacrificio_explosivo') {
+        const sacrificedSummon = units.find((u) => u.id === targetUnitId);
+        if (!sacrificedSummon || !sacrificedSummon.isSummoned) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Apenas invocações podem ser sacrificadas!', 'status', '#EF4444');
+          setIsAnimatingAction(false);
+          return;
         }
 
-        updatedUnitsAfterSacrifice = updatedUnitsAfterSacrifice.map((u) =>
-          u.id === enemy.id ? { ...u, currentHp: nextHp, isDead: enemyDead } : u
+        soundManager.playMagicSpell();
+        const originX = sacrificedSummon.x;
+        const originY = sacrificedSummon.y;
+
+        if (boardRef.current) {
+          await boardRef.current.playDeathAnimation(sacrificedSummon.id);
+        }
+        addFloatingNumber(originX, originY, '💥 Detonação da Criatura!', 'status', '#EF4444');
+
+        const boomRadius = 2;
+        const boomTiles = getAoETiles({ x: originX, y: originY }, boomRadius, grid[0].length, grid.length, 'circle', { x: originX, y: originY });
+        const baseMagDmg = Math.max(1, Math.round(selectedUnit.mag * (skill.power || 2.2)));
+
+        let updatedUnitsAfterSacrifice = units.map((u) => {
+          if (u.id === sacrificedSummon.id) {
+            return {
+              ...u,
+              currentHp: 0,
+              isDead: true,
+              statusEffects: [],
+            };
+          }
+          return u;
+        });
+
+        const enemiesHit = updatedUnitsAfterSacrifice.filter(
+          (u) => u.faction === 'enemy' && !u.isDead && boomTiles.some((pt) => pt.x === u.x && pt.y === u.y)
         );
-      }
 
-      const updatedSkills = selectedUnit.skills.map((s) =>
-        s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
-      );
+        for (const enemy of enemiesHit) {
+          const enemyRes = enemy.res || 0;
+          const actualDmg = Math.max(1, Math.round(baseMagDmg * (100 / (100 + enemyRes))));
+          const nextHp = Math.max(0, enemy.currentHp - actualDmg);
+          const enemyDead = nextHp === 0;
 
-      const isNefalimSacrificeExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimSacrificeExtra) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
+          addFloatingNumber(enemy.x, enemy.y, `-${actualDmg}`, 'magical', '#EF4444');
+          if (enemyDead && boardRef.current) {
+            boardRef.current.playDeathAnimation(enemy.id);
+          }
 
-      let finalUnitsAfterSacrifice = updatedUnitsAfterSacrifice.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+          updatedUnitsAfterSacrifice = updatedUnitsAfterSacrifice.map((u) =>
+            u.id === enemy.id ? { ...u, currentHp: nextHp, isDead: enemyDead } : u
+          );
+        }
+
+        const updatedSkills = selectedUnit.skills.map((s) =>
+          s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
+        );
+
+        const isNefalimSacrificeExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimSacrificeExtra) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
+
+        let finalUnitsAfterSacrifice = updatedUnitsAfterSacrifice.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               hasAttacked: isNefalimSacrificeExtra ? false : true,
               nefalimExtraAttackUsed: isNefalimSacrificeExtra ? true : u.nefalimExtraAttackUsed,
               nefalimSkillUsedThisTurn: true,
               skills: updatedSkills,
             }
-          : u
-      );
+            : u
+        );
 
-      const splitCheck = await checkAndTriggerChimeraSplit(finalUnitsAfterSacrifice);
-      if (splitCheck.didSplit) {
-        finalUnitsAfterSacrifice = splitCheck.updatedUnits;
+        const splitCheck = await checkAndTriggerChimeraSplit(finalUnitsAfterSacrifice);
+        if (splitCheck.didSplit) {
+          finalUnitsAfterSacrifice = splitCheck.updatedUnits;
+        }
+
+        const crystalCheck = await checkAndTriggerCrystalDestruction(finalUnitsAfterSacrifice);
+        if (crystalCheck.didTrigger) {
+          finalUnitsAfterSacrifice = crystalCheck.updatedUnits;
+        }
+
+        setUnits(finalUnitsAfterSacrifice);
+
+        setSelectedUnitId(isNefalimSacrificeExtra ? selectedUnit.id : null);
+        setSelectedAction(isNefalimSacrificeExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setTargetTeleportPoint(null);
+        setDamagePreview(null);
+        setIsAnimatingAction(false);
+        setTimeout(() => checkBattleStatusWithUnits(finalUnitsAfterSacrifice), 200);
+        return;
       }
 
-      const crystalCheck = await checkAndTriggerCrystalDestruction(finalUnitsAfterSacrifice);
-      if (crystalCheck.didTrigger) {
-        finalUnitsAfterSacrifice = crystalCheck.updatedUnits;
-      }
+      // 0.97. Melhorias de Torres/Construtos do Artífice (Manutenção de Campo, Calibração Modular, Sobrecarga do Núcleo)
+      if (skill && isArtificeTowerUpgradeSkill(skill.id)) {
+        const targetTower = units.find((u) => u.id === targetUnitId);
+        if (!targetTower || targetTower.isDead || !isArtificeConstruct(targetTower)) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Selecione uma torre/construto do Artífice!', 'status', '#EF4444');
+          setIsAnimatingAction(false);
+          return;
+        }
 
-      setUnits(finalUnitsAfterSacrifice);
+        soundManager.playUpgrade();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, targetTower.id, 'healing', 0, skill);
+        }
 
-      setSelectedUnitId(isNefalimSacrificeExtra ? selectedUnit.id : null);
-      setSelectedAction(isNefalimSacrificeExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setTargetTeleportPoint(null);
-      setDamagePreview(null);
-      setIsAnimatingAction(false);
-      setTimeout(() => checkBattleStatusWithUnits(finalUnitsAfterSacrifice), 200);
-      return;
-    }
+        const upgradeRes = applyArtificeTowerUpgrade(targetTower, skill.id, turnNumberRef.current);
+        if (upgradeRes.healedAmount > 0) {
+          addFloatingNumber(targetTower.x, targetTower.y, `+${upgradeRes.healedAmount}`, 'healing', '#56E59A');
+        }
+        addFloatingNumber(targetTower.x, targetTower.y, upgradeRes.summaryText, 'status', upgradeRes.accentColor);
 
-    // 0.97. Melhorias de Torres/Construtos do Artífice (Manutenção de Campo, Calibração Modular, Sobrecarga do Núcleo)
-    if (skill && isArtificeTowerUpgradeSkill(skill.id)) {
-      const targetTower = units.find((u) => u.id === targetUnitId);
-      if (!targetTower || targetTower.isDead || !isArtificeConstruct(targetTower)) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Selecione uma torre/construto do Artífice!', 'status', '#EF4444');
+        const useKitsuneReset = Boolean(selectedUnit.lineageKitsuneFreeSkillReset && !selectedUnit.hasUsedKitsuneReset);
+        if (useKitsuneReset) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '🦊 Truque Místico (Sem Recarga)!', 'status', '#F472B6');
+        }
+
+        const updatedSkills = selectedUnit.skills.map((s) =>
+          s.id === skill.id
+            ? { ...s, currentCooldown: useKitsuneReset ? 0 : s.cooldownMax, lastUsedTurn: turnNumberRef.current }
+            : s
+        );
+
+        const isNefalimExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimExtra) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
+
+        const finalUnitsAfterUpgrade = units.map((u) => {
+          if (u.id === targetTower.id) {
+            return upgradeRes.updatedTower;
+          }
+          if (u.id === selectedUnit.id) {
+            return {
+              ...u,
+              hasAttacked: isNefalimExtra ? false : true,
+              hasUsedKitsuneReset: useKitsuneReset ? true : u.hasUsedKitsuneReset,
+              nefalimExtraAttackUsed: isNefalimExtra ? true : u.nefalimExtraAttackUsed,
+              nefalimSkillUsedThisTurn: true,
+              skills: updatedSkills,
+            };
+          }
+          return u;
+        });
+
+        setUnits(finalUnitsAfterUpgrade);
+        setSelectedUnitId(isNefalimExtra ? selectedUnit.id : null);
+        setSelectedAction(isNefalimExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setTargetTeleportPoint(null);
+        setDamagePreview(null);
         setIsAnimatingAction(false);
         return;
       }
 
-      soundManager.playUpgrade();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, targetTower.id, 'healing', 0, skill);
-      }
+      // 2. Self-targeting skill (e.g. Buffs, Escudos, Pacto de Sangue, Resistência Suprema, Âncora Delta, Dança Magna Lambda, Ultimate Zeta, Overclock 0 FPS)
+      if (skill && skill.targetType === 'self' && skill.damageType === 'healing') {
+        const isTimeUltimate = Boolean(
+          skill.resetsAllCooldownsOnCast ||
+          skill.id === 'valsa_reflexos_zeta' ||
+          skill.id === 'oitava_bala_het'
+        );
+        const isShinobiUltimate = skill.id === 'tela_azul_fatal';
+        const shinobiSelfState = getShinobiGlitchState(selectedUnit);
+        const isShinobiSelfAwakened = Boolean(shinobiSelfState.isShinobi && shinobiSelfState.isAwakened && !isShinobiUltimate);
 
-      const upgradeRes = applyArtificeTowerUpgrade(targetTower, skill.id, turnNumberRef.current);
-      if (upgradeRes.healedAmount > 0) {
-        addFloatingNumber(targetTower.x, targetTower.y, `+${upgradeRes.healedAmount}`, 'healing', '#56E59A');
-      }
-      addFloatingNumber(targetTower.x, targetTower.y, upgradeRes.summaryText, 'status', upgradeRes.accentColor);
+        if (isTimeUltimate) {
+          soundManager.playVictory();
+          if (timeStopVisualTimerRef.current) clearTimeout(timeStopVisualTimerRef.current);
+          if (timeStopBannerTimerRef.current) clearTimeout(timeStopBannerTimerRef.current);
+          setIsTimeStopVisualActive(true);
+          setIsTimeStopBannerActive(true);
 
-      const useKitsuneReset = Boolean(selectedUnit.lineageKitsuneFreeSkillReset && !selectedUnit.hasUsedKitsuneReset);
-      if (useKitsuneReset) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '🦊 Truque Místico (Sem Recarga)!', 'status', '#F472B6');
-      }
-
-      const updatedSkills = selectedUnit.skills.map((s) =>
-        s.id === skill.id
-          ? { ...s, currentCooldown: useKitsuneReset ? 0 : s.cooldownMax, lastUsedTurn: turnNumberRef.current }
-          : s
-      );
-
-      const isNefalimExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimExtra) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
-
-      const finalUnitsAfterUpgrade = units.map((u) => {
-        if (u.id === targetTower.id) {
-          return upgradeRes.updatedTower;
-        }
-        if (u.id === selectedUnit.id) {
-          return {
-            ...u,
-            hasAttacked: isNefalimExtra ? false : true,
-            hasUsedKitsuneReset: useKitsuneReset ? true : u.hasUsedKitsuneReset,
-            nefalimExtraAttackUsed: isNefalimExtra ? true : u.nefalimExtraAttackUsed,
-            nefalimSkillUsedThisTurn: true,
-            skills: updatedSkills,
-          };
-        }
-        return u;
-      });
-
-      setUnits(finalUnitsAfterUpgrade);
-      setSelectedUnitId(isNefalimExtra ? selectedUnit.id : null);
-      setSelectedAction(isNefalimExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setTargetTeleportPoint(null);
-      setDamagePreview(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 2. Self-targeting skill (e.g. Buffs, Escudos, Pacto de Sangue, Resistência Suprema, Âncora Delta, Dança Magna Lambda, Ultimate Zeta, Overclock 0 FPS)
-    if (skill && skill.targetType === 'self' && skill.damageType === 'healing') {
-      const isTimeUltimate = Boolean(
-        skill.resetsAllCooldownsOnCast ||
-        skill.id === 'valsa_reflexos_zeta' ||
-        skill.id === 'oitava_bala_het'
-      );
-      const isShinobiUltimate = skill.id === 'tela_azul_fatal';
-      const shinobiSelfState = getShinobiGlitchState(selectedUnit);
-      const isShinobiSelfAwakened = Boolean(shinobiSelfState.isShinobi && shinobiSelfState.isAwakened && !isShinobiUltimate);
-
-      if (isTimeUltimate) {
-        soundManager.playVictory();
-        if (timeStopVisualTimerRef.current) clearTimeout(timeStopVisualTimerRef.current);
-        if (timeStopBannerTimerRef.current) clearTimeout(timeStopBannerTimerRef.current);
-        setIsTimeStopVisualActive(true);
-        setIsTimeStopBannerActive(true);
-
-        timeStopBannerTimerRef.current = setTimeout(() => {
-          setIsTimeStopBannerActive(false);
-        }, 3800);
-        timeStopVisualTimerRef.current = setTimeout(() => {
-          setIsTimeStopVisualActive(false);
-        }, 10000);
-      } else if (isShinobiUltimate) {
-        soundManager.playVictory();
-        if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
-        if (shinobiUltBannerTimerRef.current) clearTimeout(shinobiUltBannerTimerRef.current);
-        setIsGlitchVisualActive(true);
-        setIsShinobiUltBannerActive(true);
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ OVERCLOCK 0 FPS: +2 AÇÕES AWAKENED!', 'status', '#22D3EE');
-        shinobiUltBannerTimerRef.current = setTimeout(() => {
-          setIsShinobiUltBannerActive(false);
-        }, 3600);
-        glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 4500);
-      } else {
-        soundManager.playHeal();
-      }
-
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'healing', skill.aoeRadius || 0, skill);
-      }
-
-      let currentUnitHp = selectedUnit.currentHp;
-      let nextCasterX = selectedUnit.x;
-      let nextCasterY = selectedUnit.y;
-      let nextTimeAnchor = selectedUnit.timeAnchor;
-
-      // Special: Pacto de Sangue / hpCostPercent sacrifices HP (down to at least 1 HP)
-      const hpCostPct = skill.hpCostPercent ?? (skill.id === 'pacto_de_sangue' ? 20 : 0);
-      if (hpCostPct > 0) {
-        const hpCost = Math.max(1, Math.round(selectedUnit.currentHp * (hpCostPct / 100)));
-        currentUnitHp = Math.max(1, currentUnitHp - hpCost);
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, `-${hpCost} (Sacrifício)`, 'status', '#E65353');
-      }
-
-      // Special: Resistência Suprema recovers 50% max HP (or scaled if evolved)
-      const hadExcessHeal = selectedUnit.statusEffects?.some(
-        (e) => e.type === 'excess_heal' && e.duration > 0
-      );
-      const hadExcessShield = selectedUnit.statusEffects?.some(
-        (e) => e.type === 'excess_shield' && e.duration > 0
-      );
-
-      let isHealSkill = false;
-      const selfTile = gridRef.current?.[selectedUnit.y]?.[selectedUnit.x];
-      const isSelfKernelNull = Boolean(selfTile?.kernelNullTurns && selfTile.kernelNullTurns > 0);
-      const isSelfAntiHealed = Boolean(selfTile?.antiHealPermanent) || isSelfKernelNull;
-      const selfAntiHealMsg = isSelfKernelNull
-        ? '🚫 Cura Bloqueada (Zona Nula BSOD)!'
-        : '🚫 Cura Bloqueada (Solo Amaldiçoado)!';
-      const selfAntiHealColor = isSelfKernelNull ? '#38BDF8' : '#A855F7';
-
-      if (skill.id === 'resistencia_suprema' || skill.id === 'infusao_revigorante') {
-        if (isSelfAntiHealed) {
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, selfAntiHealMsg, 'status', selfAntiHealColor);
+          timeStopBannerTimerRef.current = setTimeout(() => {
+            setIsTimeStopBannerActive(false);
+          }, 3800);
+          timeStopVisualTimerRef.current = setTimeout(() => {
+            setIsTimeStopVisualActive(false);
+          }, 10000);
+        } else if (isShinobiUltimate) {
+          soundManager.playVictory();
+          if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
+          if (shinobiUltBannerTimerRef.current) clearTimeout(shinobiUltBannerTimerRef.current);
+          setIsGlitchVisualActive(true);
+          setIsShinobiUltBannerActive(true);
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ OVERCLOCK 0 FPS: +2 AÇÕES AWAKENED!', 'status', '#22D3EE');
+          shinobiUltBannerTimerRef.current = setTimeout(() => {
+            setIsShinobiUltBannerActive(false);
+          }, 3600);
+          glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 4500);
         } else {
-          isHealSkill = true;
-          const defaultRatio = skill.id === 'infusao_revigorante' ? 0.4 : 0.5;
-          const ratio = skill.power ? Math.min(1.0, skill.power) : defaultRatio;
-          let healAmt = Math.max(1, Math.round(selectedUnit.maxHp * ratio));
-          if (hadExcessHeal) {
-            healAmt = Math.max(1, Math.round(healAmt * 0.5));
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva (-50%)!', 'status', '#FACC15');
+          soundManager.playHeal();
+        }
+
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'healing', skill.aoeRadius || 0, skill);
+        }
+
+        let currentUnitHp = selectedUnit.currentHp;
+        let nextCasterX = selectedUnit.x;
+        let nextCasterY = selectedUnit.y;
+        let nextTimeAnchor = selectedUnit.timeAnchor;
+
+        // Special: Pacto de Sangue / hpCostPercent sacrifices HP (down to at least 1 HP)
+        const hpCostPct = skill.hpCostPercent ?? (skill.id === 'pacto_de_sangue' ? 20 : 0);
+        if (hpCostPct > 0) {
+          const hpCost = Math.max(1, Math.round(selectedUnit.currentHp * (hpCostPct / 100)));
+          currentUnitHp = Math.max(1, currentUnitHp - hpCost);
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, `-${hpCost} (Sacrifício)`, 'status', '#E65353');
+        }
+
+        // Special: Resistência Suprema recovers 50% max HP (or scaled if evolved)
+        const hadExcessHeal = selectedUnit.statusEffects?.some(
+          (e) => e.type === 'excess_heal' && e.duration > 0
+        );
+        const hadExcessShield = selectedUnit.statusEffects?.some(
+          (e) => e.type === 'excess_shield' && e.duration > 0
+        );
+
+        let isHealSkill = false;
+        const selfTile = gridRef.current?.[selectedUnit.y]?.[selectedUnit.x];
+        const isSelfKernelNull = Boolean(selfTile?.kernelNullTurns && selfTile.kernelNullTurns > 0);
+        const isSelfAntiHealed = Boolean(selfTile?.antiHealPermanent) || isSelfKernelNull;
+        const selfAntiHealMsg = isSelfKernelNull
+          ? '🚫 Cura Bloqueada (Zona Nula BSOD)!'
+          : '🚫 Cura Bloqueada (Solo Amaldiçoado)!';
+        const selfAntiHealColor = isSelfKernelNull ? '#38BDF8' : '#A855F7';
+
+        if (skill.id === 'resistencia_suprema' || skill.id === 'infusao_revigorante') {
+          if (isSelfAntiHealed) {
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, selfAntiHealMsg, 'status', selfAntiHealColor);
           } else {
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva aplicada!', 'status', '#F59E0B');
-          }
-          currentUnitHp = Math.min(selectedUnit.maxHp, currentUnitHp + healAmt);
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${healAmt} (${Math.round(ratio * 100)}% HP)`, 'healing', '#56E59A');
-        }
-      } else if (skill.damageType === 'healing' && skill.power && skill.power > 0) {
-        if (isSelfAntiHealed) {
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, selfAntiHealMsg, 'status', selfAntiHealColor);
-        } else {
-          isHealSkill = true;
-          const healStat = skill.healsWithAtk ? selectedUnit.atk : selectedUnit.mag;
-          let healAmt = Math.max(1, Math.round(healStat * skill.power));
-          const isCurandeiro =
-            (selectedUnit.className || '').toLowerCase().includes('curandeiro') ||
-            (selectedUnit.avatarKey || '').toLowerCase().includes('cleric');
-          if (isCurandeiro) {
-            const lostHp = Math.max(0, selectedUnit.maxHp - currentUnitHp);
-            healAmt += Math.round(lostHp * 0.10);
-          }
-          if (hadExcessHeal) {
-            healAmt = Math.max(1, Math.round(healAmt * 0.5));
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva (-50%)!', 'status', '#FACC15');
-          } else {
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva aplicada!', 'status', '#F59E0B');
-          }
-          currentUnitHp = Math.min(selectedUnit.maxHp, currentUnitHp + healAmt);
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${healAmt}`, 'healing', '#56E59A');
-        }
-      }
-
-      let updatedEffects = [...(selectedUnit.statusEffects || [])];
-      if (skill.cleansesDebuffs) {
-        const prevCount = updatedEffects.length;
-        updatedEffects = updatedEffects.filter((e) => !isDebuffStatus(e.type));
-        if (updatedEffects.length < prevCount) {
-          addFloatingNumber(nextCasterX, nextCasterY, '✨ Debuffs Purificados!', 'status', '#38BDF8');
-        }
-      }
-      let givesShield = false;
-      let isAnchorRewind = false;
-
-      // Special: Âncora do Passado: Delta (2-step mark & rewind)
-      if (skill.isTimeAnchor) {
-        if (!selectedUnit.timeAnchor) {
-          nextTimeAnchor = {
-            x: selectedUnit.x,
-            y: selectedUnit.y,
-            hp: selectedUnit.currentHp,
-            turnsLeft: 2,
-            appliedTurn: turnNumberRef.current,
-          };
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚓ Âncora do Passado Fixada!', 'status', '#F59E0B');
-          const baseAnchorShieldRatio =
-            isShinobiSelfAwakened && skill.id === 'jutsu_clone_estatico'
-              ? 0.70
-              : (skill.shieldPercentOfAtk || 0.50);
-          const shieldAmt = Math.max(1, Math.round(selectedUnit.atk * baseAnchorShieldRatio));
-          const finalShield = hadExcessShield ? Math.max(1, Math.round(shieldAmt * 0.5)) : shieldAmt;
-          givesShield = true;
-          updatedEffects = [
-            ...updatedEffects.filter((e) => e.type !== 'shield'),
-            { type: 'shield', duration: 2, value: finalShield, appliedTurn: turnNumberRef.current },
-          ];
-          soundManager.playShield();
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${finalShield} Escudo`, 'shield', '#38BDF8');
-          if (isShinobiSelfAwakened && skill.id === 'jutsu_clone_estatico') {
-            updatedEffects = [
-              ...updatedEffects.filter((e) => e.type !== 'buff_mov'),
-              { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
-            ];
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ [0 FPS AWAKENED] Escudo 70% ATK & +2 MOV!', 'status', '#EC4899');
-          }
-        } else {
-          isAnchorRewind = true;
-          const anchor = selectedUnit.timeAnchor;
-          const { x: destX, y: destY } = findNearestFreeWalkableTile(grid, units, selectedUnit.id, anchor.x, anchor.y);
-
-          if (boardRef.current && (destX !== selectedUnit.x || destY !== selectedUnit.y)) {
-            await boardRef.current.playMoveAnimation(selectedUnit.id, selectedUnit.x, selectedUnit.y, destX, destY);
-          }
-          nextCasterX = destX;
-          nextCasterY = destY;
-
-          const restoredHp = Math.min(selectedUnit.maxHp, Math.max(currentUnitHp, anchor.hp));
-          const healedByAnchor = restoredHp - currentUnitHp;
-          currentUnitHp = restoredHp;
-
-          const prevEffectCount = updatedEffects.length;
-          updatedEffects = updatedEffects.filter((e) => !isDebuffStatus(e.type));
-          if (updatedEffects.length < prevEffectCount) {
-            addFloatingNumber(destX, destY, '✨ Debuffs Purificados!', 'status', '#38BDF8');
-          }
-          if (healedByAnchor > 0) {
             isHealSkill = true;
-            addFloatingNumber(destX, destY, `+${healedByAnchor} HP (Passado)`, 'healing', '#56E59A');
+            const defaultRatio = skill.id === 'infusao_revigorante' ? 0.4 : 0.5;
+            const ratio = skill.power ? Math.min(1.0, skill.power) : defaultRatio;
+            let healAmt = Math.max(1, Math.round(selectedUnit.maxHp * ratio));
+            if (hadExcessHeal) {
+              healAmt = Math.max(1, Math.round(healAmt * 0.5));
+              addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva (-50%)!', 'status', '#FACC15');
+            } else {
+              addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva aplicada!', 'status', '#F59E0B');
+            }
+            currentUnitHp = Math.min(selectedUnit.maxHp, currentUnitHp + healAmt);
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${healAmt} (${Math.round(ratio * 100)}% HP)`, 'healing', '#56E59A');
           }
-          addFloatingNumber(destX, destY, '⏪ Rebobinado!', 'status', '#FBBF24');
-          soundManager.playMagicSpell();
-          nextTimeAnchor = undefined;
-        }
-      }
-
-      const handleSelfStatusEffect = (effToProcess?: StatusEffect) => {
-        if (!effToProcess) return;
-        const eff = { ...effToProcess, appliedTurn: turnNumberRef.current };
-        if (eff.type === 'shield') {
-          givesShield = true;
-          const scalingBonus = selectedUnit.lineageHealShieldFlatScalingBonus || 0;
-          if (skill.shieldPercentOfMaxHp) {
-            eff.value = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp + scalingBonus)));
-          } else if (skill.shieldPercentOfMag) {
-            eff.value = Math.max(1, Math.round(selectedUnit.mag * (skill.shieldPercentOfMag + scalingBonus)));
-          } else if (skill.shieldPercentOfAtk) {
-            eff.value = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk + scalingBonus)));
-          }
-          if (selectedUnit.lineageShieldReflectRatio) {
-            eff.reflectRatio = Math.max(eff.reflectRatio || 0, selectedUnit.lineageShieldReflectRatio);
-          }
-          if (hadExcessShield) {
-            eff.value = Math.max(1, Math.round(eff.value * 0.5));
-            addFloatingNumber(nextCasterX, nextCasterY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
-          }
-          if (eff.reflectRatio) {
-            addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value} Escudo Espinhoso (${Math.round(eff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
+        } else if (skill.damageType === 'healing' && skill.power && skill.power > 0) {
+          if (isSelfAntiHealed) {
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, selfAntiHealMsg, 'status', selfAntiHealColor);
           } else {
-            addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value} Escudo`, 'shield', '#38BDF8');
+            isHealSkill = true;
+            const healStat = skill.healsWithAtk ? selectedUnit.atk : selectedUnit.mag;
+            let healAmt = Math.max(1, Math.round(healStat * skill.power));
+            const isCurandeiro =
+              (selectedUnit.className || '').toLowerCase().includes('curandeiro') ||
+              (selectedUnit.avatarKey || '').toLowerCase().includes('cleric');
+            if (isCurandeiro) {
+              const lostHp = Math.max(0, selectedUnit.maxHp - currentUnitHp);
+              healAmt += Math.round(lostHp * 0.10);
+            }
+            if (hadExcessHeal) {
+              healAmt = Math.max(1, Math.round(healAmt * 0.5));
+              addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva (-50%)!', 'status', '#FACC15');
+            } else {
+              addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Cura excessiva aplicada!', 'status', '#F59E0B');
+            }
+            currentUnitHp = Math.min(selectedUnit.maxHp, currentUnitHp + healAmt);
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${healAmt}`, 'healing', '#56E59A');
           }
-        } else if (eff.type === 'buff_atk') {
-          addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value}% Dano`, 'status', '#F97316');
-        } else if (eff.type === 'buff_mov') {
-          addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value} Movimento!`, 'status', '#38BDF8');
-        } else if (eff.type === 'invisible') {
-          addFloatingNumber(nextCasterX, nextCasterY, 'Invisível!', 'status', '#8B5CF6');
-        } else if (eff.type === 'taunt') {
-          addFloatingNumber(nextCasterX, nextCasterY, 'Provocando Inimigos!', 'status', '#EF4444');
-          // Mostra feedback visual nos inimigos dentro do alcance de até 3 casas
-          const affectedMonsters = units.filter(
-            (u) =>
-              u.faction === 'enemy' &&
-              !u.isDead &&
-              Math.max(Math.abs(u.x - nextCasterX), Math.abs(u.y - nextCasterY)) <= 3
-          );
-          affectedMonsters.forEach((m) => {
-            addFloatingNumber(m.x, m.y, 'Provocado!', 'status', '#EF4444');
-          });
         }
-        updatedEffects = [...updatedEffects.filter((e) => e.type !== eff.type), eff];
-      };
 
-      handleSelfStatusEffect(skill.statusEffect);
-      handleSelfStatusEffect(skill.secondaryStatusEffect);
-      if (skill.casterStatusEffect) {
-        handleSelfStatusEffect(skill.casterStatusEffect);
-      }
+        let updatedEffects = [...(selectedUnit.statusEffects || [])];
+        if (skill.cleansesDebuffs) {
+          const prevCount = updatedEffects.length;
+          updatedEffects = updatedEffects.filter((e) => !isDebuffStatus(e.type));
+          if (updatedEffects.length < prevCount) {
+            addFloatingNumber(nextCasterX, nextCasterY, '✨ Debuffs Purificados!', 'status', '#38BDF8');
+          }
+        }
+        let givesShield = false;
+        let isAnchorRewind = false;
 
-      if (isHealSkill) {
-        updatedEffects = [
-          ...updatedEffects.filter((e) => e.type !== 'excess_heal'),
-          { type: 'excess_heal', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-        ];
-      }
+        // Special: Âncora do Passado: Delta (2-step mark & rewind)
+        if (skill.isTimeAnchor) {
+          if (!selectedUnit.timeAnchor) {
+            nextTimeAnchor = {
+              x: selectedUnit.x,
+              y: selectedUnit.y,
+              hp: selectedUnit.currentHp,
+              turnsLeft: 2,
+              appliedTurn: turnNumberRef.current,
+            };
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚓ Âncora do Passado Fixada!', 'status', '#F59E0B');
+            const baseAnchorShieldRatio =
+              isShinobiSelfAwakened && skill.id === 'jutsu_clone_estatico'
+                ? 0.70
+                : (skill.shieldPercentOfAtk || 0.50);
+            const shieldAmt = Math.max(1, Math.round(selectedUnit.atk * baseAnchorShieldRatio));
+            const finalShield = hadExcessShield ? Math.max(1, Math.round(shieldAmt * 0.5)) : shieldAmt;
+            givesShield = true;
+            updatedEffects = [
+              ...updatedEffects.filter((e) => e.type !== 'shield'),
+              { type: 'shield', duration: 2, value: finalShield, appliedTurn: turnNumberRef.current },
+            ];
+            soundManager.playShield();
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${finalShield} Escudo`, 'shield', '#38BDF8');
+            if (isShinobiSelfAwakened && skill.id === 'jutsu_clone_estatico') {
+              updatedEffects = [
+                ...updatedEffects.filter((e) => e.type !== 'buff_mov'),
+                { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+              ];
+              addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚡ [0 FPS AWAKENED] Escudo 70% ATK & +2 MOV!', 'status', '#EC4899');
+            }
+          } else {
+            isAnchorRewind = true;
+            const anchor = selectedUnit.timeAnchor;
+            const { x: destX, y: destY } = findNearestFreeWalkableTile(grid, units, selectedUnit.id, anchor.x, anchor.y);
 
-      if (givesShield) {
-        updatedEffects = [
-          ...updatedEffects.filter((e) => e.type !== 'excess_shield'),
-          { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-        ];
-      }
+            if (boardRef.current && (destX !== selectedUnit.x || destY !== selectedUnit.y)) {
+              await boardRef.current.playMoveAnimation(selectedUnit.id, selectedUnit.x, selectedUnit.y, destX, destY);
+            }
+            nextCasterX = destX;
+            nextCasterY = destY;
 
-      if (isShinobiSelfAwakened && skill.id === 'espelhamento_fantasma') {
-        updatedEffects = [
-          ...updatedEffects.filter((e) => e.type !== 'invisible' && e.type !== 'buff_atk'),
-          { type: 'invisible', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-          { type: 'buff_atk', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
-        ];
-        addFloatingNumber(nextCasterX, nextCasterY, '⚡ [0 FPS AWAKENED] Invisível & +20% ATK!', 'status', '#EC4899');
-      }
+            const restoredHp = Math.min(selectedUnit.maxHp, Math.max(currentUnitHp, anchor.hp));
+            const healedByAnchor = restoredHp - currentUnitHp;
+            currentUnitHp = restoredHp;
 
-      if (isShinobiUltimate) {
-        const existingDodge = updatedEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
-        if (!existingDodge) {
+            const prevEffectCount = updatedEffects.length;
+            updatedEffects = updatedEffects.filter((e) => !isDebuffStatus(e.type));
+            if (updatedEffects.length < prevEffectCount) {
+              addFloatingNumber(destX, destY, '✨ Debuffs Purificados!', 'status', '#38BDF8');
+            }
+            if (healedByAnchor > 0) {
+              isHealSkill = true;
+              addFloatingNumber(destX, destY, `+${healedByAnchor} HP (Passado)`, 'healing', '#56E59A');
+            }
+            addFloatingNumber(destX, destY, '⏪ Rebobinado!', 'status', '#FBBF24');
+            soundManager.playMagicSpell();
+            nextTimeAnchor = undefined;
+          }
+        }
+
+        const handleSelfStatusEffect = (effToProcess?: StatusEffect) => {
+          if (!effToProcess) return;
+          const eff = { ...effToProcess, appliedTurn: turnNumberRef.current };
+          if (eff.type === 'shield') {
+            givesShield = true;
+            const scalingBonus = selectedUnit.lineageHealShieldFlatScalingBonus || 0;
+            if (skill.shieldPercentOfMaxHp) {
+              eff.value = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp + scalingBonus)));
+            } else if (skill.shieldPercentOfMag) {
+              eff.value = Math.max(1, Math.round(selectedUnit.mag * (skill.shieldPercentOfMag + scalingBonus)));
+            } else if (skill.shieldPercentOfAtk) {
+              eff.value = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk + scalingBonus)));
+            }
+            if (selectedUnit.lineageShieldReflectRatio) {
+              eff.reflectRatio = Math.max(eff.reflectRatio || 0, selectedUnit.lineageShieldReflectRatio);
+            }
+            if (hadExcessShield) {
+              eff.value = Math.max(1, Math.round(eff.value * 0.5));
+              addFloatingNumber(nextCasterX, nextCasterY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
+            }
+            if (eff.reflectRatio) {
+              addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value} Escudo Espinhoso (${Math.round(eff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
+            } else {
+              addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value} Escudo`, 'shield', '#38BDF8');
+            }
+          } else if (eff.type === 'buff_atk') {
+            addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value}% Dano`, 'status', '#F97316');
+          } else if (eff.type === 'buff_mov') {
+            addFloatingNumber(nextCasterX, nextCasterY, `+${eff.value} Movimento!`, 'status', '#38BDF8');
+          } else if (eff.type === 'invisible') {
+            addFloatingNumber(nextCasterX, nextCasterY, 'Invisível!', 'status', '#8B5CF6');
+          } else if (eff.type === 'taunt') {
+            addFloatingNumber(nextCasterX, nextCasterY, 'Provocando Inimigos!', 'status', '#EF4444');
+            // Mostra feedback visual nos inimigos dentro do alcance de até 3 casas
+            const affectedMonsters = units.filter(
+              (u) =>
+                u.faction === 'enemy' &&
+                !u.isDead &&
+                Math.max(Math.abs(u.x - nextCasterX), Math.abs(u.y - nextCasterY)) <= 3
+            );
+            affectedMonsters.forEach((m) => {
+              addFloatingNumber(m.x, m.y, 'Provocado!', 'status', '#EF4444');
+            });
+          }
+          updatedEffects = [...updatedEffects.filter((e) => e.type !== eff.type), eff];
+        };
+
+        handleSelfStatusEffect(skill.statusEffect);
+        handleSelfStatusEffect(skill.secondaryStatusEffect);
+        if (skill.casterStatusEffect) {
+          handleSelfStatusEffect(skill.casterStatusEffect);
+        }
+
+        if (isHealSkill) {
           updatedEffects = [
-            ...updatedEffects.filter((e) => e.type !== 'dodge_counter'),
-            { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
+            ...updatedEffects.filter((e) => e.type !== 'excess_heal'),
+            { type: 'excess_heal', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
           ];
         }
-      }
 
-      let nextSelfGlitchMeter = selectedUnit.glitchMeter || 0;
-      let nextSelfOverclockLeft = selectedUnit.overclockActionsLeft || 0;
-      let nextSelfOverclockMarks = selectedUnit.overclockStoredMarks || [];
-      let grantsShinobiSelfZeroFpsExtra = false;
-      let triggeredSelfZeroFps = false;
+        if (givesShield) {
+          updatedEffects = [
+            ...updatedEffects.filter((e) => e.type !== 'excess_shield'),
+            { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+          ];
+        }
 
-      if (isShinobiUltimate) {
-        nextSelfGlitchMeter = 100;
-        nextSelfOverclockLeft = 2;
-        nextSelfOverclockMarks = [];
-      } else if (shinobiSelfState.isShinobi) {
-        if (shinobiSelfState.isOverclockActive) {
-          nextSelfOverclockLeft = Math.max(0, nextSelfOverclockLeft - 1);
-          if (nextSelfOverclockLeft > 0) {
-            grantsShinobiSelfZeroFpsExtra = true;
-            addFloatingNumber(nextCasterX, nextCasterY, `⚡ OVERCLOCK 0 FPS (${nextSelfOverclockLeft} ação restante)!`, 'status', '#22D3EE');
-          } else {
-            nextSelfGlitchMeter = 0;
-          }
-        } else if (isShinobiSelfAwakened) {
-          nextSelfGlitchMeter = 0;
-        } else {
-          const gain = getShinobiSkillGlitchGain(skill);
-          const res = addShinobiGlitch(nextSelfGlitchMeter, gain);
-          nextSelfGlitchMeter = res.nextMeter;
-          if (res.hitZeroFps) {
-            soundManager.playUpgrade();
-            const existingDodge = updatedEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
-            if (!existingDodge) {
-              updatedEffects = [
-                ...updatedEffects.filter((e) => e.type !== 'dodge_counter'),
-                { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
-              ];
-            }
-            if (selectedUnit.glitchZeroFpsTriggeredTurn !== turnNumberRef.current) {
-              grantsShinobiSelfZeroFpsExtra = true;
-              triggeredSelfZeroFps = true;
-              addFloatingNumber(nextCasterX, nextCasterY, '⚡ 0 FPS ATINGIDO! +1 Ação Extra & Skill AWAKENED!', 'status', '#EC4899');
-            } else {
-              addFloatingNumber(nextCasterX, nextCasterY, '⚡ 0 FPS ATINGIDO! Próxima Skill AWAKENED!', 'status', '#EC4899');
-            }
-          } else {
-            addFloatingNumber(nextCasterX, nextCasterY, `⚡ +${gain}% Glitch (${nextSelfGlitchMeter}%)`, 'status', '#22D3EE');
-          }
+        if (isShinobiSelfAwakened && skill.id === 'espelhamento_fantasma') {
+          updatedEffects = [
+            ...updatedEffects.filter((e) => e.type !== 'invisible' && e.type !== 'buff_atk'),
+            { type: 'invisible', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+            { type: 'buff_atk', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
+          ];
+          addFloatingNumber(nextCasterX, nextCasterY, '⚡ [0 FPS AWAKENED] Invisível & +20% ATK!', 'status', '#EC4899');
         }
-      }
 
-      const isFreeSelfSkill = Boolean(skill?.isFreeAction);
-      const nextSkillUsesCount = (isTimeUltimate || isShinobiUltimate)
-        ? 0
-        : isFreeSelfSkill
-          ? (selectedUnit.skillUsesCount || 0)
-          : (selectedUnit.skillUsesCount || 0) + 1;
-      const reduceAmt = skill.reducesAllCooldownsOnCast || 0;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (s.requiredSkillUses && s.requiredSkillUses > 0) {
-          if (isFreeSelfSkill) return s;
-          return {
-            ...s,
-            currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount),
-            lastUsedTurn: s.id === skill.id ? turnNumberRef.current : s.lastUsedTurn,
-          };
-        }
-        if (isTimeUltimate || isShinobiUltimate) {
-          return { ...s, currentCooldown: 0 };
-        }
-        if (reduceAmt > 0) {
-          if (s.id === skill.id) {
-            return { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current };
-          }
-          return { ...s, currentCooldown: Math.max(0, s.currentCooldown - reduceAmt) };
-        }
-        if (skill.isTimeAnchor && s.id === skill.id && !isAnchorRewind) {
-          // 1st cast of Âncora do Passado keeps it ready for the 2nd cast (rewind)
-          return { ...s, currentCooldown: 0 };
-        }
-        return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
-      });
-
-      // Extra action on self (Dança Magna: Lambda / Ultimate Zeta / Overclock 0 FPS / 0 FPS Natural)
-      const grantsSelfExtraTurn = Boolean((skill?.grantsExtraTurn && skill.targetType === 'self') || grantsShinobiSelfZeroFpsExtra);
-      if (grantsSelfExtraTurn) {
-        soundManager.playUpgrade();
         if (isShinobiUltimate) {
-          addFloatingNumber(nextCasterX, nextCasterY, '⚡ Recargas Zeradas & 100% Glitch (0 FPS)!', 'status', '#EC4899');
-        } else if (isTimeUltimate) {
-          addFloatingNumber(nextCasterX, nextCasterY, '⏳ Cooldowns Resetados!', 'status', '#38BDF8');
-          addFloatingNumber(nextCasterX, nextCasterY, '⏱️ +1 Turno Extra!', 'status', '#FBBF24');
+          const existingDodge = updatedEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
+          if (!existingDodge) {
+            updatedEffects = [
+              ...updatedEffects.filter((e) => e.type !== 'dodge_counter'),
+              { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
+            ];
+          }
+        }
+
+        let nextSelfGlitchMeter = selectedUnit.glitchMeter || 0;
+        let nextSelfOverclockLeft = selectedUnit.overclockActionsLeft || 0;
+        let nextSelfOverclockMarks = selectedUnit.overclockStoredMarks || [];
+        let grantsShinobiSelfZeroFpsExtra = false;
+        let triggeredSelfZeroFps = false;
+
+        if (isShinobiUltimate) {
+          nextSelfGlitchMeter = 100;
+          nextSelfOverclockLeft = 2;
+          nextSelfOverclockMarks = [];
+        } else if (shinobiSelfState.isShinobi) {
+          if (shinobiSelfState.isOverclockActive) {
+            nextSelfOverclockLeft = Math.max(0, nextSelfOverclockLeft - 1);
+            if (nextSelfOverclockLeft > 0) {
+              grantsShinobiSelfZeroFpsExtra = true;
+              addFloatingNumber(nextCasterX, nextCasterY, `⚡ OVERCLOCK 0 FPS (${nextSelfOverclockLeft} ação restante)!`, 'status', '#22D3EE');
+            } else {
+              nextSelfGlitchMeter = 0;
+            }
+          } else if (isShinobiSelfAwakened) {
+            nextSelfGlitchMeter = 0;
+          } else {
+            const gain = getShinobiSkillGlitchGain(skill);
+            const res = addShinobiGlitch(nextSelfGlitchMeter, gain);
+            nextSelfGlitchMeter = res.nextMeter;
+            if (res.hitZeroFps) {
+              soundManager.playUpgrade();
+              const existingDodge = updatedEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
+              if (!existingDodge) {
+                updatedEffects = [
+                  ...updatedEffects.filter((e) => e.type !== 'dodge_counter'),
+                  { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
+                ];
+              }
+              if (selectedUnit.glitchZeroFpsTriggeredTurn !== turnNumberRef.current) {
+                grantsShinobiSelfZeroFpsExtra = true;
+                triggeredSelfZeroFps = true;
+                addFloatingNumber(nextCasterX, nextCasterY, '⚡ 0 FPS ATINGIDO! +1 Ação Extra & Skill AWAKENED!', 'status', '#EC4899');
+              } else {
+                addFloatingNumber(nextCasterX, nextCasterY, '⚡ 0 FPS ATINGIDO! Próxima Skill AWAKENED!', 'status', '#EC4899');
+              }
+            } else {
+              addFloatingNumber(nextCasterX, nextCasterY, `⚡ +${gain}% Glitch (${nextSelfGlitchMeter}%)`, 'status', '#22D3EE');
+            }
+          }
+        }
+
+        const isFreeSelfSkill = Boolean(skill?.isFreeAction);
+        const nextSkillUsesCount = (isTimeUltimate || isShinobiUltimate)
+          ? 0
+          : isFreeSelfSkill
+            ? (selectedUnit.skillUsesCount || 0)
+            : (selectedUnit.skillUsesCount || 0) + 1;
+        const reduceAmt = skill.reducesAllCooldownsOnCast || 0;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (s.requiredSkillUses && s.requiredSkillUses > 0) {
+            if (isFreeSelfSkill) return s;
+            return {
+              ...s,
+              currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount),
+              lastUsedTurn: s.id === skill.id ? turnNumberRef.current : s.lastUsedTurn,
+            };
+          }
+          if (isTimeUltimate || isShinobiUltimate) {
+            return { ...s, currentCooldown: 0 };
+          }
+          if (reduceAmt > 0) {
+            if (s.id === skill.id) {
+              return { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current };
+            }
+            return { ...s, currentCooldown: Math.max(0, s.currentCooldown - reduceAmt) };
+          }
+          if (skill.isTimeAnchor && s.id === skill.id && !isAnchorRewind) {
+            // 1st cast of Âncora do Passado keeps it ready for the 2nd cast (rewind)
+            return { ...s, currentCooldown: 0 };
+          }
+          return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        });
+
+        // Extra action on self (Dança Magna: Lambda / Ultimate Zeta / Overclock 0 FPS / 0 FPS Natural)
+        const grantsSelfExtraTurn = Boolean((skill?.grantsExtraTurn && skill.targetType === 'self') || grantsShinobiSelfZeroFpsExtra);
+        if (grantsSelfExtraTurn) {
+          soundManager.playUpgrade();
+          if (isShinobiUltimate) {
+            addFloatingNumber(nextCasterX, nextCasterY, '⚡ Recargas Zeradas & 100% Glitch (0 FPS)!', 'status', '#EC4899');
+          } else if (isTimeUltimate) {
+            addFloatingNumber(nextCasterX, nextCasterY, '⏳ Cooldowns Resetados!', 'status', '#38BDF8');
+            addFloatingNumber(nextCasterX, nextCasterY, '⏱️ +1 Turno Extra!', 'status', '#FBBF24');
+          } else if (reduceAmt > 0) {
+            addFloatingNumber(nextCasterX, nextCasterY, `⏳ -${reduceAmt} Cooldown em Todas!`, 'status', '#38BDF8');
+            addFloatingNumber(nextCasterX, nextCasterY, '⏱️ +1 Ação Concedida!', 'status', '#F59E0B');
+          } else if (!grantsShinobiSelfZeroFpsExtra) {
+            addFloatingNumber(nextCasterX, nextCasterY, '⏱️ Ação Extra Concedida!', 'status', '#DC2626');
+          }
         } else if (reduceAmt > 0) {
           addFloatingNumber(nextCasterX, nextCasterY, `⏳ -${reduceAmt} Cooldown em Todas!`, 'status', '#38BDF8');
-          addFloatingNumber(nextCasterX, nextCasterY, '⏱️ +1 Ação Concedida!', 'status', '#F59E0B');
-        } else if (!grantsShinobiSelfZeroFpsExtra) {
-          addFloatingNumber(nextCasterX, nextCasterY, '⏱️ Ação Extra Concedida!', 'status', '#DC2626');
         }
-      } else if (reduceAmt > 0) {
-        addFloatingNumber(nextCasterX, nextCasterY, `⏳ -${reduceAmt} Cooldown em Todas!`, 'status', '#38BDF8');
-      }
 
-      // Random Tarot effect for O Louco
-      if (skill?.id === 'arcano_o_louco') {
-        const roll = Math.random();
-        if (roll < 0.34) {
-          updatedEffects = [...updatedEffects.filter((e) => e.type !== 'buff_atk'), { type: 'buff_atk', duration: 2, value: 25, appliedTurn: turnNumberRef.current }];
-          addFloatingNumber(nextCasterX, nextCasterY, '🃏 O Louco (+25% Dano)!', 'status', '#F97316');
-        } else if (roll < 0.67) {
-          updatedEffects = [...updatedEffects.filter((e) => e.type !== 'buff_mov'), { type: 'buff_mov', duration: 2, value: 1, appliedTurn: turnNumberRef.current }];
-          addFloatingNumber(nextCasterX, nextCasterY, '🃏 O Louco (+1 Movimento)!', 'status', '#38BDF8');
-        } else {
-          updatedEffects = [...updatedEffects.filter((e) => e.type !== 'shield'), { type: 'shield', duration: 2, value: 45, appliedTurn: turnNumberRef.current }];
-          addFloatingNumber(nextCasterX, nextCasterY, '🃏 O Louco (+45 Escudo)!', 'shield', '#FACC15');
+        // Random Tarot effect for O Louco
+        if (skill?.id === 'arcano_o_louco') {
+          const roll = Math.random();
+          if (roll < 0.34) {
+            updatedEffects = [...updatedEffects.filter((e) => e.type !== 'buff_atk'), { type: 'buff_atk', duration: 2, value: 25, appliedTurn: turnNumberRef.current }];
+            addFloatingNumber(nextCasterX, nextCasterY, '🃏 O Louco (+25% Dano)!', 'status', '#F97316');
+          } else if (roll < 0.67) {
+            updatedEffects = [...updatedEffects.filter((e) => e.type !== 'buff_mov'), { type: 'buff_mov', duration: 2, value: 1, appliedTurn: turnNumberRef.current }];
+            addFloatingNumber(nextCasterX, nextCasterY, '🃏 O Louco (+1 Movimento)!', 'status', '#38BDF8');
+          } else {
+            updatedEffects = [...updatedEffects.filter((e) => e.type !== 'shield'), { type: 'shield', duration: 2, value: 45, appliedTurn: turnNumberRef.current }];
+            addFloatingNumber(nextCasterX, nextCasterY, '🃏 O Louco (+45 Escudo)!', 'shield', '#FACC15');
+          }
         }
-      }
 
-      if (isFreeSelfSkill) {
-        addFloatingNumber(nextCasterX, nextCasterY, '🐎 Ação Livre! Movimento Restaurado!', 'status', '#38BDF8');
-      }
+        if (isFreeSelfSkill) {
+          addFloatingNumber(nextCasterX, nextCasterY, '🐎 Ação Livre! Movimento Restaurado!', 'status', '#38BDF8');
+        }
 
-      const isNefalimSelfExtra =
-        !grantsSelfExtraTurn &&
-        !isFreeSelfSkill &&
-        Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimSelfExtra) {
-        addFloatingNumber(nextCasterX, nextCasterY, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
+        const isNefalimSelfExtra =
+          !grantsSelfExtraTurn &&
+          !isFreeSelfSkill &&
+          Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimSelfExtra) {
+          addFloatingNumber(nextCasterX, nextCasterY, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
 
-      let updatedUnits = units.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        let updatedUnits = units.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               x: nextCasterX,
               y: nextCasterY,
@@ -6343,8 +6343,8 @@ export function App() {
               nefalimExtraAttackUsed: grantsSelfExtraTurn || isFreeSelfSkill
                 ? u.nefalimExtraAttackUsed
                 : isNefalimSelfExtra
-                ? true
-                : u.nefalimExtraAttackUsed,
+                  ? true
+                  : u.nefalimExtraAttackUsed,
               nefalimSkillUsedThisTurn: grantsSelfExtraTurn || isFreeSelfSkill ? false : true,
               skills: updatedSkills,
               statusEffects: updatedEffects,
@@ -6355,382 +6355,382 @@ export function App() {
               overclockStoredMarks: shinobiSelfState.isShinobi ? nextSelfOverclockMarks : u.overclockStoredMarks,
               glitchZeroFpsTriggeredTurn: triggeredSelfZeroFps ? turnNumberRef.current : u.glitchZeroFpsTriggeredTurn,
             }
-          : u
-      );
+            : u
+        );
 
-      // Ultimate Zeta: Invoca 2 clones em ladrilhos adjacentes por 2 turnos + Escudo de 70% ATK em todos aliados
-      if (isTimeUltimate) {
-        const cloneCount = skill.summonCloneCount || 2;
-        const gW = grid[0]?.length || 10;
-        const gH = grid.length || 8;
-        const occupied = new Set(updatedUnits.filter((u) => !u.isDead).map((u) => `${u.x},${u.y}`));
-        const freeTiles: Point[] = [];
+        // Ultimate Zeta: Invoca 2 clones em ladrilhos adjacentes por 2 turnos + Escudo de 70% ATK em todos aliados
+        if (isTimeUltimate) {
+          const cloneCount = skill.summonCloneCount || 2;
+          const gW = grid[0]?.length || 10;
+          const gH = grid.length || 8;
+          const occupied = new Set(updatedUnits.filter((u) => !u.isDead).map((u) => `${u.x},${u.y}`));
+          const freeTiles: Point[] = [];
 
-        for (let r = 1; r <= 3 && freeTiles.length < cloneCount; r++) {
-          for (let dy = -r; dy <= r && freeTiles.length < cloneCount; dy++) {
-            for (let dx = -r; dx <= r && freeTiles.length < cloneCount; dx++) {
-              if (dx === 0 && dy === 0) continue;
-              if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-              const nx = nextCasterX + dx;
-              const ny = nextCasterY + dy;
-              if (nx >= 0 && nx < gW && ny >= 0 && ny < gH && grid[ny]?.[nx]?.isWalkable && !occupied.has(`${nx},${ny}`)) {
-                freeTiles.push({ x: nx, y: ny });
-                occupied.add(`${nx},${ny}`);
+          for (let r = 1; r <= 3 && freeTiles.length < cloneCount; r++) {
+            for (let dy = -r; dy <= r && freeTiles.length < cloneCount; dy++) {
+              for (let dx = -r; dx <= r && freeTiles.length < cloneCount; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                const nx = nextCasterX + dx;
+                const ny = nextCasterY + dy;
+                if (nx >= 0 && nx < gW && ny >= 0 && ny < gH && grid[ny]?.[nx]?.isWalkable && !occupied.has(`${nx},${ny}`)) {
+                  freeTiles.push({ x: nx, y: ny });
+                  occupied.add(`${nx},${ny}`);
+                }
               }
             }
           }
-        }
 
-        const getCloneStat = (val: number, ratio: number) => Math.max(1, Math.min(Math.max(1, val - 1), Math.round(val * ratio)));
-        const nowTs = Date.now();
-        freeTiles.forEach((pt, idx) => {
-          addFloatingNumber(pt.x, pt.y, '⏳ Versão Paralela Manifestada!', 'status', '#DC2626');
-          updatedUnits.push({
-            id: `summon_dancarina_${nowTs}_${idx}`,
-            name: `Versão Paralela ${idx + 1}`,
-            className: 'Versão Paralela',
-            faction: 'player',
-            isSummoned: true,
-            summonTurnsLeft: 2,
-            summonedByUnitId: selectedUnit.id,
-            summonedBySkillId: skill.id,
-            level: selectedUnit.level,
-            xp: 0,
-            maxXp: 100,
-            maxHp: getCloneStat(selectedUnit.maxHp, 0.5),
-            currentHp: getCloneStat(selectedUnit.maxHp, 0.5),
-            atk: getCloneStat(selectedUnit.atk, 0.8),
-            mag: getCloneStat(selectedUnit.mag, 0.8),
-            def: getCloneStat(selectedUnit.def, 0.5),
-            res: getCloneStat(selectedUnit.res, 0.5),
-            mov: selectedUnit.mov,
-            range: selectedUnit.range,
-            x: pt.x,
-            y: pt.y,
-            hasMoved: false,
-            hasAttacked: false,
-            isDead: false,
-            color: '#DC2626',
-            avatarKey: 'dancarina_tempo',
-            skills: [JSON.parse(JSON.stringify(SKILLS.estocada_clone_eco))],
-            learnedSkillIds: ['estocada_clone_eco'],
-            statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
-            damageDealt: 0,
-            kills: 0,
+          const getCloneStat = (val: number, ratio: number) => Math.max(1, Math.min(Math.max(1, val - 1), Math.round(val * ratio)));
+          const nowTs = Date.now();
+          freeTiles.forEach((pt, idx) => {
+            addFloatingNumber(pt.x, pt.y, '⏳ Versão Paralela Manifestada!', 'status', '#DC2626');
+            updatedUnits.push({
+              id: `summon_dancarina_${nowTs}_${idx}`,
+              name: `Versão Paralela ${idx + 1}`,
+              className: 'Versão Paralela',
+              faction: 'player',
+              isSummoned: true,
+              summonTurnsLeft: 2,
+              summonedByUnitId: selectedUnit.id,
+              summonedBySkillId: skill.id,
+              level: selectedUnit.level,
+              xp: 0,
+              maxXp: 100,
+              maxHp: getCloneStat(selectedUnit.maxHp, 0.5),
+              currentHp: getCloneStat(selectedUnit.maxHp, 0.5),
+              atk: getCloneStat(selectedUnit.atk, 0.8),
+              mag: getCloneStat(selectedUnit.mag, 0.8),
+              def: getCloneStat(selectedUnit.def, 0.5),
+              res: getCloneStat(selectedUnit.res, 0.5),
+              mov: selectedUnit.mov,
+              range: selectedUnit.range,
+              x: pt.x,
+              y: pt.y,
+              hasMoved: false,
+              hasAttacked: false,
+              isDead: false,
+              color: '#DC2626',
+              avatarKey: 'dancarina_tempo',
+              skills: [JSON.parse(JSON.stringify(SKILLS.estocada_clone_eco))],
+              learnedSkillIds: ['estocada_clone_eco'],
+              statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+              damageDealt: 0,
+              kills: 0,
+            });
           });
-        });
 
-        const globalShieldVal = Math.max(1, Math.round(selectedUnit.atk * (skill.allAlliesShieldPercentOfAtk || 0.70)));
-        soundManager.playShield();
-        updatedUnits = updatedUnits.map((u) => {
-          if (u.faction === selectedUnit.faction && !u.isDead) {
-            addFloatingNumber(u.x, u.y, `+${globalShieldVal} Escudo Temporal`, 'shield', '#38BDF8');
-            const shEff: StatusEffect = { type: 'shield', duration: 2, value: globalShieldVal, appliedTurn: turnNumberRef.current };
-            const curEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
-            return { ...u, statusEffects: [...curEffs, shEff] };
-          }
-          return u;
-        });
-      }
-
-      // Suporte do Invocador afeta APENAS invocações aliadas
-      if (skill.id === 'furia_da_matilha') {
-        updatedUnits = updatedUnits.map((u) => {
-          if (u.faction === selectedUnit.faction && !u.isDead && u.isSummoned) {
-            addFloatingNumber(u.x, u.y, '+25% Dano (Uivo)', 'status', '#F97316');
-            addFloatingNumber(u.x, u.y, '+2 Movimento', 'status', '#38BDF8');
-            const effAtk: StatusEffect = { type: 'buff_atk', duration: 2, value: 25, appliedTurn: turnNumberRef.current };
-            const effMov: StatusEffect = { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current };
-            const currentEffs = (u.statusEffects || []).filter((e) => e.type !== 'buff_atk' && e.type !== 'buff_mov');
-            return { ...u, statusEffects: [...currentEffs, effAtk, effMov] };
-          }
-          return u;
-        });
-      } else if (skill.id === 'armadura_da_fera') {
-        updatedUnits = updatedUnits.map((u) => {
-          if (u.faction === selectedUnit.faction && !u.isDead && u.isSummoned) {
-            addFloatingNumber(u.x, u.y, '+80 Escudo', 'shield', '#38BDF8');
-            const shieldEff: StatusEffect = { type: 'shield', duration: 2, value: 80, appliedTurn: turnNumberRef.current };
-            const currentEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
-            return { ...u, statusEffects: [...currentEffs, shieldEff] };
-          }
-          return u;
-        });
-      }
-
-      // Espelhar habilidades em si mesma nas Versões Paralelas (Zeta)
-      if (!isTimeUltimate) {
-        const parallelClones = updatedUnits.filter(
-          (u) =>
-            !u.isDead &&
-            u.isSummoned &&
-            u.summonedByUnitId === selectedUnit.id &&
-            (u.className === 'Versão Paralela' || u.className === 'Eco Temporal' || u.summonedBySkillId === 'valsa_reflexos_zeta' || u.summonedBySkillId === 'oitava_bala_het')
-        );
-        for (const parallelClone of parallelClones) {
-          addFloatingNumber(parallelClone.x, parallelClone.y, '⏳ Ação Espelhada!', 'status', '#DC2626');
-          let cloneEffects = [...(parallelClone.statusEffects || [])];
-          if (skill?.statusEffect) {
-            const cloneEff = { ...skill.statusEffect, appliedTurn: turnNumberRef.current };
-            cloneEffects = [...cloneEffects.filter((e) => e.type !== cloneEff.type), cloneEff];
-          }
-          if (skill?.casterStatusEffect) {
-            const cloneEff = { ...skill.casterStatusEffect, appliedTurn: turnNumberRef.current };
-            cloneEffects = [...cloneEffects.filter((e) => e.type !== cloneEff.type), cloneEff];
-          }
-          updatedUnits = updatedUnits.map((u) => (u.id === parallelClone.id ? { ...u, statusEffects: cloneEffects } : u));
-        }
-      }
-
-      // Pavio Rápido (Canhoneiro): Detona TODOS os Barris de Pólvora do mapa ao mesmo tempo!
-      let selfBarrelDmg = 0;
-      let selfBarrelKills = 0;
-      if (skill.detonatesAllBarrels) {
-        const allBarrels = updatedUnits.filter((u) => !u.isDead && isPowderBarrelUnit(u));
-        if (allBarrels.length > 0) {
-          const buffedCaster = updatedUnits.find((u) => u.id === selectedUnit.id) || selectedUnit;
-          const detRes = await detonateBarrelChain(
-            allBarrels.map((b) => b.id),
-            updatedUnits,
-            buffedCaster,
-            {
-              triggerSkill: skill,
-              extraBonusPercent: skill.barrelChainBonusDamagePercent || 0,
-              chainRange: skill.barrelChainRangeOverride || DEFAULT_BARREL_CHAIN_RANGE,
+          const globalShieldVal = Math.max(1, Math.round(selectedUnit.atk * (skill.allAlliesShieldPercentOfAtk || 0.70)));
+          soundManager.playShield();
+          updatedUnits = updatedUnits.map((u) => {
+            if (u.faction === selectedUnit.faction && !u.isDead) {
+              addFloatingNumber(u.x, u.y, `+${globalShieldVal} Escudo Temporal`, 'shield', '#38BDF8');
+              const shEff: StatusEffect = { type: 'shield', duration: 2, value: globalShieldVal, appliedTurn: turnNumberRef.current };
+              const curEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
+              return { ...u, statusEffects: [...curEffs, shEff] };
             }
-          );
-          updatedUnits = detRes.updatedUnits.map((u) =>
-            u.id === selectedUnit.id
-              ? { ...u, damageDealt: u.damageDealt + detRes.totalDmgDone, kills: u.kills + detRes.totalKills }
-              : u
-          );
-          selfBarrelDmg = detRes.totalDmgDone;
-          selfBarrelKills = detRes.totalKills;
-        } else {
-          addFloatingNumber(nextCasterX, nextCasterY, '🛢️ Nenhum Barril ativo no mapa!', 'status', '#F59E0B');
+            return u;
+          });
         }
-      }
 
-      setUnits(updatedUnits);
+        // Suporte do Invocador afeta APENAS invocações aliadas
+        if (skill.id === 'furia_da_matilha') {
+          updatedUnits = updatedUnits.map((u) => {
+            if (u.faction === selectedUnit.faction && !u.isDead && u.isSummoned) {
+              addFloatingNumber(u.x, u.y, '+25% Dano (Uivo)', 'status', '#F97316');
+              addFloatingNumber(u.x, u.y, '+2 Movimento', 'status', '#38BDF8');
+              const effAtk: StatusEffect = { type: 'buff_atk', duration: 2, value: 25, appliedTurn: turnNumberRef.current };
+              const effMov: StatusEffect = { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current };
+              const currentEffs = (u.statusEffects || []).filter((e) => e.type !== 'buff_atk' && e.type !== 'buff_mov');
+              return { ...u, statusEffects: [...currentEffs, effAtk, effMov] };
+            }
+            return u;
+          });
+        } else if (skill.id === 'armadura_da_fera') {
+          updatedUnits = updatedUnits.map((u) => {
+            if (u.faction === selectedUnit.faction && !u.isDead && u.isSummoned) {
+              addFloatingNumber(u.x, u.y, '+80 Escudo', 'shield', '#38BDF8');
+              const shieldEff: StatusEffect = { type: 'shield', duration: 2, value: 80, appliedTurn: turnNumberRef.current };
+              const currentEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
+              return { ...u, statusEffects: [...currentEffs, shieldEff] };
+            }
+            return u;
+          });
+        }
 
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        const selfHealDone = Math.max(0, currentUnitHp - selectedUnit.currentHp);
-        setProgress((prev) => {
-          let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          if (selfBarrelDmg > 0) updated = incrementClassStat(updated, selectedUnit.className, 'damage_dealt', selfBarrelDmg);
-          if (selfBarrelKills > 0) updated = incrementClassStat(updated, selectedUnit.className, 'kills', selfBarrelKills);
-          const prevStats = updated.lineageQuestStats || {};
-          updated = {
-            ...updated,
-            lineageQuestStats: {
-              ...prevStats,
-              skillsCast: (prevStats.skillsCast || 0) + 1,
-              healingDone: (prevStats.healingDone || 0) + selfHealDone,
-            },
-          };
-          const newLineages = checkLineageUnlockQuests(updated);
-          if (newLineages.length > 0) {
+        // Espelhar habilidades em si mesma nas Versões Paralelas (Zeta)
+        if (!isTimeUltimate) {
+          const parallelClones = updatedUnits.filter(
+            (u) =>
+              !u.isDead &&
+              u.isSummoned &&
+              u.summonedByUnitId === selectedUnit.id &&
+              (u.className === 'Versão Paralela' || u.className === 'Eco Temporal' || u.summonedBySkillId === 'valsa_reflexos_zeta' || u.summonedBySkillId === 'oitava_bala_het')
+          );
+          for (const parallelClone of parallelClones) {
+            addFloatingNumber(parallelClone.x, parallelClone.y, '⏳ Ação Espelhada!', 'status', '#DC2626');
+            let cloneEffects = [...(parallelClone.statusEffects || [])];
+            if (skill?.statusEffect) {
+              const cloneEff = { ...skill.statusEffect, appliedTurn: turnNumberRef.current };
+              cloneEffects = [...cloneEffects.filter((e) => e.type !== cloneEff.type), cloneEff];
+            }
+            if (skill?.casterStatusEffect) {
+              const cloneEff = { ...skill.casterStatusEffect, appliedTurn: turnNumberRef.current };
+              cloneEffects = [...cloneEffects.filter((e) => e.type !== cloneEff.type), cloneEff];
+            }
+            updatedUnits = updatedUnits.map((u) => (u.id === parallelClone.id ? { ...u, statusEffects: cloneEffects } : u));
+          }
+        }
+
+        // Pavio Rápido (Canhoneiro): Detona TODOS os Barris de Pólvora do mapa ao mesmo tempo!
+        let selfBarrelDmg = 0;
+        let selfBarrelKills = 0;
+        if (skill.detonatesAllBarrels) {
+          const allBarrels = updatedUnits.filter((u) => !u.isDead && isPowderBarrelUnit(u));
+          if (allBarrels.length > 0) {
+            const buffedCaster = updatedUnits.find((u) => u.id === selectedUnit.id) || selectedUnit;
+            const detRes = await detonateBarrelChain(
+              allBarrels.map((b) => b.id),
+              updatedUnits,
+              buffedCaster,
+              {
+                triggerSkill: skill,
+                extraBonusPercent: skill.barrelChainBonusDamagePercent || 0,
+                chainRange: skill.barrelChainRangeOverride || DEFAULT_BARREL_CHAIN_RANGE,
+              }
+            );
+            updatedUnits = detRes.updatedUnits.map((u) =>
+              u.id === selectedUnit.id
+                ? { ...u, damageDealt: u.damageDealt + detRes.totalDmgDone, kills: u.kills + detRes.totalKills }
+                : u
+            );
+            selfBarrelDmg = detRes.totalDmgDone;
+            selfBarrelKills = detRes.totalKills;
+          } else {
+            addFloatingNumber(nextCasterX, nextCasterY, '🛢️ Nenhum Barril ativo no mapa!', 'status', '#F59E0B');
+          }
+        }
+
+        setUnits(updatedUnits);
+
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          const selfHealDone = Math.max(0, currentUnitHp - selectedUnit.currentHp);
+          setProgress((prev) => {
+            let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            if (selfBarrelDmg > 0) updated = incrementClassStat(updated, selectedUnit.className, 'damage_dealt', selfBarrelDmg);
+            if (selfBarrelKills > 0) updated = incrementClassStat(updated, selectedUnit.className, 'kills', selfBarrelKills);
+            const prevStats = updated.lineageQuestStats || {};
             updated = {
               ...updated,
-              unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              lineageQuestStats: {
+                ...prevStats,
+                skillsCast: (prevStats.skillsCast || 0) + 1,
+                healingDone: (prevStats.healingDone || 0) + selfHealDone,
+              },
             };
-            setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
-          }
-          progressRef.current = updated;
-          savePlayerProgress(updated);
-          return updated;
-        });
-      }
-
-      if (skill.detonatesAllBarrels && selfBarrelKills > 0) {
-        const splitCheck = await checkAndTriggerChimeraSplit(updatedUnits);
-        if (splitCheck.didSplit) updatedUnits = splitCheck.updatedUnits;
-        const crystalCheck = await checkAndTriggerCrystalDestruction(updatedUnits);
-        if (crystalCheck.didTrigger) updatedUnits = crystalCheck.updatedUnits;
-        setUnits(updatedUnits);
-        setTimeout(() => checkBattleStatusWithUnits(updatedUnits), 250);
-      }
-
-      setTargetUnitId(null);
-      setSelectedAction(isFreeSelfSkill ? (skill.grantsCantoMove ? 'move' : 'attack') : (isNefalimSelfExtra ? 'attack' : 'none'));
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      if (grantsSelfExtraTurn || isNefalimSelfExtra || isFreeSelfSkill) {
-        setSelectedUnitId(selectedUnit.id);
-      }
-      return;
-    }
-
-    // 2.47. Cavaleiro: Garupa do Corcel (galopa até um aliado, coloca-o na garupa e traz para o lado do Cavaleiro!)
-    if (
-      skill?.isAllyMountRescue &&
-      target.faction === 'player' &&
-      !isPowderBarrelUnit(target) &&
-      target.id !== selectedUnit.id
-    ) {
-      soundManager.playStep();
-      soundManager.playShield();
-      const knightOriginX = selectedUnit.x;
-      const knightOriginY = selectedUnit.y;
-      const allyOriginX = target.x;
-      const allyOriginY = target.y;
-
-      const rescueSpot = findNearestSafeAdjacentTile(
-        { x: knightOriginX, y: knightOriginY },
-        grid,
-        units,
-        [selectedUnit.id, target.id]
-      );
-
-      if (boardRef.current) {
-        // Galopa até o aliado e volta carregando-o na garupa!
-        await boardRef.current.playMoveAnimation(selectedUnit.id, knightOriginX, knightOriginY, allyOriginX, allyOriginY);
-        if (rescueSpot) {
-          await Promise.all([
-            boardRef.current.playMoveAnimation(selectedUnit.id, allyOriginX, allyOriginY, knightOriginX, knightOriginY),
-            boardRef.current.playMoveAnimation(target.id, allyOriginX, allyOriginY, rescueSpot.x, rescueSpot.y),
-          ]);
-        } else {
-          await boardRef.current.playMoveAnimation(selectedUnit.id, allyOriginX, allyOriginY, knightOriginX, knightOriginY);
+            const newLineages = checkLineageUnlockQuests(updated);
+            if (newLineages.length > 0) {
+              updated = {
+                ...updated,
+                unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              };
+              setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+            }
+            progressRef.current = updated;
+            savePlayerProgress(updated);
+            return updated;
+          });
         }
-        await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, 'healing', 0, skill);
+
+        if (skill.detonatesAllBarrels && selfBarrelKills > 0) {
+          const splitCheck = await checkAndTriggerChimeraSplit(updatedUnits);
+          if (splitCheck.didSplit) updatedUnits = splitCheck.updatedUnits;
+          const crystalCheck = await checkAndTriggerCrystalDestruction(updatedUnits);
+          if (crystalCheck.didTrigger) updatedUnits = crystalCheck.updatedUnits;
+          setUnits(updatedUnits);
+          setTimeout(() => checkBattleStatusWithUnits(updatedUnits), 250);
+        }
+
+        setTargetUnitId(null);
+        setSelectedAction(isFreeSelfSkill ? (skill.grantsCantoMove ? 'move' : 'attack') : (isNefalimSelfExtra ? 'attack' : 'none'));
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        if (grantsSelfExtraTurn || isNefalimSelfExtra || isFreeSelfSkill) {
+          setSelectedUnitId(selectedUnit.id);
+        }
+        return;
       }
 
-      const finalAllyX = rescueSpot ? rescueSpot.x : allyOriginX;
-      const finalAllyY = rescueSpot ? rescueSpot.y : allyOriginY;
-      const shieldVal = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp || 0.15)));
+      // 2.47. Cavaleiro: Garupa do Corcel (galopa até um aliado, coloca-o na garupa e traz para o lado do Cavaleiro!)
+      if (
+        skill?.isAllyMountRescue &&
+        target.faction === 'player' &&
+        !isPowderBarrelUnit(target) &&
+        target.id !== selectedUnit.id
+      ) {
+        soundManager.playStep();
+        soundManager.playShield();
+        const knightOriginX = selectedUnit.x;
+        const knightOriginY = selectedUnit.y;
+        const allyOriginX = target.x;
+        const allyOriginY = target.y;
 
-      addFloatingNumber(
-        finalAllyX,
-        finalAllyY,
-        rescueSpot ? `🐎 Resgatado na Garupa! +${shieldVal} Escudo` : `🛡️ Protegido! +${shieldVal} Escudo`,
-        'shield',
-        '#38BDF8'
-      );
-      addFloatingNumber(knightOriginX, knightOriginY, `+${shieldVal} Escudo (Escolta)`, 'shield', '#38BDF8');
+        const rescueSpot = findNearestSafeAdjacentTile(
+          { x: knightOriginX, y: knightOriginY },
+          grid,
+          units,
+          [selectedUnit.id, target.id]
+        );
 
-      const nextSkillUsesCount = (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
-          return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
-        }
-        return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
-      });
-      const isNefalimRescueExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-
-      const finalUnits = units.map((u) => {
-        if (u.id === target.id) {
-          let allyEffs = (u.statusEffects || []).filter((e) => !isDebuffStatus(e.type) && e.type !== 'shield');
-          allyEffs.push({ type: 'shield', duration: 2, value: shieldVal, appliedTurn: turnNumberRef.current });
-          return {
-            ...u,
-            x: finalAllyX,
-            y: finalAllyY,
-            statusEffects: allyEffs,
-          };
-        }
-        if (u.id === selectedUnit.id) {
-          const knightEffs = [
-            ...(u.statusEffects || []).filter((e) => e.type !== 'shield'),
-            { type: 'shield' as const, duration: 2, value: shieldVal, appliedTurn: turnNumberRef.current },
-          ];
-          return {
-            ...u,
-            hasAttacked: isNefalimRescueExtra ? false : true,
-            nefalimExtraAttackUsed: isNefalimRescueExtra ? true : u.nefalimExtraAttackUsed,
-            nefalimSkillUsedThisTurn: true,
-            skills: updatedSkills,
-            statusEffects: knightEffs,
-            skillUsesCount: nextSkillUsesCount,
-          };
-        }
-        return u;
-      });
-
-      setUnits(finalUnits);
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
-      }
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setTargetTeleportPoint(null);
-      setSelectedAction(isNefalimRescueExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 2.45. Canhoneiro: Chute de Barril (chuta um Barril até 3 casas à frente e detona na chegada/colisão!)
-    if (skill?.id === 'disparo_de_estilhacos' && isPowderBarrelUnit(target)) {
-      soundManager.playPhysicalAttack();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, 'physical', 0, skill);
-      }
-
-      const dx = target.x - selectedUnit.x;
-      const dy = target.y - selectedUnit.y;
-      let pushX = 0;
-      let pushY = 0;
-      if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pushX = Math.sign(dx);
-      else if (dy !== 0) pushY = Math.sign(dy);
-
-      const gridW = grid[0]?.length || 0;
-      const gridH = grid.length || 0;
-      const maxSteps = (skill.knockback || 3) + (selectedUnit.lineageExtraPushDistance || 0);
-      let currX = target.x;
-      let currY = target.y;
-      let stepsMoved = 0;
-      const initialBarrelIds = [target.id];
-
-      for (let s = 0; s < maxSteps; s++) {
-        const nextX = currX + pushX;
-        const nextY = currY + pushY;
-        const inB = nextX >= 0 && nextX < gridW && nextY >= 0 && nextY < gridH;
-        const walk = inB && grid[nextY][nextX].isWalkable;
-        const blocker = inB ? units.find((u) => !u.isDead && u.id !== target.id && u.x === nextX && u.y === nextY) : undefined;
-        if (inB && walk && !blocker) {
-          currX = nextX;
-          currY = nextY;
-          stepsMoved++;
-        } else {
-          if (blocker && isPowderBarrelUnit(blocker)) {
-            initialBarrelIds.push(blocker.id);
-          }
-          break;
-        }
-      }
-
-      let workingUnits = [...units];
-      if (stepsMoved > 0) {
         if (boardRef.current) {
-          await boardRef.current.playMoveAnimation(target.id, target.x, target.y, currX, currY);
+          // Galopa até o aliado e volta carregando-o na garupa!
+          await boardRef.current.playMoveAnimation(selectedUnit.id, knightOriginX, knightOriginY, allyOriginX, allyOriginY);
+          if (rescueSpot) {
+            await Promise.all([
+              boardRef.current.playMoveAnimation(selectedUnit.id, allyOriginX, allyOriginY, knightOriginX, knightOriginY),
+              boardRef.current.playMoveAnimation(target.id, allyOriginX, allyOriginY, rescueSpot.x, rescueSpot.y),
+            ]);
+          } else {
+            await boardRef.current.playMoveAnimation(selectedUnit.id, allyOriginX, allyOriginY, knightOriginX, knightOriginY);
+          }
+          await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, 'healing', 0, skill);
         }
-        workingUnits = workingUnits.map((u) => (u.id === target.id ? { ...u, x: currX, y: currY } : u));
-        addFloatingNumber(currX, currY, '🥾 Barril Chutado!', 'status', '#F97316');
+
+        const finalAllyX = rescueSpot ? rescueSpot.x : allyOriginX;
+        const finalAllyY = rescueSpot ? rescueSpot.y : allyOriginY;
+        const shieldVal = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp || 0.15)));
+
+        addFloatingNumber(
+          finalAllyX,
+          finalAllyY,
+          rescueSpot ? `🐎 Resgatado na Garupa! +${shieldVal} Escudo` : `🛡️ Protegido! +${shieldVal} Escudo`,
+          'shield',
+          '#38BDF8'
+        );
+        addFloatingNumber(knightOriginX, knightOriginY, `+${shieldVal} Escudo (Escolta)`, 'shield', '#38BDF8');
+
+        const nextSkillUsesCount = (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
+            return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+          }
+          return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        });
+        const isNefalimRescueExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+
+        const finalUnits = units.map((u) => {
+          if (u.id === target.id) {
+            let allyEffs = (u.statusEffects || []).filter((e) => !isDebuffStatus(e.type) && e.type !== 'shield');
+            allyEffs.push({ type: 'shield', duration: 2, value: shieldVal, appliedTurn: turnNumberRef.current });
+            return {
+              ...u,
+              x: finalAllyX,
+              y: finalAllyY,
+              statusEffects: allyEffs,
+            };
+          }
+          if (u.id === selectedUnit.id) {
+            const knightEffs = [
+              ...(u.statusEffects || []).filter((e) => e.type !== 'shield'),
+              { type: 'shield' as const, duration: 2, value: shieldVal, appliedTurn: turnNumberRef.current },
+            ];
+            return {
+              ...u,
+              hasAttacked: isNefalimRescueExtra ? false : true,
+              nefalimExtraAttackUsed: isNefalimRescueExtra ? true : u.nefalimExtraAttackUsed,
+              nefalimSkillUsedThisTurn: true,
+              skills: updatedSkills,
+              statusEffects: knightEffs,
+              skillUsesCount: nextSkillUsesCount,
+            };
+          }
+          return u;
+        });
+
+        setUnits(finalUnits);
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
+        }
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setTargetTeleportPoint(null);
+        setSelectedAction(isNefalimRescueExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
       }
 
-      const detRes = await detonateBarrelChain(initialBarrelIds, workingUnits, selectedUnit, {
-        triggerSkill: skill,
-        extraBonusPercent: skill.barrelChainBonusDamagePercent || 10,
-        chainRange: skill.barrelChainRangeOverride || DEFAULT_BARREL_CHAIN_RANGE,
-        propagateStatus: [{ type: 'debuff_def', duration: 2, value: 20 }],
-      });
-
-      // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
-      const nextSkillUsesCount = skill.isFreeAction
-        ? (selectedUnit.skillUsesCount || 0)
-        : (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
-          return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+      // 2.45. Canhoneiro: Chute de Barril (chuta um Barril até 3 casas à frente e detona na chegada/colisão!)
+      if (skill?.id === 'disparo_de_estilhacos' && isPowderBarrelUnit(target)) {
+        soundManager.playPhysicalAttack();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, 'physical', 0, skill);
         }
-        return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
-      });
 
-      const isNefalimKickExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      let finalUnits = detRes.updatedUnits.map((u) =>
-        u.id === selectedUnit.id
-          ? {
+        const dx = target.x - selectedUnit.x;
+        const dy = target.y - selectedUnit.y;
+        let pushX = 0;
+        let pushY = 0;
+        if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pushX = Math.sign(dx);
+        else if (dy !== 0) pushY = Math.sign(dy);
+
+        const gridW = grid[0]?.length || 0;
+        const gridH = grid.length || 0;
+        const maxSteps = (skill.knockback || 3) + (selectedUnit.lineageExtraPushDistance || 0);
+        let currX = target.x;
+        let currY = target.y;
+        let stepsMoved = 0;
+        const initialBarrelIds = [target.id];
+
+        for (let s = 0; s < maxSteps; s++) {
+          const nextX = currX + pushX;
+          const nextY = currY + pushY;
+          const inB = nextX >= 0 && nextX < gridW && nextY >= 0 && nextY < gridH;
+          const walk = inB && grid[nextY][nextX].isWalkable;
+          const blocker = inB ? units.find((u) => !u.isDead && u.id !== target.id && u.x === nextX && u.y === nextY) : undefined;
+          if (inB && walk && !blocker) {
+            currX = nextX;
+            currY = nextY;
+            stepsMoved++;
+          } else {
+            if (blocker && isPowderBarrelUnit(blocker)) {
+              initialBarrelIds.push(blocker.id);
+            }
+            break;
+          }
+        }
+
+        let workingUnits = [...units];
+        if (stepsMoved > 0) {
+          if (boardRef.current) {
+            await boardRef.current.playMoveAnimation(target.id, target.x, target.y, currX, currY);
+          }
+          workingUnits = workingUnits.map((u) => (u.id === target.id ? { ...u, x: currX, y: currY } : u));
+          addFloatingNumber(currX, currY, '🥾 Barril Chutado!', 'status', '#F97316');
+        }
+
+        const detRes = await detonateBarrelChain(initialBarrelIds, workingUnits, selectedUnit, {
+          triggerSkill: skill,
+          extraBonusPercent: skill.barrelChainBonusDamagePercent || 10,
+          chainRange: skill.barrelChainRangeOverride || DEFAULT_BARREL_CHAIN_RANGE,
+          propagateStatus: [{ type: 'debuff_def', duration: 2, value: 20 }],
+        });
+
+        // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
+        const nextSkillUsesCount = skill.isFreeAction
+          ? (selectedUnit.skillUsesCount || 0)
+          : (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
+            return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+          }
+          return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        });
+
+        const isNefalimKickExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        let finalUnits = detRes.updatedUnits.map((u) =>
+          u.id === selectedUnit.id
+            ? {
               ...u,
               hasAttacked: isNefalimKickExtra ? false : true,
               nefalimExtraAttackUsed: isNefalimKickExtra ? true : u.nefalimExtraAttackUsed,
@@ -6740,1380 +6740,1406 @@ export function App() {
               damageDealt: u.damageDealt + detRes.totalDmgDone,
               kills: u.kills + detRes.totalKills,
             }
-          : u
-      );
-
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => {
-          let p = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          if (detRes.totalDmgDone > 0) p = incrementClassStat(p, selectedUnit.className, 'damage_dealt', detRes.totalDmgDone);
-          if (detRes.totalKills > 0) p = incrementClassStat(p, selectedUnit.className, 'kills', detRes.totalKills);
-          progressRef.current = p;
-          savePlayerProgress(p);
-          return p;
-        });
-      }
-
-      const splitCheck = await checkAndTriggerChimeraSplit(finalUnits);
-      if (splitCheck.didSplit) finalUnits = splitCheck.updatedUnits;
-      const crystalCheck = await checkAndTriggerCrystalDestruction(finalUnits);
-      if (crystalCheck.didTrigger) finalUnits = crystalCheck.updatedUnits;
-
-      setUnits(finalUnits);
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setTargetTeleportPoint(null);
-      setSelectedAction(isNefalimKickExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      setTimeout(() => checkBattleStatusWithUnits(finalUnits), 200);
-      return;
-    }
-
-    // 2.46. Canhoneiro: Canhão Humano & Barril em Aliado (dispara aliado 3 casas à frente + escudo + deixa barril!)
-    if (
-      skill?.id === 'canhao_colossal' &&
-      target.faction === 'player' &&
-      !isPowderBarrelUnit(target) &&
-      target.id !== selectedUnit.id
-    ) {
-      soundManager.playPhysicalAttack();
-      soundManager.playShield();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, 'physical', 0, skill);
-      }
-
-      const allyOriginX = target.x;
-      const allyOriginY = target.y;
-      const dx = target.x - selectedUnit.x;
-      const dy = target.y - selectedUnit.y;
-      let pushX = 0;
-      let pushY = 0;
-      if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pushX = Math.sign(dx);
-      else if (dy !== 0) pushY = Math.sign(dy);
-
-      const gridW = grid[0]?.length || 0;
-      const gridH = grid.length || 0;
-      let currX = target.x;
-      let currY = target.y;
-      let steps = 0;
-      for (let s = 0; s < 3; s++) {
-        const nextX = currX + pushX;
-        const nextY = currY + pushY;
-        const inB = nextX >= 0 && nextX < gridW && nextY >= 0 && nextY < gridH;
-        const walk = inB && grid[nextY][nextX].isWalkable;
-        const occupied = inB && units.some((u) => !u.isDead && u.id !== target.id && u.x === nextX && u.y === nextY);
-        if (inB && walk && !occupied) {
-          currX = nextX;
-          currY = nextY;
-          steps++;
-        } else {
-          break;
-        }
-      }
-
-      if (steps > 0 && boardRef.current) {
-        await boardRef.current.playMoveAnimation(target.id, allyOriginX, allyOriginY, currX, currY);
-      }
-
-      const shieldVal = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk || 0.45)));
-      addFloatingNumber(currX, currY, `🚀 Canhão Humano! +${shieldVal} Escudo & +15% ATK`, 'shield', '#38BDF8');
-
-      let workingUnits = units;
-      const canDropOriginBarrel = steps > 0 && grid[allyOriginY]?.[allyOriginX]?.isWalkable;
-      if (canDropOriginBarrel) {
-        const lim = enforceBarrelLimit(workingUnits, selectedUnit.id, 1);
-        workingUnits = lim.units;
-        for (const oldB of lim.removedBarrels) {
-          if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
-        }
-      }
-
-      // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
-      const nextSkillUsesCount = skill.isFreeAction
-        ? (selectedUnit.skillUsesCount || 0)
-        : (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedSkills = selectedUnit.skills.map((s) => {
-        if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
-          return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
-        }
-        return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
-      });
-      const isNefalimAllyLaunchExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-
-      const finalUnits = workingUnits.map((u) => {
-        if (u.id === target.id) {
-          const filtered = (u.statusEffects || []).filter((e) => e.type !== 'shield' && e.type !== 'buff_atk');
-          return {
-            ...u,
-            x: currX,
-            y: currY,
-            statusEffects: [
-              ...filtered,
-              { type: 'shield' as const, duration: 2, value: shieldVal, appliedTurn: turnNumberRef.current },
-              { type: 'buff_atk' as const, duration: 2, value: 15, appliedTurn: turnNumberRef.current },
-            ],
-          };
-        }
-        if (u.id === selectedUnit.id) {
-          return {
-            ...u,
-            hasAttacked: isNefalimAllyLaunchExtra ? false : true,
-            nefalimExtraAttackUsed: isNefalimAllyLaunchExtra ? true : u.nefalimExtraAttackUsed,
-            nefalimSkillUsedThisTurn: true,
-            skills: updatedSkills,
-            skillUsesCount: nextSkillUsesCount,
-          };
-        }
-        return u;
-      });
-
-      if (canDropOriginBarrel) {
-        const originBarrel = createPowderBarrelUnit(
-          selectedUnit,
-          allyOriginX,
-          allyOriginY,
-          'standard',
-          undefined,
-          turnNumberRef.current
+            : u
         );
-        finalUnits.push(originBarrel);
-        addFloatingNumber(allyOriginX, allyOriginY, '🛢️ Barril Armado!', 'status', '#EA580C');
-      }
 
-      setUnits(finalUnits);
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
-      }
-      setTargetUnitId(null);
-      setTargetAoEPoint(null);
-      setTargetTeleportPoint(null);
-      setSelectedAction(isNefalimAllyLaunchExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
-
-    // 2.5. Iota: A Zona Relógio (creates 3x3 clock-hand zone on target ground)
-    if (skill && skill.createsClockZoneTurns && skill.createsClockZoneTurns > 0) {
-      const zoneCenter = targetAoEPoint || { x: target.x, y: target.y };
-      soundManager.playMagicSpell();
-      if (boardRef.current) {
-        await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', skill.aoeRadius || 1, skill, zoneCenter);
-      }
-
-      const zoneTiles = getAoETiles(
-        zoneCenter,
-        skill.aoeRadius || 1,
-        grid[0].length,
-        grid.length,
-        skill.aoeType || 'clock_hand_3x3',
-        { x: selectedUnit.x, y: selectedUnit.y }
-      );
-      const zoneKeySet = new Set(zoneTiles.map((pt) => `${pt.x},${pt.y}`));
-
-      setGrid((prevGrid) => {
-        const nextGrid = prevGrid.map((row, ry) =>
-          row.map((cell, rx) =>
-            zoneKeySet.has(`${rx},${ry}`)
-              ? { ...cell, clockZoneTurns: skill.createsClockZoneTurns }
-              : cell
-          )
-        );
-        gridRef.current = nextGrid;
-        return nextGrid;
-      });
-
-      addFloatingNumber(zoneCenter.x, zoneCenter.y, `⏳ Zona Relógio (${skill.createsClockZoneTurns}T)!`, 'status', '#FBBF24');
-
-      const isNefalimClockExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
-      if (isNefalimClockExtra) {
-        addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
-      }
-
-      const nextSkillUsesCount = (selectedUnit.skillUsesCount || 0) + 1;
-      const updatedUnits = units.map((u) => {
-        let nextU = u;
-        if (u.id === selectedUnit.id) {
-          const updatedSkills = u.skills.map((s) => {
-            if (s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
-              return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
-            }
-            return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => {
+            let p = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            if (detRes.totalDmgDone > 0) p = incrementClassStat(p, selectedUnit.className, 'damage_dealt', detRes.totalDmgDone);
+            if (detRes.totalKills > 0) p = incrementClassStat(p, selectedUnit.className, 'kills', detRes.totalKills);
+            progressRef.current = p;
+            savePlayerProgress(p);
+            return p;
           });
-          nextU = {
-            ...nextU,
-            hasAttacked: isNefalimClockExtra ? false : true,
-            nefalimExtraAttackUsed: isNefalimClockExtra ? true : nextU.nefalimExtraAttackUsed,
-            nefalimSkillUsedThisTurn: true,
-            skills: updatedSkills,
-            skillUsesCount: nextSkillUsesCount,
-          };
         }
 
-        if (!u.isDead && zoneKeySet.has(`${u.x},${u.y}`)) {
-          if (u.faction === 'player') {
-            const curEffs = (nextU.statusEffects || []).filter((e) => e.type !== 'buff_mov');
+        const splitCheck = await checkAndTriggerChimeraSplit(finalUnits);
+        if (splitCheck.didSplit) finalUnits = splitCheck.updatedUnits;
+        const crystalCheck = await checkAndTriggerCrystalDestruction(finalUnits);
+        if (crystalCheck.didTrigger) finalUnits = crystalCheck.updatedUnits;
+
+        setUnits(finalUnits);
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setTargetTeleportPoint(null);
+        setSelectedAction(isNefalimKickExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        setTimeout(() => checkBattleStatusWithUnits(finalUnits), 200);
+        return;
+      }
+
+      // 2.46. Canhoneiro: Canhão Humano & Barril em Aliado (dispara aliado 3 casas à frente + escudo + deixa barril!)
+      if (
+        skill?.id === 'canhao_colossal' &&
+        target.faction === 'player' &&
+        !isPowderBarrelUnit(target) &&
+        target.id !== selectedUnit.id
+      ) {
+        soundManager.playPhysicalAttack();
+        soundManager.playShield();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, 'physical', 0, skill);
+        }
+
+        const allyOriginX = target.x;
+        const allyOriginY = target.y;
+        const dx = target.x - selectedUnit.x;
+        const dy = target.y - selectedUnit.y;
+        let pushX = 0;
+        let pushY = 0;
+        if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pushX = Math.sign(dx);
+        else if (dy !== 0) pushY = Math.sign(dy);
+
+        const gridW = grid[0]?.length || 0;
+        const gridH = grid.length || 0;
+        let currX = target.x;
+        let currY = target.y;
+        let steps = 0;
+        for (let s = 0; s < 3; s++) {
+          const nextX = currX + pushX;
+          const nextY = currY + pushY;
+          const inB = nextX >= 0 && nextX < gridW && nextY >= 0 && nextY < gridH;
+          const walk = inB && grid[nextY][nextX].isWalkable;
+          const occupied = inB && units.some((u) => !u.isDead && u.id !== target.id && u.x === nextX && u.y === nextY);
+          if (inB && walk && !occupied) {
+            currX = nextX;
+            currY = nextY;
+            steps++;
+          } else {
+            break;
+          }
+        }
+
+        if (steps > 0 && boardRef.current) {
+          await boardRef.current.playMoveAnimation(target.id, allyOriginX, allyOriginY, currX, currY);
+        }
+
+        const shieldVal = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk || 0.45)));
+        addFloatingNumber(currX, currY, `🚀 Canhão Humano! +${shieldVal} Escudo & +15% ATK`, 'shield', '#38BDF8');
+
+        let workingUnits = units;
+        const canDropOriginBarrel = steps > 0 && grid[allyOriginY]?.[allyOriginX]?.isWalkable;
+        if (canDropOriginBarrel) {
+          const lim = enforceBarrelLimit(workingUnits, selectedUnit.id, 1);
+          workingUnits = lim.units;
+          for (const oldB of lim.removedBarrels) {
+            if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+          }
+        }
+
+        // Ações Livres de posicionar barril não acumulam carga extra da Suprema no mesmo turno
+        const nextSkillUsesCount = skill.isFreeAction
+          ? (selectedUnit.skillUsesCount || 0)
+          : (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedSkills = selectedUnit.skills.map((s) => {
+          if (!skill.isFreeAction && s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
+            return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+          }
+          return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+        });
+        const isNefalimAllyLaunchExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+
+        const finalUnits = workingUnits.map((u) => {
+          if (u.id === target.id) {
+            const filtered = (u.statusEffects || []).filter((e) => e.type !== 'shield' && e.type !== 'buff_atk');
+            return {
+              ...u,
+              x: currX,
+              y: currY,
+              statusEffects: [
+                ...filtered,
+                { type: 'shield' as const, duration: 2, value: shieldVal, appliedTurn: turnNumberRef.current },
+                { type: 'buff_atk' as const, duration: 2, value: 15, appliedTurn: turnNumberRef.current },
+              ],
+            };
+          }
+          if (u.id === selectedUnit.id) {
+            return {
+              ...u,
+              hasAttacked: isNefalimAllyLaunchExtra ? false : true,
+              nefalimExtraAttackUsed: isNefalimAllyLaunchExtra ? true : u.nefalimExtraAttackUsed,
+              nefalimSkillUsedThisTurn: true,
+              skills: updatedSkills,
+              skillUsesCount: nextSkillUsesCount,
+            };
+          }
+          return u;
+        });
+
+        if (canDropOriginBarrel) {
+          const originBarrel = createPowderBarrelUnit(
+            selectedUnit,
+            allyOriginX,
+            allyOriginY,
+            'standard',
+            undefined,
+            turnNumberRef.current
+          );
+          finalUnits.push(originBarrel);
+          addFloatingNumber(allyOriginX, allyOriginY, '🛢️ Barril Armado!', 'status', '#EA580C');
+        }
+
+        setUnits(finalUnits);
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
+        }
+        setTargetUnitId(null);
+        setTargetAoEPoint(null);
+        setTargetTeleportPoint(null);
+        setSelectedAction(isNefalimAllyLaunchExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
+      }
+
+      // 2.5. Iota: A Zona Relógio (creates 3x3 clock-hand zone on target ground)
+      if (skill && skill.createsClockZoneTurns && skill.createsClockZoneTurns > 0) {
+        const zoneCenter = targetAoEPoint || { x: target.x, y: target.y };
+        soundManager.playMagicSpell();
+        if (boardRef.current) {
+          await boardRef.current.playAttackAnimation(selectedUnit.id, selectedUnit.id, 'magical', skill.aoeRadius || 1, skill, zoneCenter);
+        }
+
+        const zoneTiles = getAoETiles(
+          zoneCenter,
+          skill.aoeRadius || 1,
+          grid[0].length,
+          grid.length,
+          skill.aoeType || 'clock_hand_3x3',
+          { x: selectedUnit.x, y: selectedUnit.y }
+        );
+        const zoneKeySet = new Set(zoneTiles.map((pt) => `${pt.x},${pt.y}`));
+
+        setGrid((prevGrid) => {
+          const nextGrid = prevGrid.map((row, ry) =>
+            row.map((cell, rx) =>
+              zoneKeySet.has(`${rx},${ry}`)
+                ? { ...cell, clockZoneTurns: skill.createsClockZoneTurns }
+                : cell
+            )
+          );
+          gridRef.current = nextGrid;
+          return nextGrid;
+        });
+
+        addFloatingNumber(zoneCenter.x, zoneCenter.y, `⏳ Zona Relógio (${skill.createsClockZoneTurns}T)!`, 'status', '#FBBF24');
+
+        const isNefalimClockExtra = Boolean(selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed);
+        if (isNefalimClockExtra) {
+          addFloatingNumber(selectedUnit.x, selectedUnit.y, '⚔️ Ataque Básico Adicional (Nefalim)!', 'status', '#F59E0B');
+        }
+
+        const nextSkillUsesCount = (selectedUnit.skillUsesCount || 0) + 1;
+        const updatedUnits = units.map((u) => {
+          let nextU = u;
+          if (u.id === selectedUnit.id) {
+            const updatedSkills = u.skills.map((s) => {
+              if (s.requiredSkillUses && s.requiredSkillUses > 0 && s.id !== skill.id) {
+                return { ...s, currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount) };
+              }
+              return s.id === skill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s;
+            });
             nextU = {
               ...nextU,
-              statusEffects: [...curEffs, { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+              hasAttacked: isNefalimClockExtra ? false : true,
+              nefalimExtraAttackUsed: isNefalimClockExtra ? true : nextU.nefalimExtraAttackUsed,
+              nefalimSkillUsedThisTurn: true,
+              skills: updatedSkills,
+              skillUsesCount: nextSkillUsesCount,
             };
-            addFloatingNumber(u.x, u.y, '+2 Movimento (Relógio)!', 'status', '#38BDF8');
-          } else {
-            const isImmune = (nextU.statusEffects || []).some((e) => e.type === 'immune' && e.duration > 0);
-            if (!isImmune) {
-              const curEffs = (nextU.statusEffects || []).filter((e) => e.type !== 'slow' && e.type !== 'debuff_def');
+          }
+
+          if (!u.isDead && zoneKeySet.has(`${u.x},${u.y}`)) {
+            if (u.faction === 'player') {
+              const curEffs = (nextU.statusEffects || []).filter((e) => e.type !== 'buff_mov');
               nextU = {
                 ...nextU,
-                statusEffects: [
-                  ...curEffs,
-                  { type: 'slow', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
-                  { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
-                ],
+                statusEffects: [...curEffs, { type: 'buff_mov', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
               };
-              addFloatingNumber(u.x, u.y, '-2 Mov & -20% Def (Relógio)!', 'status', '#EF4444');
+              addFloatingNumber(u.x, u.y, '+2 Movimento (Relógio)!', 'status', '#38BDF8');
+            } else {
+              const isImmune = (nextU.statusEffects || []).some((e) => e.type === 'immune' && e.duration > 0);
+              if (!isImmune) {
+                const curEffs = (nextU.statusEffects || []).filter((e) => e.type !== 'slow' && e.type !== 'debuff_def');
+                nextU = {
+                  ...nextU,
+                  statusEffects: [
+                    ...curEffs,
+                    { type: 'slow', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+                    { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
+                  ],
+                };
+                addFloatingNumber(u.x, u.y, '-2 Mov & -20% Def (Relógio)!', 'status', '#EF4444');
+              }
             }
           }
-        }
-        return nextU;
-      });
-
-      setUnits(updatedUnits);
-      if (selectedUnit.faction === 'player' && !isTrainingMode) {
-        setProgress((prev) => {
-          let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
-          const prevStats = updated.lineageQuestStats || {};
-          updated = {
-            ...updated,
-            lineageQuestStats: {
-              ...prevStats,
-              skillsCast: (prevStats.skillsCast || 0) + 1,
-            },
-          };
-          progressRef.current = updated;
-          savePlayerProgress(updated);
-          return updated;
+          return nextU;
         });
+
+        setUnits(updatedUnits);
+        if (selectedUnit.faction === 'player' && !isTrainingMode) {
+          setProgress((prev) => {
+            let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            const prevStats = updated.lineageQuestStats || {};
+            updated = {
+              ...updated,
+              lineageQuestStats: {
+                ...prevStats,
+                skillsCast: (prevStats.skillsCast || 0) + 1,
+              },
+            };
+            progressRef.current = updated;
+            savePlayerProgress(updated);
+            return updated;
+          });
+        }
+
+        setTargetTeleportPoint(null);
+        setTargetAoEPoint(null);
+        setTargetUnitId(null);
+        setSelectedAction(isNefalimClockExtra ? 'attack' : 'none');
+        setActiveSkill(null);
+        setIsAnimatingAction(false);
+        return;
       }
 
-      setTargetTeleportPoint(null);
-      setTargetAoEPoint(null);
-      setTargetUnitId(null);
-      setSelectedAction(isNefalimClockExtra ? 'attack' : 'none');
-      setActiveSkill(null);
-      setIsAnimatingAction(false);
-      return;
-    }
+      // 3. Offensive / Targeted Combat Actions
+      let attackerEffects = [...(selectedUnit.statusEffects || [])];
+      let currentAttackerHp = selectedUnit.currentHp;
 
-    // 3. Offensive / Targeted Combat Actions
-    let attackerEffects = [...(selectedUnit.statusEffects || [])];
-    let currentAttackerHp = selectedUnit.currentHp;
+      // Offensive sacrifice skills (e.g. Berserker attacks)
+      if (skill?.hpCostPercent && skill.hpCostPercent > 0) {
+        const hpCost = Math.max(1, Math.round(currentAttackerHp * (skill.hpCostPercent / 100)));
+        currentAttackerHp = Math.max(1, currentAttackerHp - hpCost);
+        addFloatingNumber(selectedUnit.x, selectedUnit.y, `-${hpCost} (Sacrifício)`, 'status', '#E65353');
+      }
 
-    // Offensive sacrifice skills (e.g. Berserker attacks)
-    if (skill?.hpCostPercent && skill.hpCostPercent > 0) {
-      const hpCost = Math.max(1, Math.round(currentAttackerHp * (skill.hpCostPercent / 100)));
-      currentAttackerHp = Math.max(1, currentAttackerHp - hpCost);
-      addFloatingNumber(selectedUnit.x, selectedUnit.y, `-${hpCost} (Sacrifício)`, 'status', '#E65353');
-    }
+      // Attacking breaks invisibility (surprise sneak attack!)
+      const wasInvisible = attackerEffects.some((e) => e.type === 'invisible' && e.duration > 0);
+      if (wasInvisible) {
+        attackerEffects = attackerEffects.filter((e) => e.type !== 'invisible');
+        addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Emboscada!', 'status', '#F59E0B');
+      }
 
-    // Attacking breaks invisibility (surprise sneak attack!)
-    const wasInvisible = attackerEffects.some((e) => e.type === 'invisible' && e.duration > 0);
-    if (wasInvisible) {
-      attackerEffects = attackerEffects.filter((e) => e.type !== 'invisible');
-      addFloatingNumber(selectedUnit.x, selectedUnit.y, 'Emboscada!', 'status', '#F59E0B');
-    }
+      // Teleport / Blink to target (e.g. Passo das Sombras, Investida Pesada)
+      let finalAttackerX = selectedUnit.x;
+      let finalAttackerY = selectedUnit.y;
 
-    // Teleport / Blink to target (e.g. Passo das Sombras, Investida Pesada)
-    let finalAttackerX = selectedUnit.x;
-    let finalAttackerY = selectedUnit.y;
-
-    if (skill?.teleportToTarget || skill?.id === 'passo_das_sombras' || skill?.id === 'investida_pesada') {
-      const candidateAdjacent = [
-        { x: target.x + 1, y: target.y },
-        { x: target.x - 1, y: target.y },
-        { x: target.x, y: target.y + 1 },
-        { x: target.x, y: target.y - 1 },
-        { x: target.x + 1, y: target.y + 1 },
-        { x: target.x + 1, y: target.y - 1 },
-        { x: target.x - 1, y: target.y + 1 },
-        { x: target.x - 1, y: target.y - 1 },
-      ].filter(
-        (pt) =>
-          pt.x >= 0 &&
-          pt.x < grid[0].length &&
-          pt.y >= 0 &&
-          pt.y < grid.length &&
-          grid[pt.y][pt.x].isWalkable &&
-          !units.some((u) => !u.isDead && u.id !== selectedUnit.id && u.x === pt.x && u.y === pt.y)
-      );
-
-      if (candidateAdjacent.length > 0) {
-        candidateAdjacent.sort(
-          (a, b) =>
-            Math.abs(a.x - selectedUnit.x) + Math.abs(a.y - selectedUnit.y) -
-            (Math.abs(b.x - selectedUnit.x) + Math.abs(b.y - selectedUnit.y))
+      if (skill?.teleportToTarget || skill?.id === 'passo_das_sombras' || skill?.id === 'investida_pesada') {
+        const candidateAdjacent = [
+          { x: target.x + 1, y: target.y },
+          { x: target.x - 1, y: target.y },
+          { x: target.x, y: target.y + 1 },
+          { x: target.x, y: target.y - 1 },
+          { x: target.x + 1, y: target.y + 1 },
+          { x: target.x + 1, y: target.y - 1 },
+          { x: target.x - 1, y: target.y + 1 },
+          { x: target.x - 1, y: target.y - 1 },
+        ].filter(
+          (pt) =>
+            pt.x >= 0 &&
+            pt.x < grid[0].length &&
+            pt.y >= 0 &&
+            pt.y < grid.length &&
+            grid[pt.y][pt.x].isWalkable &&
+            !units.some((u) => !u.isDead && u.id !== selectedUnit.id && u.x === pt.x && u.y === pt.y)
         );
-        const dest = candidateAdjacent[0];
-        if (dest.x !== selectedUnit.x || dest.y !== selectedUnit.y) {
-          if (boardRef.current) {
-            await boardRef.current.playMoveAnimation(selectedUnit.id, selectedUnit.x, selectedUnit.y, dest.x, dest.y);
-          }
-          finalAttackerX = dest.x;
-          finalAttackerY = dest.y;
-          addFloatingNumber(
-            dest.x,
-            dest.y,
-            skill.id === 'passo_das_sombras' ? 'Passo Sombrio!' : 'Avanço!',
-            'status',
-            '#A855F7'
+
+        if (candidateAdjacent.length > 0) {
+          candidateAdjacent.sort(
+            (a, b) =>
+              Math.abs(a.x - selectedUnit.x) + Math.abs(a.y - selectedUnit.y) -
+              (Math.abs(b.x - selectedUnit.x) + Math.abs(b.y - selectedUnit.y))
           );
+          const dest = candidateAdjacent[0];
+          if (dest.x !== selectedUnit.x || dest.y !== selectedUnit.y) {
+            if (boardRef.current) {
+              await boardRef.current.playMoveAnimation(selectedUnit.id, selectedUnit.x, selectedUnit.y, dest.x, dest.y);
+            }
+            finalAttackerX = dest.x;
+            finalAttackerY = dest.y;
+            addFloatingNumber(
+              dest.x,
+              dest.y,
+              skill.id === 'passo_das_sombras' ? 'Passo Sombrio!' : 'Avanço!',
+              'status',
+              '#A855F7'
+            );
+          }
         }
       }
-    }
 
-    // Cavaleiro: distância percorrida durante teleportToTarget soma ao Ímpeto de Galope!
-    const chargeMoveDist = Math.abs(finalAttackerX - selectedUnit.x) + Math.abs(finalAttackerY - selectedUnit.y);
-    const effectiveAttackerForDamage: Unit =
-      isCavalryKnight(selectedUnit) && chargeMoveDist > 0
-        ? {
+      // Cavaleiro: distância percorrida durante teleportToTarget soma ao Ímpeto de Galope!
+      const chargeMoveDist = Math.abs(finalAttackerX - selectedUnit.x) + Math.abs(finalAttackerY - selectedUnit.y);
+      const effectiveAttackerForDamage: Unit =
+        isCavalryKnight(selectedUnit) && chargeMoveDist > 0
+          ? {
             ...selectedUnit,
             cavalryMomentumTiles: Math.min(
               MAX_CAVALRY_MOMENTUM_TILES,
               (selectedUnit.cavalryMomentumTiles || 0) + chargeMoveDist
             ),
           }
-        : selectedUnit;
-    const activeMomentumPct = getCavalryMomentumPercent(effectiveAttackerForDamage);
-    if (isCavalryKnight(selectedUnit) && activeMomentumPct > 0 && (!skill || skill.damageType !== 'healing')) {
-      addFloatingNumber(finalAttackerX, finalAttackerY, `🐎 +${activeMomentumPct}% Ímpeto!`, 'status', '#38BDF8');
-    }
-
-    // ALCHEMIST MIXTURES CHECK ON NORMAL ATTACK:
-    const alchemistSummary = !skill ? getAlchemistMixtureSummary(selectedUnit) : null;
-    const alchemistMixes = alchemistSummary ? alchemistSummary.mixtures : [];
-    const alchemistBonusDmgPercent = alchemistSummary ? alchemistSummary.damageBonusPercent : 0;
-    const alchemistAoe = alchemistSummary ? alchemistSummary.aoeRadius : 0;
-    const alchemistLifesteal = alchemistSummary ? alchemistSummary.lifestealPercent : 0;
-    const alchemistIgnoresShield = alchemistSummary ? alchemistSummary.ignoresShield : false;
-    const alchemistStatusEffects: StatusEffect[] = alchemistSummary ? alchemistSummary.statusEffects : [];
-
-    if (alchemistMixes.length > 0) {
-      addFloatingNumber(
-        selectedUnit.x,
-        selectedUnit.y,
-        `🧪 REAÇÃO QUÍMICA (+${alchemistBonusDmgPercent}% Dano)!`,
-        'status',
-        '#10B981'
-      );
-    }
-
-    const { finalDamage, isKill, damageType } = rollActualDamage(effectiveAttackerForDamage, target, skill);
-
-    if (damageType === 'healing') soundManager.playHeal();
-    else if (damageType === 'magical') soundManager.playMagicSpell();
-    else soundManager.playPhysicalAttack();
-
-    const aoeCenter = targetAoEPoint || { x: target.x, y: target.y };
-    const aoeRadius = (skill?.aoeRadius || 0) || alchemistAoe;
-
-    if (skill?.id === 'cataclisma_omnielemental') {
-      soundManager.playVictory();
-      if (prismaticVisualTimerRef.current) clearTimeout(prismaticVisualTimerRef.current);
-      if (prismaticBannerTimerRef.current) clearTimeout(prismaticBannerTimerRef.current);
-      setIsPrismaticVisualActive(true);
-      setIsPrismaticBannerActive(true);
-
-      prismaticBannerTimerRef.current = setTimeout(() => {
-        setIsPrismaticBannerActive(false);
-      }, 3600);
-      prismaticVisualTimerRef.current = setTimeout(() => {
-        setIsPrismaticVisualActive(false);
-      }, 9000);
-    }
-
-    if (boardRef.current) {
-      await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, damageType, aoeRadius, skill, targetAoEPoint || undefined);
-    }
-
-    if (skill?.id === 'lagrimas_rubras') {
-      soundManager.playVictory();
-      if (voidColorDrainTimerRef.current) {
-        clearTimeout(voidColorDrainTimerRef.current);
+          : selectedUnit;
+      const activeMomentumPct = getCavalryMomentumPercent(effectiveAttackerForDamage);
+      if (isCavalryKnight(selectedUnit) && activeMomentumPct > 0 && (!skill || skill.damageType !== 'healing')) {
+        addFloatingNumber(finalAttackerX, finalAttackerY, `🐎 +${activeMomentumPct}% Ímpeto!`, 'status', '#38BDF8');
       }
-      if (voidTextBannerTimerRef.current) {
-        clearTimeout(voidTextBannerTimerRef.current);
+
+      // ALCHEMIST MIXTURES CHECK ON NORMAL ATTACK:
+      const alchemistSummary = !skill ? getAlchemistMixtureSummary(selectedUnit) : null;
+      const alchemistMixes = alchemistSummary ? alchemistSummary.mixtures : [];
+      const alchemistBonusDmgPercent = alchemistSummary ? alchemistSummary.damageBonusPercent : 0;
+      const alchemistAoe = alchemistSummary ? alchemistSummary.aoeRadius : 0;
+      const alchemistLifesteal = alchemistSummary ? alchemistSummary.lifestealPercent : 0;
+      const alchemistIgnoresShield = alchemistSummary ? alchemistSummary.ignoresShield : false;
+      const alchemistStatusEffects: StatusEffect[] = alchemistSummary ? alchemistSummary.statusEffects : [];
+
+      if (alchemistMixes.length > 0) {
+        addFloatingNumber(
+          selectedUnit.x,
+          selectedUnit.y,
+          `🧪 REAÇÃO QUÍMICA (+${alchemistBonusDmgPercent}% Dano)!`,
+          'status',
+          '#10B981'
+        );
       }
-      setIsVoidColorDrainActive(true);
-      setIsVoidTextBannerActive(true);
 
-      // O texto roxo gigante permanece na tela por 3 segundos
-      voidTextBannerTimerRef.current = setTimeout(() => {
-        setIsVoidTextBannerActive(false);
-      }, 3000);
+      const { finalDamage, isKill, damageType } = rollActualDamage(effectiveAttackerForDamage, target, skill);
 
-      // A tela permanece cinza durante a mensagem e por mais 10 segundos adicionais após a mensagem sumir (total: 13s)
-      voidColorDrainTimerRef.current = setTimeout(() => {
-        setIsVoidColorDrainActive(false);
-      }, 13000);
-    }
+      if (damageType === 'healing') soundManager.playHeal();
+      else if (damageType === 'magical') soundManager.playMagicSpell();
+      else soundManager.playPhysicalAttack();
 
-    const shinobiAttackState = getShinobiGlitchState(selectedUnit);
-    const isShinobiAwakenedAttackSkill = Boolean(shinobiAttackState.isShinobi && shinobiAttackState.isAwakened && skill);
-    const overclockMarksMap = new Map<string, { targetId: string; storedDamage: number; hits: number }>();
-    let overclockDetonationPending = false;
-    let overclockDetonationMarksSnapshot: { targetId: string; storedDamage: number; hits: number }[] = [];
-    let keepShinobiSelectedForExtraTurn = false;
-    if (shinobiAttackState.isOverclockActive && selectedUnit.overclockStoredMarks) {
-      for (const mk of selectedUnit.overclockStoredMarks) {
-        overclockMarksMap.set(mk.targetId, { ...mk });
+      const aoeCenter = targetAoEPoint || { x: target.x, y: target.y };
+      const aoeRadius = (skill?.aoeRadius || 0) || alchemistAoe;
+
+      if (skill?.id === 'cataclisma_omnielemental') {
+        soundManager.playVictory();
+        if (prismaticVisualTimerRef.current) clearTimeout(prismaticVisualTimerRef.current);
+        if (prismaticBannerTimerRef.current) clearTimeout(prismaticBannerTimerRef.current);
+        setIsPrismaticVisualActive(true);
+        setIsPrismaticBannerActive(true);
+
+        prismaticBannerTimerRef.current = setTimeout(() => {
+          setIsPrismaticBannerActive(false);
+        }, 3600);
+        prismaticVisualTimerRef.current = setTimeout(() => {
+          setIsPrismaticVisualActive(false);
+        }, 9000);
       }
-    }
 
-    if (isShinobiAwakenedAttackSkill && skill) {
-      addFloatingNumber(selectedUnit.x, selectedUnit.y, `⚡ [0 FPS AWAKENED] ${skill.name}!`, 'status', '#EC4899');
-    }
+      if (boardRef.current) {
+        await boardRef.current.playAttackAnimation(selectedUnit.id, target.id, damageType, aoeRadius, skill, targetAoEPoint || undefined);
+      }
 
-    let targetsToHit: Unit[] = [];
-    let resolvedHitTiles: Point[] = [];
-    const triggeredBarrelIds = new Set<string>();
+      if (skill?.id === 'lagrimas_rubras') {
+        soundManager.playVictory();
+        if (voidColorDrainTimerRef.current) {
+          clearTimeout(voidColorDrainTimerRef.current);
+        }
+        if (voidTextBannerTimerRef.current) {
+          clearTimeout(voidTextBannerTimerRef.current);
+        }
+        setIsVoidColorDrainActive(true);
+        setIsVoidTextBannerActive(true);
 
-    if (skill?.detonatesAllBarrels) {
-      units.filter((u) => !u.isDead && isPowderBarrelUnit(u)).forEach((b) => triggeredBarrelIds.add(b.id));
-    }
+        // O texto roxo gigante permanece na tela por 3 segundos
+        voidTextBannerTimerRef.current = setTimeout(() => {
+          setIsVoidTextBannerActive(false);
+        }, 3000);
 
-    const effectiveChainCount =
-      isShinobiAwakenedAttackSkill && skill?.id === 'kunai_corrompida'
-        ? 3
-        : isShinobiAwakenedAttackSkill && skill?.id === 'shuriken_ricochete_glitch'
-          ? 4
-          : (skill?.chainCount || 0);
+        // A tela permanece cinza durante a mensagem e por mais 10 segundos adicionais após a mensagem sumir (total: 13s)
+        voidColorDrainTimerRef.current = setTimeout(() => {
+          setIsVoidColorDrainActive(false);
+        }, 13000);
+      }
 
-    if (effectiveChainCount > 1) {
-      const chainTargets: Unit[] = [target];
-      let currentLink = target;
-      const maxChains = effectiveChainCount;
-      const maxDist = skill?.chainRange || 3;
-      const matchFaction = isPowderBarrelUnit(target) ? 'enemy' : target.faction;
+      const shinobiAttackState = getShinobiGlitchState(selectedUnit);
+      const isShinobiAwakenedAttackSkill = Boolean(shinobiAttackState.isShinobi && shinobiAttackState.isAwakened && skill);
+      const overclockMarksMap = new Map<string, { targetId: string; storedDamage: number; hits: number }>();
+      let overclockDetonationPending = false;
+      let overclockDetonationMarksSnapshot: { targetId: string; storedDamage: number; hits: number }[] = [];
+      let keepShinobiSelectedForExtraTurn = false;
+      if (shinobiAttackState.isOverclockActive && selectedUnit.overclockStoredMarks) {
+        for (const mk of selectedUnit.overclockStoredMarks) {
+          overclockMarksMap.set(mk.targetId, { ...mk });
+        }
+      }
 
-      for (let c = 1; c < maxChains; c++) {
-        const available = units.filter(
+      if (isShinobiAwakenedAttackSkill && skill) {
+        addFloatingNumber(selectedUnit.x, selectedUnit.y, `⚡ [0 FPS AWAKENED] ${skill.name}!`, 'status', '#EC4899');
+      }
+
+      let targetsToHit: Unit[] = [];
+      let resolvedHitTiles: Point[] = [];
+      const triggeredBarrelIds = new Set<string>();
+
+      if (skill?.detonatesAllBarrels) {
+        units.filter((u) => !u.isDead && isPowderBarrelUnit(u)).forEach((b) => triggeredBarrelIds.add(b.id));
+      }
+
+      const effectiveChainCount =
+        isShinobiAwakenedAttackSkill && skill?.id === 'kunai_corrompida'
+          ? 3
+          : isShinobiAwakenedAttackSkill && skill?.id === 'shuriken_ricochete_glitch'
+            ? 4
+            : (skill?.chainCount || 0);
+
+      if (effectiveChainCount > 1) {
+        const chainTargets: Unit[] = [target];
+        let currentLink = target;
+        const maxChains = effectiveChainCount;
+        const maxDist = skill?.chainRange || 3;
+        const matchFaction = isPowderBarrelUnit(target) ? 'enemy' : target.faction;
+
+        for (let c = 1; c < maxChains; c++) {
+          const available = units.filter(
+            (u) =>
+              (u.faction === matchFaction || (matchFaction === 'enemy' && isPowderBarrelUnit(u))) &&
+              !u.isDead &&
+              !chainTargets.some((ct) => ct.id === u.id) &&
+              Math.abs(u.x - currentLink.x) + Math.abs(u.y - currentLink.y) <= maxDist
+          );
+          if (available.length === 0) break;
+          available.sort(
+            (a, b) =>
+              (Math.abs(a.x - currentLink.x) + Math.abs(a.y - currentLink.y)) -
+              (Math.abs(b.x - currentLink.x) + Math.abs(b.y - currentLink.y))
+          );
+          const nextTarget = available[0];
+          chainTargets.push(nextTarget);
+          currentLink = nextTarget;
+        }
+        targetsToHit = chainTargets;
+      } else if (aoeRadius > 0) {
+        const matchFaction = skill?.targetType === 'ally' ? 'player' : 'enemy';
+        const origin = { x: selectedUnit.x, y: selectedUnit.y };
+        const hitTiles = getAoETiles(
+          aoeCenter,
+          aoeRadius,
+          grid[0].length,
+          grid.length,
+          skill?.aoeType || 'circle',
+          origin
+        );
+        resolvedHitTiles = hitTiles;
+        targetsToHit = units.filter(
           (u) =>
-            (u.faction === matchFaction || (matchFaction === 'enemy' && isPowderBarrelUnit(u))) &&
+            !isPowderBarrelUnit(u) &&
+            u.faction === matchFaction &&
             !u.isDead &&
-            !chainTargets.some((ct) => ct.id === u.id) &&
-            Math.abs(u.x - currentLink.x) + Math.abs(u.y - currentLink.y) <= maxDist
+            hitTiles.some((pt) => pt.x === u.x && pt.y === u.y)
         );
-        if (available.length === 0) break;
-        available.sort(
-          (a, b) =>
-            (Math.abs(a.x - currentLink.x) + Math.abs(a.y - currentLink.y)) -
-            (Math.abs(b.x - currentLink.x) + Math.abs(b.y - currentLink.y))
-        );
-        const nextTarget = available[0];
-        chainTargets.push(nextTarget);
-        currentLink = nextTarget;
-      }
-      targetsToHit = chainTargets;
-    } else if (aoeRadius > 0) {
-      const matchFaction = skill?.targetType === 'ally' ? 'player' : 'enemy';
-      const origin = { x: selectedUnit.x, y: selectedUnit.y };
-      const hitTiles = getAoETiles(
-        aoeCenter,
-        aoeRadius,
-        grid[0].length,
-        grid.length,
-        skill?.aoeType || 'circle',
-        origin
-      );
-      resolvedHitTiles = hitTiles;
-      targetsToHit = units.filter(
-        (u) =>
-          !isPowderBarrelUnit(u) &&
-          u.faction === matchFaction &&
-          !u.isDead &&
-          hitTiles.some((pt) => pt.x === u.x && pt.y === u.y)
-      );
-      // Detecta todos os Barris de Pólvora dentro da área de efeito (detonam em cadeia após o impacto)
-      units
-        .filter((u) => !u.isDead && isPowderBarrelUnit(u) && hitTiles.some((pt) => pt.x === u.x && pt.y === u.y))
-        .forEach((b) => triggeredBarrelIds.add(b.id));
-    } else {
-      if (skill?.createsObstacle && targetAoEPoint) {
-        const unitAtTarget = units.find((u) => !u.isDead && u.x === targetAoEPoint.x && u.y === targetAoEPoint.y);
-        targetsToHit = unitAtTarget ? [unitAtTarget] : [];
+        // Detecta todos os Barris de Pólvora dentro da área de efeito (detonam em cadeia após o impacto)
+        units
+          .filter((u) => !u.isDead && isPowderBarrelUnit(u) && hitTiles.some((pt) => pt.x === u.x && pt.y === u.y))
+          .forEach((b) => triggeredBarrelIds.add(b.id));
       } else {
-        targetsToHit = [target];
-      }
-    }
-
-    // Separa Barris de Pólvora de alvos normais para detonação em cadeia limpa
-    targetsToHit.filter((u) => isPowderBarrelUnit(u)).forEach((b) => triggeredBarrelIds.add(b.id));
-    targetsToHit = targetsToHit.filter((u) => !isPowderBarrelUnit(u));
-
-    let updatedUnits = [...units];
-
-    // Ice / Obstacle Creation (Mago de Gelo)
-    if (skill?.createsObstacle) {
-      const obsType = skill.createsObstacle;
-
-      // Se o pilar ficar no mesmo bloco que um inimigo, empurra o inimigo para fora do ladrilho!
-      const enemyOnPillar = updatedUnits.find(
-        (u) => !u.isDead && u.x === aoeCenter.x && u.y === aoeCenter.y && u.faction === 'enemy'
-      );
-
-      if (enemyOnPillar) {
-        // Direção preferencial: empurrar para longe do conjurador
-        const dx = aoeCenter.x - selectedUnit.x;
-        const dy = aoeCenter.y - selectedUnit.y;
-        let pX = 0;
-        let pY = 0;
-        if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-          pX = Math.sign(dx);
-        } else if (dy !== 0) {
-          pY = Math.sign(dy);
+        if (skill?.createsObstacle && targetAoEPoint) {
+          const unitAtTarget = units.find((u) => !u.isDead && u.x === targetAoEPoint.x && u.y === targetAoEPoint.y);
+          targetsToHit = unitAtTarget ? [unitAtTarget] : [];
         } else {
-          pY = 1;
+          targetsToHit = [target];
         }
+      }
 
-        const candidateDirections: [number, number][] = [
-          [pX, pY],
-          pX !== 0 ? [0, 1] : [1, 0],
-          pX !== 0 ? [0, -1] : [-1, 0],
-          [-pX, -pY],
-        ];
+      // Separa Barris de Pólvora de alvos normais para detonação em cadeia limpa
+      targetsToHit.filter((u) => isPowderBarrelUnit(u)).forEach((b) => triggeredBarrelIds.add(b.id));
+      targetsToHit = targetsToHit.filter((u) => !isPowderBarrelUnit(u));
 
-        let destX = -1;
-        let destY = -1;
+      let updatedUnits = [...units];
 
-        for (const [cdX, cdY] of candidateDirections) {
-          const cX = aoeCenter.x + cdX;
-          const cY = aoeCenter.y + cdY;
-          const inBounds = cX >= 0 && cX < grid[0].length && cY >= 0 && cY < grid.length;
-          const isWalkable = inBounds && grid[cY][cX].isWalkable && !(cX === aoeCenter.x && cY === aoeCenter.y);
-          const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== enemyOnPillar.id && u.x === cX && u.y === cY);
-          if (inBounds && isWalkable && !isOccupied) {
-            destX = cX;
-            destY = cY;
-            break;
+      // Ice / Obstacle Creation (Mago de Gelo)
+      if (skill?.createsObstacle) {
+        const obsType = skill.createsObstacle;
+
+        // Se o pilar ficar no mesmo bloco que um inimigo, empurra o inimigo para fora do ladrilho!
+        const enemyOnPillar = updatedUnits.find(
+          (u) => !u.isDead && u.x === aoeCenter.x && u.y === aoeCenter.y && u.faction === 'enemy'
+        );
+
+        if (enemyOnPillar) {
+          // Direção preferencial: empurrar para longe do conjurador
+          const dx = aoeCenter.x - selectedUnit.x;
+          const dy = aoeCenter.y - selectedUnit.y;
+          let pX = 0;
+          let pY = 0;
+          if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+            pX = Math.sign(dx);
+          } else if (dy !== 0) {
+            pY = Math.sign(dy);
+          } else {
+            pY = 1;
           }
-        }
 
-        // Se as 4 adjacências imediatas estiverem bloqueadas, busca o ladrilho livre mais próximo (raio 2 a 4)
-        if (destX === -1) {
-          for (let dist = 2; dist <= 4; dist++) {
-            for (let ox = -dist; ox <= dist; ox++) {
-              for (let oy = -dist; oy <= dist; oy++) {
-                if (Math.abs(ox) + Math.abs(oy) === dist) {
-                  const cX = aoeCenter.x + ox;
-                  const cY = aoeCenter.y + oy;
-                  const inBounds = cX >= 0 && cX < grid[0].length && cY >= 0 && cY < grid.length;
-                  const isWalkable = inBounds && grid[cY][cX].isWalkable && !(cX === aoeCenter.x && cY === aoeCenter.y);
-                  const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== enemyOnPillar.id && u.x === cX && u.y === cY);
-                  if (inBounds && isWalkable && !isOccupied) {
-                    destX = cX;
-                    destY = cY;
-                    break;
+          const candidateDirections: [number, number][] = [
+            [pX, pY],
+            pX !== 0 ? [0, 1] : [1, 0],
+            pX !== 0 ? [0, -1] : [-1, 0],
+            [-pX, -pY],
+          ];
+
+          let destX = -1;
+          let destY = -1;
+
+          for (const [cdX, cdY] of candidateDirections) {
+            const cX = aoeCenter.x + cdX;
+            const cY = aoeCenter.y + cdY;
+            const inBounds = cX >= 0 && cX < grid[0].length && cY >= 0 && cY < grid.length;
+            const isWalkable = inBounds && grid[cY][cX].isWalkable && !(cX === aoeCenter.x && cY === aoeCenter.y);
+            const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== enemyOnPillar.id && u.x === cX && u.y === cY);
+            if (inBounds && isWalkable && !isOccupied) {
+              destX = cX;
+              destY = cY;
+              break;
+            }
+          }
+
+          // Se as 4 adjacências imediatas estiverem bloqueadas, busca o ladrilho livre mais próximo (raio 2 a 4)
+          if (destX === -1) {
+            for (let dist = 2; dist <= 4; dist++) {
+              for (let ox = -dist; ox <= dist; ox++) {
+                for (let oy = -dist; oy <= dist; oy++) {
+                  if (Math.abs(ox) + Math.abs(oy) === dist) {
+                    const cX = aoeCenter.x + ox;
+                    const cY = aoeCenter.y + oy;
+                    const inBounds = cX >= 0 && cX < grid[0].length && cY >= 0 && cY < grid.length;
+                    const isWalkable = inBounds && grid[cY][cX].isWalkable && !(cX === aoeCenter.x && cY === aoeCenter.y);
+                    const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== enemyOnPillar.id && u.x === cX && u.y === cY);
+                    if (inBounds && isWalkable && !isOccupied) {
+                      destX = cX;
+                      destY = cY;
+                      break;
+                    }
                   }
                 }
+                if (destX !== -1) break;
               }
               if (destX !== -1) break;
             }
-            if (destX !== -1) break;
           }
-        }
 
-        if (destX !== -1) {
-          const fromX = enemyOnPillar.x;
-          const fromY = enemyOnPillar.y;
-          enemyOnPillar.x = destX;
-          enemyOnPillar.y = destY;
+          if (destX !== -1) {
+            const fromX = enemyOnPillar.x;
+            const fromY = enemyOnPillar.y;
+            enemyOnPillar.x = destX;
+            enemyOnPillar.y = destY;
 
-          const applyPillarFreezing = (effs: StatusEffect[] = []) => {
-            if (obsType !== 'ice_pillar') return effs;
-            if (effs.some((e) => e.type === 'immune' && e.duration > 0)) return effs;
-            return [
-              ...effs.filter((e) => e.type !== 'freezing'),
-              { type: 'freezing' as const, duration: 1, value: 20, appliedTurn: turnNumberRef.current },
-            ];
-          };
+            const applyPillarFreezing = (effs: StatusEffect[] = []) => {
+              if (obsType !== 'ice_pillar') return effs;
+              if (effs.some((e) => e.type === 'immune' && e.duration > 0)) return effs;
+              return [
+                ...effs.filter((e) => e.type !== 'freezing'),
+                { type: 'freezing' as const, duration: 1, value: 20, appliedTurn: turnNumberRef.current },
+              ];
+            };
 
-          updatedUnits = updatedUnits.map((u) =>
-            u.id === enemyOnPillar.id
-              ? { ...u, x: destX, y: destY, statusEffects: applyPillarFreezing(u.statusEffects) }
-              : u
-          );
-          targetsToHit = targetsToHit.map((t) =>
-            t.id === enemyOnPillar.id
-              ? { ...t, x: destX, y: destY, statusEffects: applyPillarFreezing(t.statusEffects) }
-              : t
-          );
+            updatedUnits = updatedUnits.map((u) =>
+              u.id === enemyOnPillar.id
+                ? { ...u, x: destX, y: destY, statusEffects: applyPillarFreezing(u.statusEffects) }
+                : u
+            );
+            targetsToHit = targetsToHit.map((t) =>
+              t.id === enemyOnPillar.id
+                ? { ...t, x: destX, y: destY, statusEffects: applyPillarFreezing(t.statusEffects) }
+                : t
+            );
 
-          if (boardRef.current) {
-            await boardRef.current.playMoveAnimation(enemyOnPillar.id, fromX, fromY, destX, destY);
-          }
-          addFloatingNumber(destX, destY, '💨 Empurrado pelo Pilar!', 'status', '#38BDF8');
-          if (obsType === 'ice_pillar' && !(enemyOnPillar.statusEffects || []).some((e) => e.type === 'immune' && e.duration > 0)) {
-            addFloatingNumber(destX, destY, '❄️ Congelando (-20% DEF/RES)!', 'status', '#38BDF8');
-          }
-          soundManager.playPhysicalAttack();
-        }
-      }
-
-      setGrid((prevGrid) => {
-        const nextGrid = prevGrid.map((row, rY) =>
-          row.map((cell, cX) => {
-            if (cX === aoeCenter.x && rY === aoeCenter.y) {
-              return {
-                ...cell,
-                obstacle: obsType,
-                isWalkable: false,
-                blocksVision: obsType === 'wall' || obsType === 'ruins' || obsType === 'pillar' || obsType === 'ice_pillar',
-              };
+            if (boardRef.current) {
+              await boardRef.current.playMoveAnimation(enemyOnPillar.id, fromX, fromY, destX, destY);
             }
-            return cell;
-          })
-        );
-        gridRef.current = nextGrid;
-        return nextGrid;
-      });
-
-      addFloatingNumber(aoeCenter.x, aoeCenter.y, obsType === 'ice_pillar' ? '🧊 Pilar de Gelo!' : 'Barreira Sólida!', 'status', '#38BDF8');
-      soundManager.playMagicSpell();
-    }
-    let totalDmgDone = 0;
-    let totalHealDone = 0;
-    let totalKills = 0;
-    let massiveHitsCount = 0;
-    let statusInflictedCount = 0;
-    let poisonInflictedCount = 0;
-    let bleedInflictedCount = 0;
-    let enemiesPushedCount = 0;
-    const killedMonsterTypeIds: string[] = [];
-    let reactionCooldownReduction = 0;
-    const reactionCasterEffects: StatusEffect[] = [];
-    const pendingBurnSpreadOrigins: { x: number; y: number; sourceId: string }[] = [];
-    const pendingReactionSplashHits: { x: number; y: number; sourceId: string; damage: number }[] = [];
-
-    for (const t of targetsToHit) {
-      let currentEffects = [...(t.statusEffects || [])];
-      const elementalReaction = evaluateOmnimagoReaction(selectedUnit, t, skill);
-      const isMain = t.id === target.id;
-      const dmgResult = isMain ? { finalDamage, isKill, damageType } : rollActualDamage(effectiveAttackerForDamage, t, skill);
-      let actualDmg = dmgResult.finalDamage;
-      if (elementalReaction) {
-        addFloatingNumber(t.x, t.y, `${elementalReaction.emoji} ${elementalReaction.name}!`, 'status', elementalReaction.color);
-        if (elementalReaction.reduceCasterCooldowns) {
-          reactionCooldownReduction = Math.max(reactionCooldownReduction, elementalReaction.reduceCasterCooldowns);
-        }
-        if (elementalReaction.bonusCasterEffects && elementalReaction.bonusCasterEffects.length > 0) {
-          reactionCasterEffects.push(...elementalReaction.bonusCasterEffects);
-        }
-      }
-
-      // Cleansing of debuffs (e.g. Purificação Sagrada)
-      if (skill?.cleansesDebuffs) {
-        const beforeCount = currentEffects.length;
-        currentEffects = currentEffects.filter((e) => !isDebuffStatus(e.type));
-        if (currentEffects.length < beforeCount) {
-          addFloatingNumber(t.x, t.y, 'Purificado!', 'status', '#38BDF8');
-        }
-      }
-
-      if (t.crystalsAlive) {
-        addFloatingNumber(t.x, t.y, '🛡️ Imune pelos Cristais!', 'status', '#A855F7');
-        actualDmg = 0;
-      }
-
-      // Shield Steal (e.g. Estocada do Porvir: Psi / Lâmina Fantasma 0xFF)
-      let didStealShieldOnThisTarget = false;
-      if (skill?.stealsShield && dmgResult.damageType !== 'healing') {
-        const shIndex = currentEffects.findIndex((e) => e.type === 'shield' && e.value > 0);
-        if (shIndex >= 0) {
-          didStealShieldOnThisTarget = true;
-          const stolenShieldVal = currentEffects[shIndex].value;
-          currentEffects.splice(shIndex, 1);
-          addFloatingNumber(t.x, t.y, `🛡️ Escudo Roubado (${stolenShieldVal})!`, 'status', '#38BDF8');
-          soundManager.playShield();
-          attackerEffects = [
-            ...attackerEffects.filter((e) => e.type !== 'shield'),
-            { type: 'shield', duration: 3, value: stolenShieldVal, appliedTurn: turnNumberRef.current },
-          ];
-          addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${stolenShieldVal} Escudo Roubado!`, 'shield', '#38BDF8');
-        }
-      }
-
-      // Shinobi da Ruptura [0 FPS AWAKENED] Lâmina do Bug: purga buffs de ataque/movimento e detona Escudo ativo (50% Dano Verdadeiro)!
-      if (isShinobiAwakenedAttackSkill && skill?.id === 'lamina_do_bug' && dmgResult.damageType !== 'healing' && !t.crystalsAlive) {
-        const purgedBuffs = currentEffects.some((e) => e.type === 'buff_atk' || e.type === 'buff_mov');
-        if (purgedBuffs) {
-          currentEffects = currentEffects.filter((e) => e.type !== 'buff_atk' && e.type !== 'buff_mov');
-          addFloatingNumber(t.x, t.y, '💥 Buffs Corrompidos & Removidos!', 'status', '#EC4899');
-        }
-        const shIdx = currentEffects.findIndex((e) => e.type === 'shield' && e.value > 0);
-        if (shIdx >= 0) {
-          const shVal = currentEffects[shIdx].value;
-          currentEffects.splice(shIdx, 1);
-          const shieldBlast = Math.max(1, Math.round(shVal * 0.50));
-          actualDmg += shieldBlast;
-          addFloatingNumber(t.x, t.y, `💥 Escudo Detonado (+${shieldBlast} Verdadeiro)!`, 'status', '#EC4899');
-        }
-      }
-
-      if (dmgResult.damageType !== 'healing' && actualDmg > 0) {
-        if (skill?.ignoresShield || alchemistIgnoresShield || elementalReaction?.ignoresShield || shinobiAttackState.ignoresShield) {
-          addFloatingNumber(t.x, t.y, shinobiAttackState.ignoresShield && !skill?.ignoresShield ? '⚡ Ignorou Escudo (Glitch)!' : 'Ignorou Escudo!', 'status', '#A855F7');
-        } else {
-          let absorbedDamage = 0;
-          let reflectPercent = 0;
-          for (let i = 0; i < currentEffects.length; i++) {
-            if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-              const sh = currentEffects[i];
-              const dmgAbsorbed = Math.min(sh.value, actualDmg);
-              if (sh.reflectRatio) {
-                reflectPercent = Math.max(reflectPercent, sh.reflectRatio);
-              }
-              absorbedDamage += dmgAbsorbed;
-              sh.value -= dmgAbsorbed;
-              actualDmg -= dmgAbsorbed;
-              addFloatingNumber(t.x, t.y, `-${dmgAbsorbed} (Escudo)`, 'shield', '#38BDF8');
-              if (actualDmg === 0) break;
+            addFloatingNumber(destX, destY, '💨 Empurrado pelo Pilar!', 'status', '#38BDF8');
+            if (obsType === 'ice_pillar' && !(enemyOnPillar.statusEffects || []).some((e) => e.type === 'immune' && e.duration > 0)) {
+              addFloatingNumber(destX, destY, '❄️ Congelando (-20% DEF/RES)!', 'status', '#38BDF8');
             }
-          }
-          currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-          if (absorbedDamage > 0 && reflectPercent > 0) {
-            const reflectedDmg = Math.max(1, Math.round(absorbedDamage * reflectPercent));
-            currentAttackerHp = Math.max(1, currentAttackerHp - reflectedDmg);
-            addFloatingNumber(selectedUnit.x, selectedUnit.y, `-${reflectedDmg} (Espinhos)`, 'physical', '#F97316');
             soundManager.playPhysicalAttack();
           }
         }
+
+        setGrid((prevGrid) => {
+          const nextGrid = prevGrid.map((row, rY) =>
+            row.map((cell, cX) => {
+              if (cX === aoeCenter.x && rY === aoeCenter.y) {
+                return {
+                  ...cell,
+                  obstacle: obsType,
+                  isWalkable: false,
+                  blocksVision: obsType === 'wall' || obsType === 'ruins' || obsType === 'pillar' || obsType === 'ice_pillar',
+                };
+              }
+              return cell;
+            })
+          );
+          gridRef.current = nextGrid;
+          return nextGrid;
+        });
+
+        addFloatingNumber(aoeCenter.x, aoeCenter.y, obsType === 'ice_pillar' ? '🧊 Pilar de Gelo!' : 'Barreira Sólida!', 'status', '#38BDF8');
+        soundManager.playMagicSpell();
       }
+      let totalDmgDone = 0;
+      let totalHealDone = 0;
+      let totalKills = 0;
+      let massiveHitsCount = 0;
+      let statusInflictedCount = 0;
+      let poisonInflictedCount = 0;
+      let bleedInflictedCount = 0;
+      let enemiesPushedCount = 0;
+      const killedMonsterTypeIds: string[] = [];
+      let reactionCooldownReduction = 0;
+      const reactionCasterEffects: StatusEffect[] = [];
+      const pendingBurnSpreadOrigins: { x: number; y: number; sourceId: string }[] = [];
+      const pendingReactionSplashHits: { x: number; y: number; sourceId: string; damage: number }[] = [];
 
-      let newHp = t.currentHp;
-      let allyHasMoved = t.hasMoved;
-      let allyHasAttacked = t.hasAttacked;
-
-      if (dmgResult.damageType === 'healing') {
-        const hadExcessHeal = currentEffects.some((e) => e.type === 'excess_heal' && e.duration > 0);
-        const hadExcessShield = currentEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
-        let isHealed = false;
-        let isShielded = false;
-
-        const isHealingSpell = (skill && (skill.power > 0 || skill.id === 'resistencia_suprema' || skill.id === 'ressurreicao_mistica')) || actualDmg > 0;
-        const targetTileForHeal = gridRef.current?.[t.y]?.[t.x];
-        const isTargetKernelNull = Boolean(targetTileForHeal?.kernelNullTurns && targetTileForHeal.kernelNullTurns > 0);
-        const isTargetAntiHealed = Boolean(targetTileForHeal?.antiHealPermanent) || isTargetKernelNull;
-
-        if (isHealingSpell) {
-          if (isTargetAntiHealed) {
-            addFloatingNumber(
-              t.x,
-              t.y,
-              isTargetKernelNull ? '🚫 Cura Bloqueada (Zona Nula BSOD)!' : '🚫 Cura Bloqueada (Solo Amaldiçoado)!',
-              'status',
-              isTargetKernelNull ? '#38BDF8' : '#A855F7'
-            );
-          } else {
-            isHealed = true;
-            if (actualDmg > 0) {
-              newHp = Math.min(t.maxHp, t.currentHp + actualDmg);
-              totalHealDone += actualDmg;
-              addFloatingNumber(t.x, t.y, `+${actualDmg}`, 'healing', '#56E59A');
-            }
-            if (hadExcessHeal) {
-              addFloatingNumber(t.x, t.y, 'Cura excessiva (-50%)!', 'status', '#FACC15');
-            } else {
-              addFloatingNumber(t.x, t.y, 'Cura excessiva aplicada!', 'status', '#F59E0B');
-            }
+      for (const t of targetsToHit) {
+        let currentEffects = [...(t.statusEffects || [])];
+        const elementalReaction = evaluateOmnimagoReaction(selectedUnit, t, skill);
+        const isMain = t.id === target.id;
+        const dmgResult = isMain ? { finalDamage, isKill, damageType } : rollActualDamage(effectiveAttackerForDamage, t, skill);
+        let actualDmg = dmgResult.finalDamage;
+        if (elementalReaction) {
+          addFloatingNumber(t.x, t.y, `${elementalReaction.emoji} ${elementalReaction.name}!`, 'status', elementalReaction.color);
+          if (elementalReaction.reduceCasterCooldowns) {
+            reactionCooldownReduction = Math.max(reactionCooldownReduction, elementalReaction.reduceCasterCooldowns);
+          }
+          if (elementalReaction.bonusCasterEffects && elementalReaction.bonusCasterEffects.length > 0) {
+            reactionCasterEffects.push(...elementalReaction.bonusCasterEffects);
           }
         }
 
-        // Extra Turn mechanic granted to an ally (Bardo)
-        if (skill?.grantsExtraTurn && t.faction === 'player' && t.id !== selectedUnit.id) {
-          allyHasMoved = false;
-          allyHasAttacked = false;
-          addFloatingNumber(t.x, t.y, '+1 Turno / Ação!', 'status', '#F59E0B');
-          soundManager.playUpgrade();
-        }
-
-        // Support status effects for allies in healing/support skills (Shield, Buff Atk, Invisible, Taunt, etc.)
-        const applyTargetSupportEffect = (effToProcess?: StatusEffect) => {
-          if (!effToProcess) return;
-          const eff = { ...effToProcess, appliedTurn: turnNumberRef.current };
-          if (eff.type === 'shield') {
-            isShielded = true;
-            const scalingBonus = selectedUnit.lineageHealShieldFlatScalingBonus || 0;
-            if (skill?.shieldPercentOfMaxHp) {
-              eff.value = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp + scalingBonus)));
-            } else if (skill?.shieldPercentOfMag) {
-              eff.value = Math.max(1, Math.round(selectedUnit.mag * (skill.shieldPercentOfMag + scalingBonus)));
-            } else if (skill?.shieldPercentOfAtk) {
-              eff.value = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk + scalingBonus)));
-            }
-            if (selectedUnit.lineageShieldReflectRatio) {
-              eff.reflectRatio = Math.max(eff.reflectRatio || 0, selectedUnit.lineageShieldReflectRatio);
-            }
-            if (selectedUnit.lineageHealShieldBonusPercent) {
-              eff.value = Math.max(1, Math.round(eff.value * (1 + selectedUnit.lineageHealShieldBonusPercent / 100)));
-            }
-            if (hadExcessShield) {
-              eff.value = Math.max(1, Math.round(eff.value * 0.5));
-              addFloatingNumber(t.x, t.y, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
-            }
-            if (eff.reflectRatio) {
-              addFloatingNumber(t.x, t.y, `+${eff.value} Escudo Espinhoso (${Math.round(eff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
-            } else {
-              addFloatingNumber(t.x, t.y, `+${eff.value} Escudo`, 'shield', '#38BDF8');
-            }
-          } else if (eff.type === 'buff_atk') {
-            addFloatingNumber(t.x, t.y, `+${eff.value}% Dano`, 'status', '#F97316');
-          } else if (eff.type === 'buff_mov') {
-            addFloatingNumber(t.x, t.y, `+${eff.value} Movimento!`, 'status', '#38BDF8');
-          } else if (eff.type === 'invisible') {
-            addFloatingNumber(t.x, t.y, 'Invisível!', 'status', '#8B5CF6');
-          } else if (eff.type === 'taunt') {
-            addFloatingNumber(t.x, t.y, 'Provocação!', 'status', '#EF4444');
-          } else if (eff.type === 'immune') {
-            addFloatingNumber(t.x, t.y, '🛡️ Invulnerável!', 'status', '#FBBF24');
-          } else if (eff.type === 'stun') {
-            allyHasMoved = true;
-            allyHasAttacked = true;
-            addFloatingNumber(t.x, t.y, '⏳ Preso no Tempo!', 'status', '#38BDF8');
-          }
-          currentEffects = [...currentEffects.filter((e) => e.type !== eff.type), eff];
-        };
-
-        if (skill?.statusEffect) {
-          applyTargetSupportEffect(skill.statusEffect);
-        }
-
-        if (skill?.secondaryStatusEffect) {
-          applyTargetSupportEffect(skill.secondaryStatusEffect);
-        }
-
-        // Linhagem Celestial: Escudos e curas também fornecem aos aliados +15% de dano por 2 turnos
-        if ((isHealed || isShielded) && selectedUnit.lineageHealShieldAlliesDamageBuff && t.faction === 'player' && t.id !== selectedUnit.id) {
-          applyTargetSupportEffect({ type: 'buff_atk', duration: 2, value: selectedUnit.lineageHealShieldAlliesDamageBuff });
-          addFloatingNumber(t.x, t.y, '+15% Dano (Graça Celestial)', 'status', '#F97316');
-        }
-
-        if (isHealed) {
-          currentEffects = [
-            ...currentEffects.filter((e) => e.type !== 'excess_heal'),
-            { type: 'excess_heal', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-          ];
-        }
-
-        if (isShielded) {
-          currentEffects = [
-            ...currentEffects.filter((e) => e.type !== 'excess_shield'),
-            { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-          ];
-        }
-      } else {
-        newHp = Math.max(0, t.currentHp - actualDmg);
-        if (actualDmg > 0) {
-          const color = dmgResult.damageType === 'magical' ? '#B58AFF' : '#FF5252';
-          addFloatingNumber(t.x, t.y, `-${actualDmg}`, dmgResult.damageType, color);
-          if (t.faction !== 'player' && actualDmg >= 400) {
-            massiveHitsCount++;
+        // Cleansing of debuffs (e.g. Purificação Sagrada)
+        if (skill?.cleansesDebuffs) {
+          const beforeCount = currentEffects.length;
+          currentEffects = currentEffects.filter((e) => !isDebuffStatus(e.type));
+          if (currentEffects.length < beforeCount) {
+            addFloatingNumber(t.x, t.y, 'Purificado!', 'status', '#38BDF8');
           }
         }
-        totalDmgDone += actualDmg;
-        if (shinobiAttackState.isOverclockActive && t.faction === 'enemy' && actualDmg > 0) {
-          const existingMk = overclockMarksMap.get(t.id);
-          if (existingMk) {
-            existingMk.storedDamage += actualDmg;
-            existingMk.hits += 1;
-          } else {
-            overclockMarksMap.set(t.id, { targetId: t.id, storedDamage: actualDmg, hits: 1 });
-          }
+
+        if (t.crystalsAlive) {
+          addFloatingNumber(t.x, t.y, '🛡️ Imune pelos Cristais!', 'status', '#A855F7');
+          actualDmg = 0;
         }
-      }
 
-      let newLastStunTurn = t.lastStunTurn;
-      let newHalfHpTriggerTurn = t.halfHpTriggerTurn;
-      if (
-        t.isBoss &&
-        !t.isMiniBoss &&
-        !t.monsterTypeId?.startsWith('quimera') &&
-        !t.hasUsedHalfHpSkill &&
-        t.halfHpTriggerTurn === undefined &&
-        newHp > 0 &&
-        newHp <= t.maxHp * 0.5
-      ) {
-        newHalfHpTriggerTurn = turnNumberRef.current;
-        addFloatingNumber(t.x, t.y, '⚠️ 50% HP: Fúria Despertando!', 'status', '#EF4444');
-      }
-      const isBossMonster = Boolean(t.isBoss || t.isMiniBoss);
-      const isBossStunImmune =
-        isBossMonster &&
-        t.lastStunTurn !== undefined &&
-        turnNumber - t.lastStunTurn <= 1;
-
-      const isChimeraPhase1 =
-        (t.monsterTypeId === 'quimera_venenosa' || t.id.includes('quimera_venenosa') || t.avatarKey === 'venom_chimera_boss') &&
-        !updatedUnits.some(
-          (u) =>
-            u.monsterTypeId === 'quimera_leao' ||
-            u.monsterTypeId === 'quimera_serpente' ||
-            u.monsterTypeId === 'quimera_cabra'
-        );
-      const isChimeraTriggeringSplit = isChimeraPhase1 && newHp <= 0;
-
-      const isTargetStatusImmune = currentEffects.some((e) => e.type === 'immune' && e.duration > 0);
-
-      if (isChimeraTriggeringSplit) {
-        // Chimera Phase 1 reached 0 HP - will split into 3 beasts
-        newHp = 0;
-      } else if (newHp === 0) {
-        soundManager.playDeath();
-        totalKills++;
-        if (t.faction !== 'player' && t.monsterTypeId) {
-          killedMonsterTypeIds.push(t.monsterTypeId);
-        }
-        if (boardRef.current) {
-          await boardRef.current.playDeathAnimation(t.id);
-        }
-      } else {
-        if (!isTargetStatusImmune) {
-          const isTargetBurnPoisonImmune = t.bossVersion === 'light' || currentEffects.some((e) => e.type === 'immune_burn_poison');
-
-          // Primary status effect
-          if (skill?.statusEffect && dmgResult.damageType !== 'healing') {
-            const eff = skill.statusEffect;
-            if (eff.type === 'stun' && isBossStunImmune) {
-              addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
-            } else if ((eff.type === 'burn' || eff.type === 'poison') && isTargetBurnPoisonImmune) {
-              addFloatingNumber(t.x, t.y, '🛡️ Imune a Queimadura/Veneno!', 'status', '#FACC15');
-            } else {
-              let appliedEff = { ...eff };
-              if (eff.type === 'poison' && selectedUnit.lineagePotentPoison) {
-                appliedEff.value = 2;
-                currentEffects = [
-                  ...currentEffects.filter((e) => e.type !== 'debuff_def'),
-                  { type: 'debuff_def', duration: eff.duration || 2, value: 15, appliedTurn: turnNumberRef.current },
-                ];
-                addFloatingNumber(t.x, t.y, '☠️ Veneno Potente (-15% DEF)!', 'status', '#84CC16');
-              }
-              currentEffects = [...currentEffects.filter((e) => e.type !== appliedEff.type), appliedEff];
-              if (t.faction !== 'player') {
-                statusInflictedCount++;
-                if (eff.type === 'poison') poisonInflictedCount++;
-                if (eff.type === 'burn' || eff.type === 'bleed') bleedInflictedCount++;
-              }
-              if (eff.type === 'burn') addFloatingNumber(t.x, t.y, 'Em Chamas!', 'status', '#F97316');
-              else if (eff.type === 'poison' && !selectedUnit.lineagePotentPoison) addFloatingNumber(t.x, t.y, 'Envenenado!', 'status', '#A855F7');
-              else if (eff.type === 'stun') {
-                addFloatingNumber(t.x, t.y, 'Atordoado!', 'status', '#FACC15');
-                if (isBossMonster) {
-                  newLastStunTurn = turnNumber;
-                }
-              }
-              else if (eff.type === 'slow') addFloatingNumber(t.x, t.y, 'Lentidão!', 'status', '#60A5FA');
-              else if (eff.type === 'debuff_def') addFloatingNumber(t.x, t.y, `Defesa -${eff.value}%!`, 'status', '#EF4444');
-              else if (eff.type === 'taunt') addFloatingNumber(t.x, t.y, 'Provocado!', 'status', '#EF4444');
-              else if (eff.type === 'electrified') addFloatingNumber(t.x, t.y, '⚡ Eletrificado!', 'status', '#FACC15');
-              else if (eff.type === 'freezing') addFloatingNumber(t.x, t.y, `❄️ Congelando (-${eff.value || 20}% DEF/RES)!`, 'status', '#38BDF8');
-              else if (eff.type === 'gale') addFloatingNumber(t.x, t.y, `🌪️ Ventania (-${eff.value || 1} Mov)!`, 'status', '#2DD4BF');
-            }
-          }
-
-          // Secondary status effect
-          if (skill?.secondaryStatusEffect && dmgResult.damageType !== 'healing') {
-            const eff2 = skill.secondaryStatusEffect;
-            if (eff2.type === 'stun' && isBossStunImmune) {
-              addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
-            } else if ((eff2.type === 'burn' || eff2.type === 'poison') && isTargetBurnPoisonImmune) {
-              addFloatingNumber(t.x, t.y, '🛡️ Imune a Queimadura/Veneno!', 'status', '#FACC15');
-            } else {
-              let appliedEff2 = { ...eff2 };
-              if (eff2.type === 'poison' && selectedUnit.lineagePotentPoison) {
-                appliedEff2.value = 2;
-                currentEffects = [
-                  ...currentEffects.filter((e) => e.type !== 'debuff_def'),
-                  { type: 'debuff_def', duration: eff2.duration || 2, value: 15, appliedTurn: turnNumberRef.current },
-                ];
-                addFloatingNumber(t.x, t.y, '☠️ Veneno Potente (-15% DEF)!', 'status', '#84CC16');
-              }
-              currentEffects = [...currentEffects.filter((e) => e.type !== appliedEff2.type), appliedEff2];
-              if (t.faction !== 'player') {
-                statusInflictedCount++;
-                if (eff2.type === 'poison') poisonInflictedCount++;
-                if (eff2.type === 'burn' || eff2.type === 'bleed') bleedInflictedCount++;
-              }
-              if (eff2.type === 'burn') addFloatingNumber(t.x, t.y, 'Em Chamas!', 'status', '#F97316');
-              else if (eff2.type === 'poison' && !selectedUnit.lineagePotentPoison) addFloatingNumber(t.x, t.y, 'Envenenado!', 'status', '#A855F7');
-              else if (eff2.type === 'stun') {
-                addFloatingNumber(t.x, t.y, 'Atordoado!', 'status', '#FACC15');
-                if (isBossMonster) {
-                  newLastStunTurn = turnNumber;
-                }
-              }
-              else if (eff2.type === 'debuff_def') addFloatingNumber(t.x, t.y, `Defesa -${eff2.value}%!`, 'status', '#EF4444');
-              else if (eff2.type === 'slow') addFloatingNumber(t.x, t.y, 'Lentidão!', 'status', '#60A5FA');
-              else if (eff2.type === 'taunt') addFloatingNumber(t.x, t.y, 'Provocado!', 'status', '#EF4444');
-              else if (eff2.type === 'electrified') addFloatingNumber(t.x, t.y, '⚡ Eletrificado!', 'status', '#FACC15');
-              else if (eff2.type === 'freezing') addFloatingNumber(t.x, t.y, `❄️ Congelando (-${eff2.value || 20}% DEF/RES)!`, 'status', '#38BDF8');
-              else if (eff2.type === 'gale') addFloatingNumber(t.x, t.y, `🌪️ Ventania (-${eff2.value || 1} Mov)!`, 'status', '#2DD4BF');
-            }
-          }
-
-          // Shinobi da Ruptura: efeitos adicionais [0 FPS AWAKENED] por habilidade
-          if (isShinobiAwakenedAttackSkill && skill && dmgResult.damageType !== 'healing') {
-            const awakenedEffectsToAdd: StatusEffect[] = [];
-            if (skill.id === 'kunai_corrompida') {
-              awakenedEffectsToAdd.push(
-                { type: 'electrified', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
-                { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
-              );
-            } else if (skill.id === 'corte_de_frame') {
-              awakenedEffectsToAdd.push(
-                { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-                { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
-              );
-            } else if (skill.id === 'shuriken_ricochete_glitch') {
-              if (!isTargetBurnPoisonImmune) {
-                awakenedEffectsToAdd.push({ type: 'burn', duration: 2, value: 2, appliedTurn: turnNumberRef.current });
-              }
-            } else if (skill.id === 'corte_em_x_corrompido') {
-              awakenedEffectsToAdd.push(
-                { type: 'slow', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
-                { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
-              );
-            } else if (skill.id === 'vortice_de_dados') {
-              awakenedEffectsToAdd.push(
-                { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-                { type: 'electrified', duration: 2, value: 1, appliedTurn: turnNumberRef.current }
-              );
-            } else if (skill.id === 'substituicao_dimensional' && didStealShieldOnThisTarget) {
-              if (isBossStunImmune) {
-                addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
-              } else {
-                awakenedEffectsToAdd.push({ type: 'stun', duration: 1, value: 1, appliedTurn: turnNumberRef.current });
-              }
-            }
-
-            for (const awEff of awakenedEffectsToAdd) {
-              currentEffects = [...currentEffects.filter((e) => e.type !== awEff.type), awEff];
-              if (t.faction !== 'player') {
-                statusInflictedCount++;
-                if (awEff.type === 'burn') bleedInflictedCount++;
-              }
-              if (awEff.type === 'stun') {
-                addFloatingNumber(t.x, t.y, '⚡ Atordoado (0 FPS)!', 'status', '#FACC15');
-                if (isBossMonster) newLastStunTurn = turnNumber;
-              } else if (awEff.type === 'silence') {
-                addFloatingNumber(t.x, t.y, '🔇 Silenciado (0 FPS)!', 'status', '#EC4899');
-              } else if (awEff.type === 'debuff_def') {
-                addFloatingNumber(t.x, t.y, `Defesa -${awEff.value}% (0 FPS)!`, 'status', '#EF4444');
-              } else if (awEff.type === 'burn') {
-                addFloatingNumber(t.x, t.y, '🔥 Queimadura Digital (0 FPS)!', 'status', '#F97316');
-              } else if (awEff.type === 'slow') {
-                addFloatingNumber(t.x, t.y, '❄️ Lentidão (0 FPS)!', 'status', '#60A5FA');
-              }
-            }
-          }
-
-          // Omnimago Suprema: Apocalipse Prismático aplica os 4 efeitos elementais nos sobreviventes
-          if (skill?.id === 'cataclisma_omnielemental' && dmgResult.damageType !== 'healing') {
-            const fourElements: StatusEffect[] = [
-              { type: 'burn', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
-              { type: 'freezing', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
-              { type: 'electrified', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
-              { type: 'gale', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+        // Shield Steal (e.g. Estocada do Porvir: Psi / Lâmina Fantasma 0xFF)
+        let didStealShieldOnThisTarget = false;
+        if (skill?.stealsShield && dmgResult.damageType !== 'healing') {
+          const shIndex = currentEffects.findIndex((e) => e.type === 'shield' && e.value > 0);
+          if (shIndex >= 0) {
+            didStealShieldOnThisTarget = true;
+            const stolenShieldVal = currentEffects[shIndex].value;
+            currentEffects.splice(shIndex, 1);
+            addFloatingNumber(t.x, t.y, `🛡️ Escudo Roubado (${stolenShieldVal})!`, 'status', '#38BDF8');
+            soundManager.playShield();
+            attackerEffects = [
+              ...attackerEffects.filter((e) => e.type !== 'shield'),
+              { type: 'shield', duration: 3, value: stolenShieldVal, appliedTurn: turnNumberRef.current },
             ];
-            for (const qEff of fourElements) {
-              if (qEff.type === 'burn' && isTargetBurnPoisonImmune) continue;
-              currentEffects = [...currentEffects.filter((e) => e.type !== qEff.type), qEff];
-              if (t.faction !== 'player') {
-                statusInflictedCount++;
-                if (qEff.type === 'burn') bleedInflictedCount++;
+            addFloatingNumber(selectedUnit.x, selectedUnit.y, `+${stolenShieldVal} Escudo Roubado!`, 'shield', '#38BDF8');
+          }
+        }
+
+        // Shinobi da Ruptura [0 FPS AWAKENED] Lâmina do Bug: purga buffs de ataque/movimento e detona Escudo ativo (50% Dano Verdadeiro)!
+        if (isShinobiAwakenedAttackSkill && skill?.id === 'lamina_do_bug' && dmgResult.damageType !== 'healing' && !t.crystalsAlive) {
+          const purgedBuffs = currentEffects.some((e) => e.type === 'buff_atk' || e.type === 'buff_mov');
+          if (purgedBuffs) {
+            currentEffects = currentEffects.filter((e) => e.type !== 'buff_atk' && e.type !== 'buff_mov');
+            addFloatingNumber(t.x, t.y, '💥 Buffs Corrompidos & Removidos!', 'status', '#EC4899');
+          }
+          const shIdx = currentEffects.findIndex((e) => e.type === 'shield' && e.value > 0);
+          if (shIdx >= 0) {
+            const shVal = currentEffects[shIdx].value;
+            currentEffects.splice(shIdx, 1);
+            const shieldBlast = Math.max(1, Math.round(shVal * 0.50));
+            actualDmg += shieldBlast;
+            addFloatingNumber(t.x, t.y, `💥 Escudo Detonado (+${shieldBlast} Verdadeiro)!`, 'status', '#EC4899');
+          }
+        }
+
+        if (dmgResult.damageType !== 'healing' && actualDmg > 0) {
+          if (skill?.ignoresShield || alchemistIgnoresShield || elementalReaction?.ignoresShield || shinobiAttackState.ignoresShield) {
+            addFloatingNumber(t.x, t.y, shinobiAttackState.ignoresShield && !skill?.ignoresShield ? '⚡ Ignorou Escudo (Glitch)!' : 'Ignorou Escudo!', 'status', '#A855F7');
+          } else {
+            let absorbedDamage = 0;
+            let reflectPercent = 0;
+            for (let i = 0; i < currentEffects.length; i++) {
+              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                const sh = currentEffects[i];
+                const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                if (sh.reflectRatio) {
+                  reflectPercent = Math.max(reflectPercent, sh.reflectRatio);
+                }
+                absorbedDamage += dmgAbsorbed;
+                sh.value -= dmgAbsorbed;
+                actualDmg -= dmgAbsorbed;
+                addFloatingNumber(t.x, t.y, `-${dmgAbsorbed} (Escudo)`, 'shield', '#38BDF8');
+                if (actualDmg === 0) break;
               }
             }
-            addFloatingNumber(t.x, t.y, '🌈 4 Elementos Aplicados!', 'status', '#E879F9');
+            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+            if (absorbedDamage > 0 && reflectPercent > 0) {
+              const reflectedDmg = Math.max(1, Math.round(absorbedDamage * reflectPercent));
+              currentAttackerHp = Math.max(1, currentAttackerHp - reflectedDmg);
+              addFloatingNumber(selectedUnit.x, selectedUnit.y, `-${reflectedDmg} (Espinhos)`, 'physical', '#F97316');
+              soundManager.playPhysicalAttack();
+            }
+          }
+        }
+
+        let newHp = t.currentHp;
+        let allyHasMoved = t.hasMoved;
+        let allyHasAttacked = t.hasAttacked;
+
+        if (dmgResult.damageType === 'healing') {
+          const hadExcessHeal = currentEffects.some((e) => e.type === 'excess_heal' && e.duration > 0);
+          const hadExcessShield = currentEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
+          let isHealed = false;
+          let isShielded = false;
+
+          const isHealingSpell = (skill && (skill.power > 0 || skill.id === 'resistencia_suprema' || skill.id === 'ressurreicao_mistica')) || actualDmg > 0;
+          const targetTileForHeal = gridRef.current?.[t.y]?.[t.x];
+          const isTargetKernelNull = Boolean(targetTileForHeal?.kernelNullTurns && targetTileForHeal.kernelNullTurns > 0);
+          const isTargetAntiHealed = Boolean(targetTileForHeal?.antiHealPermanent) || isTargetKernelNull;
+
+          if (isHealingSpell) {
+            if (isTargetAntiHealed) {
+              addFloatingNumber(
+                t.x,
+                t.y,
+                isTargetKernelNull ? '🚫 Cura Bloqueada (Zona Nula BSOD)!' : '🚫 Cura Bloqueada (Solo Amaldiçoado)!',
+                'status',
+                isTargetKernelNull ? '#38BDF8' : '#A855F7'
+              );
+            } else {
+              isHealed = true;
+              if (actualDmg > 0) {
+                newHp = Math.min(t.maxHp, t.currentHp + actualDmg);
+                totalHealDone += actualDmg;
+                addFloatingNumber(t.x, t.y, `+${actualDmg}`, 'healing', '#56E59A');
+              }
+              if (hadExcessHeal) {
+                addFloatingNumber(t.x, t.y, 'Cura excessiva (-50%)!', 'status', '#FACC15');
+              } else {
+                addFloatingNumber(t.x, t.y, 'Cura excessiva aplicada!', 'status', '#F59E0B');
+              }
+            }
           }
 
-          // Omnimago Elemental Reaction bonus effects on target
-          if (elementalReaction) {
-            if (elementalReaction.extendElementalEffectsBy && elementalReaction.extendElementalEffectsBy > 0) {
-              const ext = elementalReaction.extendElementalEffectsBy;
-              currentEffects = currentEffects.map((e) =>
-                e.type === 'burn' || e.type === 'freezing' || e.type === 'electrified' || e.type === 'gale'
-                  ? { ...e, duration: e.duration + ext }
-                  : e
-              );
-              addFloatingNumber(t.x, t.y, `✨ Efeitos Elementais +${ext}T!`, 'status', '#D946EF');
+          // Extra Turn mechanic granted to an ally (Bardo)
+          if (skill?.grantsExtraTurn && t.faction === 'player' && t.id !== selectedUnit.id) {
+            allyHasMoved = false;
+            allyHasAttacked = false;
+            addFloatingNumber(t.x, t.y, '+1 Turno / Ação!', 'status', '#F59E0B');
+            soundManager.playUpgrade();
+          }
+
+          // Support status effects for allies in healing/support skills (Shield, Buff Atk, Invisible, Taunt, etc.)
+          const applyTargetSupportEffect = (effToProcess?: StatusEffect) => {
+            if (!effToProcess) return;
+            const eff = { ...effToProcess, appliedTurn: turnNumberRef.current };
+            if (eff.type === 'shield') {
+              isShielded = true;
+              const scalingBonus = selectedUnit.lineageHealShieldFlatScalingBonus || 0;
+              if (skill?.shieldPercentOfMaxHp) {
+                eff.value = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp + scalingBonus)));
+              } else if (skill?.shieldPercentOfMag) {
+                eff.value = Math.max(1, Math.round(selectedUnit.mag * (skill.shieldPercentOfMag + scalingBonus)));
+              } else if (skill?.shieldPercentOfAtk) {
+                eff.value = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk + scalingBonus)));
+              }
+              if (selectedUnit.lineageShieldReflectRatio) {
+                eff.reflectRatio = Math.max(eff.reflectRatio || 0, selectedUnit.lineageShieldReflectRatio);
+              }
+              if (selectedUnit.lineageHealShieldBonusPercent) {
+                eff.value = Math.max(1, Math.round(eff.value * (1 + selectedUnit.lineageHealShieldBonusPercent / 100)));
+              }
+              if (hadExcessShield) {
+                eff.value = Math.max(1, Math.round(eff.value * 0.5));
+                addFloatingNumber(t.x, t.y, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
+              }
+              if (eff.reflectRatio) {
+                addFloatingNumber(t.x, t.y, `+${eff.value} Escudo Espinhoso (${Math.round(eff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
+              } else {
+                addFloatingNumber(t.x, t.y, `+${eff.value} Escudo`, 'shield', '#38BDF8');
+              }
+            } else if (eff.type === 'buff_atk') {
+              addFloatingNumber(t.x, t.y, `+${eff.value}% Dano`, 'status', '#F97316');
+            } else if (eff.type === 'buff_mov') {
+              addFloatingNumber(t.x, t.y, `+${eff.value} Movimento!`, 'status', '#38BDF8');
+            } else if (eff.type === 'invisible') {
+              addFloatingNumber(t.x, t.y, 'Invisível!', 'status', '#8B5CF6');
+            } else if (eff.type === 'taunt') {
+              addFloatingNumber(t.x, t.y, 'Provocação!', 'status', '#EF4444');
+            } else if (eff.type === 'immune') {
+              addFloatingNumber(t.x, t.y, '🛡️ Invulnerável!', 'status', '#FBBF24');
+            } else if (eff.type === 'stun') {
+              allyHasMoved = true;
+              allyHasAttacked = true;
+              addFloatingNumber(t.x, t.y, '⏳ Preso no Tempo!', 'status', '#38BDF8');
             }
-            if (elementalReaction.bonusTargetEffects && elementalReaction.bonusTargetEffects.length > 0) {
-              for (const bEff of elementalReaction.bonusTargetEffects) {
-                if (bEff.type === 'stun' && isBossStunImmune) {
-                  addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
-                  continue;
+            currentEffects = [...currentEffects.filter((e) => e.type !== eff.type), eff];
+          };
+
+          if (skill?.statusEffect) {
+            applyTargetSupportEffect(skill.statusEffect);
+          }
+
+          if (skill?.secondaryStatusEffect) {
+            applyTargetSupportEffect(skill.secondaryStatusEffect);
+          }
+
+          // Linhagem Celestial: Escudos e curas também fornecem aos aliados +15% de dano por 2 turnos
+          if ((isHealed || isShielded) && selectedUnit.lineageHealShieldAlliesDamageBuff && t.faction === 'player' && t.id !== selectedUnit.id) {
+            applyTargetSupportEffect({ type: 'buff_atk', duration: 2, value: selectedUnit.lineageHealShieldAlliesDamageBuff });
+            addFloatingNumber(t.x, t.y, '+15% Dano (Graça Celestial)', 'status', '#F97316');
+          }
+
+          if (isHealed) {
+            currentEffects = [
+              ...currentEffects.filter((e) => e.type !== 'excess_heal'),
+              { type: 'excess_heal', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+            ];
+          }
+
+          if (isShielded) {
+            currentEffects = [
+              ...currentEffects.filter((e) => e.type !== 'excess_shield'),
+              { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+            ];
+          }
+        } else {
+          newHp = Math.max(0, t.currentHp - actualDmg);
+          if (actualDmg > 0) {
+            const color = dmgResult.damageType === 'magical' ? '#B58AFF' : '#FF5252';
+            addFloatingNumber(t.x, t.y, `-${actualDmg}`, dmgResult.damageType, color);
+            if (t.faction !== 'player' && actualDmg >= 400) {
+              massiveHitsCount++;
+            }
+          }
+          totalDmgDone += actualDmg;
+          if (shinobiAttackState.isOverclockActive && t.faction === 'enemy' && actualDmg > 0) {
+            const existingMk = overclockMarksMap.get(t.id);
+            if (existingMk) {
+              existingMk.storedDamage += actualDmg;
+              existingMk.hits += 1;
+            } else {
+              overclockMarksMap.set(t.id, { targetId: t.id, storedDamage: actualDmg, hits: 1 });
+            }
+          }
+        }
+
+        let newLastStunTurn = t.lastStunTurn;
+        let newHalfHpTriggerTurn = t.halfHpTriggerTurn;
+        if (
+          t.isBoss &&
+          !t.isMiniBoss &&
+          !t.monsterTypeId?.startsWith('quimera') &&
+          !t.hasUsedHalfHpSkill &&
+          t.halfHpTriggerTurn === undefined &&
+          newHp > 0 &&
+          newHp <= t.maxHp * 0.5
+        ) {
+          newHalfHpTriggerTurn = turnNumberRef.current;
+          addFloatingNumber(t.x, t.y, '⚠️ 50% HP: Fúria Despertando!', 'status', '#EF4444');
+        }
+        const isBossMonster = Boolean(t.isBoss || t.isMiniBoss);
+        const isBossStunImmune =
+          isBossMonster &&
+          t.lastStunTurn !== undefined &&
+          turnNumber - t.lastStunTurn <= 1;
+
+        const isChimeraPhase1 =
+          (t.monsterTypeId === 'quimera_venenosa' || t.id.includes('quimera_venenosa') || t.avatarKey === 'venom_chimera_boss') &&
+          !updatedUnits.some(
+            (u) =>
+              u.monsterTypeId === 'quimera_leao' ||
+              u.monsterTypeId === 'quimera_serpente' ||
+              u.monsterTypeId === 'quimera_cabra'
+          );
+        const isChimeraTriggeringSplit = isChimeraPhase1 && newHp <= 0;
+
+        const isTargetStatusImmune = currentEffects.some((e) => e.type === 'immune' && e.duration > 0);
+
+        if (isChimeraTriggeringSplit) {
+          // Chimera Phase 1 reached 0 HP - will split into 3 beasts
+          newHp = 0;
+        } else if (newHp === 0) {
+          soundManager.playDeath();
+          totalKills++;
+          if (t.faction !== 'player' && t.monsterTypeId) {
+            killedMonsterTypeIds.push(t.monsterTypeId);
+          }
+          if (boardRef.current) {
+            await boardRef.current.playDeathAnimation(t.id);
+          }
+        } else {
+          if (!isTargetStatusImmune) {
+            const isTargetBurnPoisonImmune = t.bossVersion === 'light' || currentEffects.some((e) => e.type === 'immune_burn_poison');
+
+            // Primary status effect
+            if (skill?.statusEffect && dmgResult.damageType !== 'healing') {
+              const eff = skill.statusEffect;
+              if (eff.type === 'stun' && isBossStunImmune) {
+                addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
+              } else if ((eff.type === 'burn' || eff.type === 'poison') && isTargetBurnPoisonImmune) {
+                addFloatingNumber(t.x, t.y, '🛡️ Imune a Queimadura/Veneno!', 'status', '#FACC15');
+              } else {
+                let appliedEff = { ...eff };
+                if (eff.type === 'poison' && selectedUnit.lineagePotentPoison) {
+                  appliedEff.value = 2;
+                  currentEffects = [
+                    ...currentEffects.filter((e) => e.type !== 'debuff_def'),
+                    { type: 'debuff_def', duration: eff.duration || 2, value: 15, appliedTurn: turnNumberRef.current },
+                  ];
+                  addFloatingNumber(t.x, t.y, '☠️ Veneno Potente (-15% DEF)!', 'status', '#84CC16');
                 }
-                if ((bEff.type === 'burn' || bEff.type === 'poison') && isTargetBurnPoisonImmune) {
-                  continue;
+                currentEffects = [...currentEffects.filter((e) => e.type !== appliedEff.type), appliedEff];
+                if (t.faction !== 'player') {
+                  statusInflictedCount++;
+                  if (eff.type === 'poison') poisonInflictedCount++;
+                  if (eff.type === 'burn' || eff.type === 'bleed') bleedInflictedCount++;
                 }
-                currentEffects = [
-                  ...currentEffects.filter((e) => e.type !== bEff.type),
-                  { ...bEff, appliedTurn: turnNumberRef.current },
-                ];
-                if (t.faction !== 'player') statusInflictedCount++;
-                if (bEff.type === 'stun') {
-                  addFloatingNumber(t.x, t.y, '⚡ Atordoado (Reação)!', 'status', '#FACC15');
+                if (eff.type === 'burn') addFloatingNumber(t.x, t.y, 'Em Chamas!', 'status', '#F97316');
+                else if (eff.type === 'poison' && !selectedUnit.lineagePotentPoison) addFloatingNumber(t.x, t.y, 'Envenenado!', 'status', '#A855F7');
+                else if (eff.type === 'stun') {
+                  addFloatingNumber(t.x, t.y, 'Atordoado!', 'status', '#FACC15');
                   if (isBossMonster) {
                     newLastStunTurn = turnNumber;
                   }
-                } else if (bEff.type === 'debuff_def') {
-                  addFloatingNumber(t.x, t.y, `🛡️ Defesa -${bEff.value}%!`, 'status', '#EF4444');
-                } else if (bEff.type === 'debuff_atk') {
-                  addFloatingNumber(t.x, t.y, `⚔️ Dano -${bEff.value}%!`, 'status', '#38BDF8');
-                } else if (bEff.type === 'slow') {
-                  addFloatingNumber(t.x, t.y, `👣 Lentidão (-${bEff.value || 1} Mov)!`, 'status', '#60A5FA');
                 }
+                else if (eff.type === 'slow') addFloatingNumber(t.x, t.y, 'Lentidão!', 'status', '#60A5FA');
+                else if (eff.type === 'debuff_def') addFloatingNumber(t.x, t.y, `Defesa -${eff.value}%!`, 'status', '#EF4444');
+                else if (eff.type === 'taunt') addFloatingNumber(t.x, t.y, 'Provocado!', 'status', '#EF4444');
+                else if (eff.type === 'electrified') addFloatingNumber(t.x, t.y, '⚡ Eletrificado!', 'status', '#FACC15');
+                else if (eff.type === 'freezing') addFloatingNumber(t.x, t.y, `❄️ Congelando (-${eff.value || 20}% DEF/RES)!`, 'status', '#38BDF8');
+                else if (eff.type === 'gale') addFloatingNumber(t.x, t.y, `🌪️ Ventania (-${eff.value || 1} Mov)!`, 'status', '#2DD4BF');
               }
             }
-          }
-          // Alchemist Mixture status effects on Normal Attack
-          if (!skill && alchemistStatusEffects.length > 0 && dmgResult.damageType !== 'healing') {
-            for (const aEff of alchemistStatusEffects) {
-              if (aEff.type === 'stun' && isBossStunImmune) {
+
+            // Secondary status effect
+            if (skill?.secondaryStatusEffect && dmgResult.damageType !== 'healing') {
+              const eff2 = skill.secondaryStatusEffect;
+              if (eff2.type === 'stun' && isBossStunImmune) {
                 addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
-                continue;
-              }
-              if ((aEff.type === 'burn' || aEff.type === 'poison') && isTargetBurnPoisonImmune) {
+              } else if ((eff2.type === 'burn' || eff2.type === 'poison') && isTargetBurnPoisonImmune) {
                 addFloatingNumber(t.x, t.y, '🛡️ Imune a Queimadura/Veneno!', 'status', '#FACC15');
-                continue;
-              }
-              const appliedAlchEff: StatusEffect = { ...aEff, appliedTurn: turnNumberRef.current };
-              if (aEff.type === 'poison' && selectedUnit.lineagePotentPoison) {
-                appliedAlchEff.value = 2;
-                currentEffects = [
-                  ...currentEffects.filter((e) => e.type !== 'debuff_def'),
-                  { type: 'debuff_def', duration: aEff.duration || 2, value: 15, appliedTurn: turnNumberRef.current },
-                ];
-                addFloatingNumber(t.x, t.y, '☠️ Veneno Potente (-15% DEF)!', 'status', '#84CC16');
-              }
-              currentEffects = [...currentEffects.filter((e) => e.type !== appliedAlchEff.type), appliedAlchEff];
-              if (t.faction !== 'player') {
-                statusInflictedCount++;
-                if (aEff.type === 'poison') poisonInflictedCount++;
-                if (aEff.type === 'burn' || aEff.type === 'bleed') bleedInflictedCount++;
-              }
-              if (aEff.type === 'burn') addFloatingNumber(t.x, t.y, 'Em Chamas!', 'status', '#F97316');
-              else if (aEff.type === 'poison' && !selectedUnit.lineagePotentPoison) addFloatingNumber(t.x, t.y, 'Envenenado!', 'status', '#A855F7');
-              else if (aEff.type === 'stun') {
-                addFloatingNumber(t.x, t.y, 'Atordoado!', 'status', '#FACC15');
-                if (isBossMonster) {
-                  newLastStunTurn = turnNumber;
+              } else {
+                let appliedEff2 = { ...eff2 };
+                if (eff2.type === 'poison' && selectedUnit.lineagePotentPoison) {
+                  appliedEff2.value = 2;
+                  currentEffects = [
+                    ...currentEffects.filter((e) => e.type !== 'debuff_def'),
+                    { type: 'debuff_def', duration: eff2.duration || 2, value: 15, appliedTurn: turnNumberRef.current },
+                  ];
+                  addFloatingNumber(t.x, t.y, '☠️ Veneno Potente (-15% DEF)!', 'status', '#84CC16');
                 }
-              } else if (aEff.type === 'slow') addFloatingNumber(t.x, t.y, `Lentidão (-${aEff.value || 1} Mov)!`, 'status', '#60A5FA');
-              else if (aEff.type === 'debuff_def') addFloatingNumber(t.x, t.y, `Defesa -${aEff.value}%!`, 'status', '#EF4444');
+                currentEffects = [...currentEffects.filter((e) => e.type !== appliedEff2.type), appliedEff2];
+                if (t.faction !== 'player') {
+                  statusInflictedCount++;
+                  if (eff2.type === 'poison') poisonInflictedCount++;
+                  if (eff2.type === 'burn' || eff2.type === 'bleed') bleedInflictedCount++;
+                }
+                if (eff2.type === 'burn') addFloatingNumber(t.x, t.y, 'Em Chamas!', 'status', '#F97316');
+                else if (eff2.type === 'poison' && !selectedUnit.lineagePotentPoison) addFloatingNumber(t.x, t.y, 'Envenenado!', 'status', '#A855F7');
+                else if (eff2.type === 'stun') {
+                  addFloatingNumber(t.x, t.y, 'Atordoado!', 'status', '#FACC15');
+                  if (isBossMonster) {
+                    newLastStunTurn = turnNumber;
+                  }
+                }
+                else if (eff2.type === 'debuff_def') addFloatingNumber(t.x, t.y, `Defesa -${eff2.value}%!`, 'status', '#EF4444');
+                else if (eff2.type === 'slow') addFloatingNumber(t.x, t.y, 'Lentidão!', 'status', '#60A5FA');
+                else if (eff2.type === 'taunt') addFloatingNumber(t.x, t.y, 'Provocado!', 'status', '#EF4444');
+                else if (eff2.type === 'electrified') addFloatingNumber(t.x, t.y, '⚡ Eletrificado!', 'status', '#FACC15');
+                else if (eff2.type === 'freezing') addFloatingNumber(t.x, t.y, `❄️ Congelando (-${eff2.value || 20}% DEF/RES)!`, 'status', '#38BDF8');
+                else if (eff2.type === 'gale') addFloatingNumber(t.x, t.y, `🌪️ Ventania (-${eff2.value || 1} Mov)!`, 'status', '#2DD4BF');
+              }
             }
-          }
-        } else if (
-          (skill?.statusEffect || skill?.secondaryStatusEffect || (!skill && alchemistStatusEffects.length > 0)) &&
-          dmgResult.damageType !== 'healing'
-        ) {
-          addFloatingNumber(t.x, t.y, '🛡️ Imune a Efeitos!', 'status', '#A855F7');
-        }
-      }
 
-      // Lineage: Dragonoide applies Severe Burn (3% max HP per turn)
-      if (selectedUnit.lineageSevereBurn && t.faction !== 'player' && dmgResult.damageType !== 'healing' && newHp > 0) {
-        const cannotBurn = currentEffects.some((e) => e.type === 'immune' || e.type === 'immune_burn_poison') || t.bossVersion === 'light';
-        if (!cannotBurn) {
-          currentEffects = [
-            ...currentEffects.filter((e) => e.type !== 'burn'),
-            { type: 'burn', duration: 2, value: 3, appliedTurn: turnNumberRef.current },
-          ];
-          statusInflictedCount++;
-          addFloatingNumber(t.x, t.y, '🔥 Queimadura Severa (3%)!', 'status', '#FF6B00');
-        }
-      }
-
-      // Knockback displacement (Disparo de Impacto, Habilidades de Vento, Reações Elementais)
-      let finalTargetX = t.x;
-      let finalTargetY = t.y;
-
-      // CAVALEIRO: Arrastão na Lança (empala o inimigo e arrasta alvo + Cavaleiro juntos por N casas!)
-      if (skill?.isSkewerCarry && newHp > 0 && t.faction === 'enemy') {
-        const dx = t.x - finalAttackerX;
-        const dy = t.y - finalAttackerY;
-        let pushX = 0;
-        let pushY = 0;
-        if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pushX = Math.sign(dx);
-        else if (dy !== 0) pushY = Math.sign(dy);
-
-        const maxDrag = (skill.skewerDistance || 2) + (selectedUnit.lineageExtraPushDistance || 0);
-        let currTx = t.x;
-        let currTy = t.y;
-        let currAx = finalAttackerX;
-        let currAy = finalAttackerY;
-        let stepsDragged = 0;
-
-        if (pushX !== 0 || pushY !== 0) {
-          for (let s = 0; s < maxDrag; s++) {
-            const nextTx = currTx + pushX;
-            const nextTy = currTy + pushY;
-            const inBounds = nextTx >= 0 && nextTx < grid[0].length && nextTy >= 0 && nextTy < grid.length;
-            const isWalkable = inBounds && grid[nextTy][nextTx].isWalkable;
-            const blocker = inBounds
-              ? updatedUnits.find((u) => !u.isDead && u.id !== t.id && u.id !== selectedUnit.id && u.x === nextTx && u.y === nextTy)
-              : undefined;
-
-            if (inBounds && isWalkable && !blocker) {
-              currAx = currTx;
-              currAy = currTy;
-              currTx = nextTx;
-              currTy = nextTy;
-              stepsDragged++;
-            } else {
-              const colDmg = Math.max(8, Math.round((selectedUnit.atk || 25) * 0.45));
-              newHp = Math.max(0, newHp - colDmg);
-              totalDmgDone += colDmg;
-              soundManager.playPhysicalAttack();
-              addFloatingNumber(currTx, currTy, `💥 Esmagado na Lança! -${colDmg}`, 'physical', '#F97316');
-
-              if (blocker && isPowderBarrelUnit(blocker)) {
-                triggeredBarrelIds.add(blocker.id);
-              } else if (blocker && blocker.faction !== 'player') {
-                const secDmg = Math.max(4, Math.round(colDmg * 0.75));
-                const nextBlockerHp = Math.max(0, blocker.currentHp - secDmg);
-                const blockerDead = nextBlockerHp === 0;
-                totalDmgDone += secDmg;
-                addFloatingNumber(nextTx, nextTy, `💥 Impacto! -${secDmg}`, 'physical', '#F97316');
-                updatedUnits = updatedUnits.map((u) =>
-                  u.id === blocker.id ? { ...u, currentHp: nextBlockerHp, isDead: blockerDead } : u
+            // Shinobi da Ruptura: efeitos adicionais [0 FPS AWAKENED] por habilidade
+            if (isShinobiAwakenedAttackSkill && skill && dmgResult.damageType !== 'healing') {
+              const awakenedEffectsToAdd: StatusEffect[] = [];
+              if (skill.id === 'kunai_corrompida') {
+                awakenedEffectsToAdd.push(
+                  { type: 'electrified', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+                  { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
                 );
-                if (blockerDead) {
+              } else if (skill.id === 'corte_de_frame') {
+                awakenedEffectsToAdd.push(
+                  { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+                  { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
+                );
+              } else if (skill.id === 'shuriken_ricochete_glitch') {
+                if (!isTargetBurnPoisonImmune) {
+                  awakenedEffectsToAdd.push({ type: 'burn', duration: 2, value: 2, appliedTurn: turnNumberRef.current });
+                }
+              } else if (skill.id === 'corte_em_x_corrompido') {
+                awakenedEffectsToAdd.push(
+                  { type: 'slow', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+                  { type: 'debuff_def', duration: 2, value: 20, appliedTurn: turnNumberRef.current }
+                );
+              } else if (skill.id === 'vortice_de_dados') {
+                awakenedEffectsToAdd.push(
+                  { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+                  { type: 'electrified', duration: 2, value: 1, appliedTurn: turnNumberRef.current }
+                );
+              } else if (skill.id === 'substituicao_dimensional' && didStealShieldOnThisTarget) {
+                if (isBossStunImmune) {
+                  addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
+                } else {
+                  awakenedEffectsToAdd.push({ type: 'stun', duration: 1, value: 1, appliedTurn: turnNumberRef.current });
+                }
+              }
+
+              for (const awEff of awakenedEffectsToAdd) {
+                currentEffects = [...currentEffects.filter((e) => e.type !== awEff.type), awEff];
+                if (t.faction !== 'player') {
+                  statusInflictedCount++;
+                  if (awEff.type === 'burn') bleedInflictedCount++;
+                }
+                if (awEff.type === 'stun') {
+                  addFloatingNumber(t.x, t.y, '⚡ Atordoado (0 FPS)!', 'status', '#FACC15');
+                  if (isBossMonster) newLastStunTurn = turnNumber;
+                } else if (awEff.type === 'silence') {
+                  addFloatingNumber(t.x, t.y, '🔇 Silenciado (0 FPS)!', 'status', '#EC4899');
+                } else if (awEff.type === 'debuff_def') {
+                  addFloatingNumber(t.x, t.y, `Defesa -${awEff.value}% (0 FPS)!`, 'status', '#EF4444');
+                } else if (awEff.type === 'burn') {
+                  addFloatingNumber(t.x, t.y, '🔥 Queimadura Digital (0 FPS)!', 'status', '#F97316');
+                } else if (awEff.type === 'slow') {
+                  addFloatingNumber(t.x, t.y, '❄️ Lentidão (0 FPS)!', 'status', '#60A5FA');
+                }
+              }
+            }
+
+            // Omnimago Suprema: Apocalipse Prismático aplica os 4 efeitos elementais nos sobreviventes
+            if (skill?.id === 'cataclisma_omnielemental' && dmgResult.damageType !== 'healing') {
+              const fourElements: StatusEffect[] = [
+                { type: 'burn', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+                { type: 'freezing', duration: 2, value: 20, appliedTurn: turnNumberRef.current },
+                { type: 'electrified', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+                { type: 'gale', duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+              ];
+              for (const qEff of fourElements) {
+                if (qEff.type === 'burn' && isTargetBurnPoisonImmune) continue;
+                currentEffects = [...currentEffects.filter((e) => e.type !== qEff.type), qEff];
+                if (t.faction !== 'player') {
+                  statusInflictedCount++;
+                  if (qEff.type === 'burn') bleedInflictedCount++;
+                }
+              }
+              addFloatingNumber(t.x, t.y, '🌈 4 Elementos Aplicados!', 'status', '#E879F9');
+            }
+
+            // Omnimago Elemental Reaction bonus effects on target
+            if (elementalReaction) {
+              if (elementalReaction.extendElementalEffectsBy && elementalReaction.extendElementalEffectsBy > 0) {
+                const ext = elementalReaction.extendElementalEffectsBy;
+                currentEffects = currentEffects.map((e) =>
+                  e.type === 'burn' || e.type === 'freezing' || e.type === 'electrified' || e.type === 'gale'
+                    ? { ...e, duration: e.duration + ext }
+                    : e
+                );
+                addFloatingNumber(t.x, t.y, `✨ Efeitos Elementais +${ext}T!`, 'status', '#D946EF');
+              }
+              if (elementalReaction.bonusTargetEffects && elementalReaction.bonusTargetEffects.length > 0) {
+                for (const bEff of elementalReaction.bonusTargetEffects) {
+                  if (bEff.type === 'stun' && isBossStunImmune) {
+                    addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
+                    continue;
+                  }
+                  if ((bEff.type === 'burn' || bEff.type === 'poison') && isTargetBurnPoisonImmune) {
+                    continue;
+                  }
+                  currentEffects = [
+                    ...currentEffects.filter((e) => e.type !== bEff.type),
+                    { ...bEff, appliedTurn: turnNumberRef.current },
+                  ];
+                  if (t.faction !== 'player') statusInflictedCount++;
+                  if (bEff.type === 'stun') {
+                    addFloatingNumber(t.x, t.y, '⚡ Atordoado (Reação)!', 'status', '#FACC15');
+                    if (isBossMonster) {
+                      newLastStunTurn = turnNumber;
+                    }
+                  } else if (bEff.type === 'debuff_def') {
+                    addFloatingNumber(t.x, t.y, `🛡️ Defesa -${bEff.value}%!`, 'status', '#EF4444');
+                  } else if (bEff.type === 'debuff_atk') {
+                    addFloatingNumber(t.x, t.y, `⚔️ Dano -${bEff.value}%!`, 'status', '#38BDF8');
+                  } else if (bEff.type === 'slow') {
+                    addFloatingNumber(t.x, t.y, `👣 Lentidão (-${bEff.value || 1} Mov)!`, 'status', '#60A5FA');
+                  }
+                }
+              }
+            }
+            // Alchemist Mixture status effects on Normal Attack
+            if (!skill && alchemistStatusEffects.length > 0 && dmgResult.damageType !== 'healing') {
+              for (const aEff of alchemistStatusEffects) {
+                if (aEff.type === 'stun' && isBossStunImmune) {
+                  addFloatingNumber(t.x, t.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
+                  continue;
+                }
+                if ((aEff.type === 'burn' || aEff.type === 'poison') && isTargetBurnPoisonImmune) {
+                  addFloatingNumber(t.x, t.y, '🛡️ Imune a Queimadura/Veneno!', 'status', '#FACC15');
+                  continue;
+                }
+                const appliedAlchEff: StatusEffect = { ...aEff, appliedTurn: turnNumberRef.current };
+                if (aEff.type === 'poison' && selectedUnit.lineagePotentPoison) {
+                  appliedAlchEff.value = 2;
+                  currentEffects = [
+                    ...currentEffects.filter((e) => e.type !== 'debuff_def'),
+                    { type: 'debuff_def', duration: aEff.duration || 2, value: 15, appliedTurn: turnNumberRef.current },
+                  ];
+                  addFloatingNumber(t.x, t.y, '☠️ Veneno Potente (-15% DEF)!', 'status', '#84CC16');
+                }
+                currentEffects = [...currentEffects.filter((e) => e.type !== appliedAlchEff.type), appliedAlchEff];
+                if (t.faction !== 'player') {
+                  statusInflictedCount++;
+                  if (aEff.type === 'poison') poisonInflictedCount++;
+                  if (aEff.type === 'burn' || aEff.type === 'bleed') bleedInflictedCount++;
+                }
+                if (aEff.type === 'burn') addFloatingNumber(t.x, t.y, 'Em Chamas!', 'status', '#F97316');
+                else if (aEff.type === 'poison' && !selectedUnit.lineagePotentPoison) addFloatingNumber(t.x, t.y, 'Envenenado!', 'status', '#A855F7');
+                else if (aEff.type === 'stun') {
+                  addFloatingNumber(t.x, t.y, 'Atordoado!', 'status', '#FACC15');
+                  if (isBossMonster) {
+                    newLastStunTurn = turnNumber;
+                  }
+                } else if (aEff.type === 'slow') addFloatingNumber(t.x, t.y, `Lentidão (-${aEff.value || 1} Mov)!`, 'status', '#60A5FA');
+                else if (aEff.type === 'debuff_def') addFloatingNumber(t.x, t.y, `Defesa -${aEff.value}%!`, 'status', '#EF4444');
+              }
+            }
+          } else if (
+            (skill?.statusEffect || skill?.secondaryStatusEffect || (!skill && alchemistStatusEffects.length > 0)) &&
+            dmgResult.damageType !== 'healing'
+          ) {
+            addFloatingNumber(t.x, t.y, '🛡️ Imune a Efeitos!', 'status', '#A855F7');
+          }
+        }
+
+        // Lineage: Dragonoide applies Severe Burn (3% max HP per turn)
+        if (selectedUnit.lineageSevereBurn && t.faction !== 'player' && dmgResult.damageType !== 'healing' && newHp > 0) {
+          const cannotBurn = currentEffects.some((e) => e.type === 'immune' || e.type === 'immune_burn_poison') || t.bossVersion === 'light';
+          if (!cannotBurn) {
+            currentEffects = [
+              ...currentEffects.filter((e) => e.type !== 'burn'),
+              { type: 'burn', duration: 2, value: 3, appliedTurn: turnNumberRef.current },
+            ];
+            statusInflictedCount++;
+            addFloatingNumber(t.x, t.y, '🔥 Queimadura Severa (3%)!', 'status', '#FF6B00');
+          }
+        }
+
+        // Knockback displacement (Disparo de Impacto, Habilidades de Vento, Reações Elementais)
+        let finalTargetX = t.x;
+        let finalTargetY = t.y;
+
+        // CAVALEIRO: Arrastão na Lança (empala o inimigo e arrasta alvo + Cavaleiro juntos por N casas!)
+        if (skill?.isSkewerCarry && newHp > 0 && t.faction === 'enemy') {
+          const dx = t.x - finalAttackerX;
+          const dy = t.y - finalAttackerY;
+          let pushX = 0;
+          let pushY = 0;
+          if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) pushX = Math.sign(dx);
+          else if (dy !== 0) pushY = Math.sign(dy);
+
+          const maxDrag = (skill.skewerDistance || 2) + (selectedUnit.lineageExtraPushDistance || 0);
+          let currTx = t.x;
+          let currTy = t.y;
+          let currAx = finalAttackerX;
+          let currAy = finalAttackerY;
+          let stepsDragged = 0;
+
+          if (pushX !== 0 || pushY !== 0) {
+            for (let s = 0; s < maxDrag; s++) {
+              const nextTx = currTx + pushX;
+              const nextTy = currTy + pushY;
+              const inBounds = nextTx >= 0 && nextTx < grid[0].length && nextTy >= 0 && nextTy < grid.length;
+              const isWalkable = inBounds && grid[nextTy][nextTx].isWalkable;
+              const blocker = inBounds
+                ? updatedUnits.find((u) => !u.isDead && u.id !== t.id && u.id !== selectedUnit.id && u.x === nextTx && u.y === nextTy)
+                : undefined;
+
+              if (inBounds && isWalkable && !blocker) {
+                currAx = currTx;
+                currAy = currTy;
+                currTx = nextTx;
+                currTy = nextTy;
+                stepsDragged++;
+              } else {
+                const colDmg = Math.max(8, Math.round((selectedUnit.atk || 25) * 0.45));
+                newHp = Math.max(0, newHp - colDmg);
+                totalDmgDone += colDmg;
+                soundManager.playPhysicalAttack();
+                addFloatingNumber(currTx, currTy, `💥 Esmagado na Lança! -${colDmg}`, 'physical', '#F97316');
+
+                if (blocker && isPowderBarrelUnit(blocker)) {
+                  triggeredBarrelIds.add(blocker.id);
+                } else if (blocker && blocker.faction !== 'player') {
+                  const secDmg = Math.max(4, Math.round(colDmg * 0.75));
+                  const nextBlockerHp = Math.max(0, blocker.currentHp - secDmg);
+                  const blockerDead = nextBlockerHp === 0;
+                  totalDmgDone += secDmg;
+                  addFloatingNumber(nextTx, nextTy, `💥 Impacto! -${secDmg}`, 'physical', '#F97316');
+                  updatedUnits = updatedUnits.map((u) =>
+                    u.id === blocker.id ? { ...u, currentHp: nextBlockerHp, isDead: blockerDead } : u
+                  );
+                  if (blockerDead) {
+                    soundManager.playDeath();
+                    totalKills++;
+                    if (blocker.monsterTypeId) killedMonsterTypeIds.push(blocker.monsterTypeId);
+                    if (boardRef.current) boardRef.current.playDeathAnimation(blocker.id);
+                  }
+                }
+
+                if (newHp === 0) {
                   soundManager.playDeath();
                   totalKills++;
-                  if (blocker.monsterTypeId) killedMonsterTypeIds.push(blocker.monsterTypeId);
-                  if (boardRef.current) boardRef.current.playDeathAnimation(blocker.id);
+                  if (t.monsterTypeId) killedMonsterTypeIds.push(t.monsterTypeId);
+                  if (boardRef.current) await boardRef.current.playDeathAnimation(t.id);
+                }
+                break;
+              }
+            }
+
+            if (stepsDragged > 0) {
+              finalTargetX = currTx;
+              finalTargetY = currTy;
+              const prevAttX = finalAttackerX;
+              const prevAttY = finalAttackerY;
+              finalAttackerX = currAx;
+              finalAttackerY = currAy;
+              enemiesPushedCount++;
+              if (boardRef.current) {
+                await Promise.all([
+                  boardRef.current.playMoveAnimation(t.id, t.x, t.y, currTx, currTy),
+                  boardRef.current.playMoveAnimation(selectedUnit.id, prevAttX, prevAttY, currAx, currAy),
+                ]);
+              }
+              addFloatingNumber(currTx, currTy, '🔱 Arrastão na Lança!', 'status', '#38BDF8');
+
+              const elecEff = currentEffects.find((e) => e.type === 'electrified' && e.duration > 0);
+              if (elecEff && newHp > 0) {
+                const elecDmg = Math.max(1, Math.round(t.maxHp * ((elecEff.value || 1) / 100))) * stepsDragged;
+                newHp = Math.max(0, newHp - elecDmg);
+                totalDmgDone += elecDmg;
+                addFloatingNumber(currTx, currTy, `-${elecDmg} Choque (${stepsDragged}x)`, 'status', '#FACC15');
+                if (newHp === 0) {
+                  soundManager.playDeath();
+                  totalKills++;
+                  if (t.monsterTypeId) killedMonsterTypeIds.push(t.monsterTypeId);
+                  if (boardRef.current) await boardRef.current.playDeathAnimation(t.id);
                 }
               }
+            }
+          }
+        }
+        const totalKnockback = (skill?.knockback || 0) + (elementalReaction?.extraKnockback || 0);
+        if (totalKnockback > 0 && newHp > 0) {
+          // Determine push origin: for ground AoE skills, push outward from the impact center
+          const originX =
+            skill?.canTargetGround && aoeCenter && (t.x !== aoeCenter.x || t.y !== aoeCenter.y)
+              ? aoeCenter.x
+              : finalAttackerX;
+          const originY =
+            skill?.canTargetGround && aoeCenter && (t.x !== aoeCenter.x || t.y !== aoeCenter.y)
+              ? aoeCenter.y
+              : finalAttackerY;
+          const dx = t.x - originX;
+          const dy = t.y - originY;
+          let pushX = 0;
+          let pushY = 0;
+          if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+            pushX = Math.sign(dx);
+          } else if (dy !== 0) {
+            pushY = Math.sign(dy);
+          }
 
-              if (newHp === 0) {
-                soundManager.playDeath();
-                totalKills++;
-                if (t.monsterTypeId) killedMonsterTypeIds.push(t.monsterTypeId);
-                if (boardRef.current) await boardRef.current.playDeathAnimation(t.id);
+          let currX = t.x;
+          let currY = t.y;
+          let stepsPushed = 0;
+          const extraPush = selectedUnit.lineageExtraPushDistance || 0;
+          const maxSteps = totalKnockback + extraPush;
+
+          for (let s = 0; s < maxSteps; s++) {
+            const nextX = currX + pushX;
+            const nextY = currY + pushY;
+            const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
+            const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
+            const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+
+            if (inBounds && isWalkable && !isOccupied) {
+              currX = nextX;
+              currY = nextY;
+              stepsPushed++;
+            } else {
+              if (t.faction !== 'player') {
+                // Caster's primary stat for scaling collision damage
+                const statPower = skill?.damageType === 'magical'
+                  ? (selectedUnit.mag || selectedUnit.atk)
+                  : (selectedUnit.atk || selectedUnit.mag);
+                // Substantial collision damage: 40% of caster's primary stat + baseline
+                const colDmg = Math.max(6, Math.round(statPower * 0.40));
+                newHp = Math.max(0, newHp - colDmg);
+                totalDmgDone += colDmg;
+                soundManager.playPhysicalAttack();
+                addFloatingNumber(currX, currY, `💥 Colisão! -${colDmg}`, 'physical', '#F97316');
+
+                // If collided into a Powder Barrel, trigger its explosion! If another enemy, apply impact shock!
+                if (inBounds && isOccupied) {
+                  const collidedWith = updatedUnits.find((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+                  if (collidedWith && isPowderBarrelUnit(collidedWith)) {
+                    triggeredBarrelIds.add(collidedWith.id);
+                  } else if (collidedWith && collidedWith.faction !== 'player') {
+                    const secondaryColDmg = Math.max(4, Math.round(colDmg * 0.75));
+                    const nextColHp = Math.max(0, collidedWith.currentHp - secondaryColDmg);
+                    const colDead = nextColHp === 0;
+                    totalDmgDone += secondaryColDmg;
+                    addFloatingNumber(nextX, nextY, `💥 Impacto! -${secondaryColDmg}`, 'physical', '#F97316');
+
+                    updatedUnits = updatedUnits.map((u) =>
+                      u.id === collidedWith.id ? { ...u, currentHp: nextColHp, isDead: colDead } : u
+                    );
+
+                    if (colDead) {
+                      soundManager.playDeath();
+                      totalKills++;
+                      if (boardRef.current) {
+                        boardRef.current.playDeathAnimation(collidedWith.id);
+                      }
+                    }
+                  }
+                }
+
+                if (newHp === 0) {
+                  soundManager.playDeath();
+                  totalKills++;
+                  if (boardRef.current) {
+                    await boardRef.current.playDeathAnimation(t.id);
+                  }
+                }
               }
               break;
             }
           }
 
-          if (stepsDragged > 0) {
-            finalTargetX = currTx;
-            finalTargetY = currTy;
-            const prevAttX = finalAttackerX;
-            const prevAttY = finalAttackerY;
-            finalAttackerX = currAx;
-            finalAttackerY = currAy;
-            enemiesPushedCount++;
+          if (stepsPushed > 0) {
+            finalTargetX = currX;
+            finalTargetY = currY;
+            if (t.faction !== 'player') enemiesPushedCount++;
             if (boardRef.current) {
-              await Promise.all([
-                boardRef.current.playMoveAnimation(t.id, t.x, t.y, currTx, currTy),
-                boardRef.current.playMoveAnimation(selectedUnit.id, prevAttX, prevAttY, currAx, currAy),
-              ]);
+              await boardRef.current.playMoveAnimation(t.id, t.x, t.y, currX, currY);
             }
-            addFloatingNumber(currTx, currTy, '🔱 Arrastão na Lança!', 'status', '#38BDF8');
+            addFloatingNumber(currX, currY, t.faction === 'player' ? 'Impulso de Vento!' : 'Recuo Forçado!', 'status', '#38BDF8');
 
             const elecEff = currentEffects.find((e) => e.type === 'electrified' && e.duration > 0);
             if (elecEff && newHp > 0) {
-              const elecDmg = Math.max(1, Math.round(t.maxHp * ((elecEff.value || 1) / 100))) * stepsDragged;
+              const elecDmg = Math.max(1, Math.round(t.maxHp * ((elecEff.value || 1) / 100))) * stepsPushed;
               newHp = Math.max(0, newHp - elecDmg);
-              totalDmgDone += elecDmg;
-              addFloatingNumber(currTx, currTy, `-${elecDmg} Choque (${stepsDragged}x)`, 'status', '#FACC15');
-              if (newHp === 0) {
-                soundManager.playDeath();
-                totalKills++;
-                if (t.monsterTypeId) killedMonsterTypeIds.push(t.monsterTypeId);
-                if (boardRef.current) await boardRef.current.playDeathAnimation(t.id);
-              }
-            }
-          }
-        }
-      }
-      const totalKnockback = (skill?.knockback || 0) + (elementalReaction?.extraKnockback || 0);
-      if (totalKnockback > 0 && newHp > 0) {
-        // Determine push origin: for ground AoE skills, push outward from the impact center
-        const originX =
-          skill?.canTargetGround && aoeCenter && (t.x !== aoeCenter.x || t.y !== aoeCenter.y)
-            ? aoeCenter.x
-            : finalAttackerX;
-        const originY =
-          skill?.canTargetGround && aoeCenter && (t.x !== aoeCenter.x || t.y !== aoeCenter.y)
-            ? aoeCenter.y
-            : finalAttackerY;
-        const dx = t.x - originX;
-        const dy = t.y - originY;
-        let pushX = 0;
-        let pushY = 0;
-        if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-          pushX = Math.sign(dx);
-        } else if (dy !== 0) {
-          pushY = Math.sign(dy);
-        }
-
-        let currX = t.x;
-        let currY = t.y;
-        let stepsPushed = 0;
-        const extraPush = selectedUnit.lineageExtraPushDistance || 0;
-        const maxSteps = totalKnockback + extraPush;
-
-        for (let s = 0; s < maxSteps; s++) {
-          const nextX = currX + pushX;
-          const nextY = currY + pushY;
-          const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
-          const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
-          const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
-
-          if (inBounds && isWalkable && !isOccupied) {
-            currX = nextX;
-            currY = nextY;
-            stepsPushed++;
-          } else {
-            if (t.faction !== 'player') {
-              // Caster's primary stat for scaling collision damage
-              const statPower = skill?.damageType === 'magical'
-                ? (selectedUnit.mag || selectedUnit.atk)
-                : (selectedUnit.atk || selectedUnit.mag);
-              // Substantial collision damage: 40% of caster's primary stat + baseline
-              const colDmg = Math.max(6, Math.round(statPower * 0.40));
-              newHp = Math.max(0, newHp - colDmg);
-              totalDmgDone += colDmg;
-              soundManager.playPhysicalAttack();
-              addFloatingNumber(currX, currY, `💥 Colisão! -${colDmg}`, 'physical', '#F97316');
-
-              // If collided into a Powder Barrel, trigger its explosion! If another enemy, apply impact shock!
-              if (inBounds && isOccupied) {
-                const collidedWith = updatedUnits.find((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
-                if (collidedWith && isPowderBarrelUnit(collidedWith)) {
-                  triggeredBarrelIds.add(collidedWith.id);
-                } else if (collidedWith && collidedWith.faction !== 'player') {
-                  const secondaryColDmg = Math.max(4, Math.round(colDmg * 0.75));
-                  const nextColHp = Math.max(0, collidedWith.currentHp - secondaryColDmg);
-                  const colDead = nextColHp === 0;
-                  totalDmgDone += secondaryColDmg;
-                  addFloatingNumber(nextX, nextY, `💥 Impacto! -${secondaryColDmg}`, 'physical', '#F97316');
-                  
-                  updatedUnits = updatedUnits.map((u) =>
-                    u.id === collidedWith.id ? { ...u, currentHp: nextColHp, isDead: colDead } : u
-                  );
-
-                  if (colDead) {
-                    soundManager.playDeath();
-                    totalKills++;
-                    if (boardRef.current) {
-                      boardRef.current.playDeathAnimation(collidedWith.id);
-                    }
-                  }
-                }
-              }
-
+              addFloatingNumber(currX, currY, `-${elecDmg} Choque (${stepsPushed}x)`, 'status', '#FACC15');
               if (newHp === 0) {
                 soundManager.playDeath();
                 totalKills++;
@@ -8122,41 +8148,45 @@ export function App() {
                 }
               }
             }
-            break;
           }
         }
 
-        if (stepsPushed > 0) {
-          finalTargetX = currX;
-          finalTargetY = currY;
-          if (t.faction !== 'player') enemiesPushedCount++;
-          if (boardRef.current) {
-            await boardRef.current.playMoveAnimation(t.id, t.x, t.y, currX, currY);
-          }
-          addFloatingNumber(currX, currY, t.faction === 'player' ? 'Impulso de Vento!' : 'Recuo Forçado!', 'status', '#38BDF8');
+        // PULL TO CENTER (Buraco Negro: puxa todos os inimigos 1 casa em direção ao centro)
+        if (skill?.pullToCenter && skill.pullToCenter > 0 && newHp > 0 && t.faction !== 'player') {
+          const centerPt = target;
+          if (t.x !== centerPt.x || t.y !== centerPt.y) {
+            const dx = centerPt.x - t.x;
+            const dy = centerPt.y - t.y;
+            let pX = 0;
+            let pY = 0;
+            if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+              pX = Math.sign(dx);
+            } else if (dy !== 0) {
+              pY = Math.sign(dy);
+            }
 
-          const elecEff = currentEffects.find((e) => e.type === 'electrified' && e.duration > 0);
-          if (elecEff && newHp > 0) {
-            const elecDmg = Math.max(1, Math.round(t.maxHp * ((elecEff.value || 1) / 100))) * stepsPushed;
-            newHp = Math.max(0, newHp - elecDmg);
-            addFloatingNumber(currX, currY, `-${elecDmg} Choque (${stepsPushed}x)`, 'status', '#FACC15');
-            if (newHp === 0) {
-              soundManager.playDeath();
-              totalKills++;
+            const nextX = t.x + pX;
+            const nextY = t.y + pY;
+            const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
+            const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
+            const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+
+            if (inBounds && isWalkable && !isOccupied) {
+              finalTargetX = nextX;
+              finalTargetY = nextY;
               if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(t.id);
+                await boardRef.current.playMoveAnimation(t.id, t.x, t.y, nextX, nextY);
               }
+              addFloatingNumber(nextX, nextY, '🕳️ Puxado pelo Vácuo!', 'status', '#9D4EDD');
             }
           }
         }
-      }
 
-      // PULL TO CENTER (Buraco Negro: puxa todos os inimigos 1 casa em direção ao centro)
-      if (skill?.pullToCenter && skill.pullToCenter > 0 && newHp > 0 && t.faction !== 'player') {
-        const centerPt = target;
-        if (t.x !== centerPt.x || t.y !== centerPt.y) {
-          const dx = centerPt.x - t.x;
-          const dy = centerPt.y - t.y;
+        // DIRECT PULL (Fenda Singular, Arco Ciclônico: puxa em direção ao conjurador)
+        const totalPull = (skill?.pull || 0) + (elementalReaction?.extraPull || 0);
+        if (totalPull > 0 && newHp > 0 && t.faction !== 'player') {
+          const dx = finalAttackerX - finalTargetX;
+          const dy = finalAttackerY - finalTargetY;
           let pX = 0;
           let pY = 0;
           if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
@@ -8165,94 +8195,64 @@ export function App() {
             pY = Math.sign(dy);
           }
 
-          const nextX = t.x + pX;
-          const nextY = t.y + pY;
-          const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
-          const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
-          const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+          let currX = finalTargetX;
+          let currY = finalTargetY;
+          let pulledSteps = 0;
+          for (let s = 0; s < totalPull; s++) {
+            const nextX = currX + pX;
+            const nextY = currY + pY;
+            if (nextX === finalAttackerX && nextY === finalAttackerY) break;
+            const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
+            const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
+            const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+            if (inBounds && isWalkable && !isOccupied) {
+              currX = nextX;
+              currY = nextY;
+              pulledSteps++;
+            } else break;
+          }
 
-          if (inBounds && isWalkable && !isOccupied) {
-            finalTargetX = nextX;
-            finalTargetY = nextY;
+          if (pulledSteps > 0) {
+            const fromPullX = finalTargetX;
+            const fromPullY = finalTargetY;
+            finalTargetX = currX;
+            finalTargetY = currY;
             if (boardRef.current) {
-              await boardRef.current.playMoveAnimation(t.id, t.x, t.y, nextX, nextY);
+              await boardRef.current.playMoveAnimation(t.id, fromPullX, fromPullY, currX, currY);
             }
-            addFloatingNumber(nextX, nextY, '🕳️ Puxado pelo Vácuo!', 'status', '#9D4EDD');
-          }
-        }
-      }
+            addFloatingNumber(currX, currY, '🌀 Puxado!', 'status', '#9D4EDD');
 
-      // DIRECT PULL (Fenda Singular, Arco Ciclônico: puxa em direção ao conjurador)
-      const totalPull = (skill?.pull || 0) + (elementalReaction?.extraPull || 0);
-      if (totalPull > 0 && newHp > 0 && t.faction !== 'player') {
-        const dx = finalAttackerX - finalTargetX;
-        const dy = finalAttackerY - finalTargetY;
-        let pX = 0;
-        let pY = 0;
-        if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-          pX = Math.sign(dx);
-        } else if (dy !== 0) {
-          pY = Math.sign(dy);
-        }
-
-        let currX = finalTargetX;
-        let currY = finalTargetY;
-        let pulledSteps = 0;
-        for (let s = 0; s < totalPull; s++) {
-          const nextX = currX + pX;
-          const nextY = currY + pY;
-          if (nextX === finalAttackerX && nextY === finalAttackerY) break;
-          const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
-          const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
-          const isOccupied = inBounds && updatedUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
-          if (inBounds && isWalkable && !isOccupied) {
-            currX = nextX;
-            currY = nextY;
-            pulledSteps++;
-          } else break;
-        }
-
-        if (pulledSteps > 0) {
-          const fromPullX = finalTargetX;
-          const fromPullY = finalTargetY;
-          finalTargetX = currX;
-          finalTargetY = currY;
-          if (boardRef.current) {
-            await boardRef.current.playMoveAnimation(t.id, fromPullX, fromPullY, currX, currY);
-          }
-          addFloatingNumber(currX, currY, '🌀 Puxado!', 'status', '#9D4EDD');
-
-          const elecEff = currentEffects.find((e) => e.type === 'electrified' && e.duration > 0);
-          if (elecEff && newHp > 0) {
-            const elecDmg = Math.max(1, Math.round(t.maxHp * ((elecEff.value || 1) / 100))) * pulledSteps;
-            newHp = Math.max(0, newHp - elecDmg);
-            addFloatingNumber(currX, currY, `-${elecDmg} Choque (${pulledSteps}x)`, 'status', '#FACC15');
-            if (newHp === 0) {
-              soundManager.playDeath();
-              totalKills++;
-              if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(t.id);
+            const elecEff = currentEffects.find((e) => e.type === 'electrified' && e.duration > 0);
+            if (elecEff && newHp > 0) {
+              const elecDmg = Math.max(1, Math.round(t.maxHp * ((elecEff.value || 1) / 100))) * pulledSteps;
+              newHp = Math.max(0, newHp - elecDmg);
+              addFloatingNumber(currX, currY, `-${elecDmg} Choque (${pulledSteps}x)`, 'status', '#FACC15');
+              if (newHp === 0) {
+                soundManager.playDeath();
+                totalKills++;
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(t.id);
+                }
               }
             }
           }
         }
-      }
 
-      if (elementalReaction?.spreadBurnRadius && elementalReaction.spreadBurnRadius > 0) {
-        pendingBurnSpreadOrigins.push({ x: finalTargetX, y: finalTargetY, sourceId: t.id });
-      }
-      if (elementalReaction?.splashDamageRatio && elementalReaction.splashDamageRatio > 0 && actualDmg > 0) {
-        pendingReactionSplashHits.push({
-          x: finalTargetX,
-          y: finalTargetY,
-          sourceId: t.id,
-          damage: Math.max(1, Math.round(actualDmg * elementalReaction.splashDamageRatio)),
-        });
-      }
+        if (elementalReaction?.spreadBurnRadius && elementalReaction.spreadBurnRadius > 0) {
+          pendingBurnSpreadOrigins.push({ x: finalTargetX, y: finalTargetY, sourceId: t.id });
+        }
+        if (elementalReaction?.splashDamageRatio && elementalReaction.splashDamageRatio > 0 && actualDmg > 0) {
+          pendingReactionSplashHits.push({
+            x: finalTargetX,
+            y: finalTargetY,
+            sourceId: t.id,
+            damage: Math.max(1, Math.round(actualDmg * elementalReaction.splashDamageRatio)),
+          });
+        }
 
-      updatedUnits = updatedUnits.map((u) =>
-        u.id === t.id
-          ? {
+        updatedUnits = updatedUnits.map((u) =>
+          u.id === t.id
+            ? {
               ...u,
               x: finalTargetX,
               y: finalTargetY,
@@ -8268,467 +8268,467 @@ export function App() {
                   ? false
                   : u.nefalimSkillUsedThisTurn,
             }
-          : u
-      );
-    }
-
-    // Omnimago Elemental Reaction AoE spread: Tempestade Ígnea (espalha Queimadura para adjacentes)
-    for (const origin of pendingBurnSpreadOrigins) {
-      updatedUnits = updatedUnits.map((u) => {
-        if (u.faction !== 'enemy' || u.isDead || u.id === origin.sourceId) return u;
-        const dist = Math.abs(u.x - origin.x) + Math.abs(u.y - origin.y);
-        if (dist > 1) return u;
-        const uEffs = u.statusEffects || [];
-        const isBurnImmune = u.bossVersion === 'light' || uEffs.some((e) => (e.type === 'immune' || e.type === 'immune_burn_poison') && e.duration > 0);
-        if (isBurnImmune) return u;
-        statusInflictedCount++;
-        bleedInflictedCount++;
-        addFloatingNumber(u.x, u.y, '🔥🌪️ Queimadura Espalhada!', 'status', '#FB923C');
-        return {
-          ...u,
-          statusEffects: [
-            ...uEffs.filter((e) => e.type !== 'burn'),
-            { type: 'burn' as const, duration: 2, value: 2, appliedTurn: turnNumberRef.current },
-          ],
-        };
-      });
-    }
-
-    // Omnimago Elemental Reaction Splash: Sobrecarga Explosiva (dano explosivo em adjacentes)
-    for (const splash of pendingReactionSplashHits) {
-      for (const adj of updatedUnits) {
-        if (adj.faction !== 'enemy' || adj.isDead || adj.id === splash.sourceId) continue;
-        const dist = Math.abs(adj.x - splash.x) + Math.abs(adj.y - splash.y);
-        if (dist > 1) continue;
-        if (adj.crystalsAlive || adj.statusEffects?.some((e) => (e.type === 'immune' || e.type === 'immune_magical') && e.duration > 0)) {
-          continue;
-        }
-        const nextSplashHp = Math.max(0, adj.currentHp - splash.damage);
-        const splashDead = nextSplashHp === 0;
-        totalDmgDone += splash.damage;
-        addFloatingNumber(adj.x, adj.y, `-${splash.damage} ⚡🔥 Sobrecarga`, 'magical', '#F59E0B');
-        updatedUnits = updatedUnits.map((u) =>
-          u.id === adj.id ? { ...u, currentHp: nextSplashHp, isDead: splashDead } : u
+            : u
         );
-        if (splashDead) {
-          soundManager.playDeath();
-          totalKills++;
-          if (adj.monsterTypeId) killedMonsterTypeIds.push(adj.monsterTypeId);
-          if (boardRef.current) {
-            await boardRef.current.playDeathAnimation(adj.id);
+      }
+
+      // Omnimago Elemental Reaction AoE spread: Tempestade Ígnea (espalha Queimadura para adjacentes)
+      for (const origin of pendingBurnSpreadOrigins) {
+        updatedUnits = updatedUnits.map((u) => {
+          if (u.faction !== 'enemy' || u.isDead || u.id === origin.sourceId) return u;
+          const dist = Math.abs(u.x - origin.x) + Math.abs(u.y - origin.y);
+          if (dist > 1) return u;
+          const uEffs = u.statusEffects || [];
+          const isBurnImmune = u.bossVersion === 'light' || uEffs.some((e) => (e.type === 'immune' || e.type === 'immune_burn_poison') && e.duration > 0);
+          if (isBurnImmune) return u;
+          statusInflictedCount++;
+          bleedInflictedCount++;
+          addFloatingNumber(u.x, u.y, '🔥🌪️ Queimadura Espalhada!', 'status', '#FB923C');
+          return {
+            ...u,
+            statusEffects: [
+              ...uEffs.filter((e) => e.type !== 'burn'),
+              { type: 'burn' as const, duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+            ],
+          };
+        });
+      }
+
+      // Omnimago Elemental Reaction Splash: Sobrecarga Explosiva (dano explosivo em adjacentes)
+      for (const splash of pendingReactionSplashHits) {
+        for (const adj of updatedUnits) {
+          if (adj.faction !== 'enemy' || adj.isDead || adj.id === splash.sourceId) continue;
+          const dist = Math.abs(adj.x - splash.x) + Math.abs(adj.y - splash.y);
+          if (dist > 1) continue;
+          if (adj.crystalsAlive || adj.statusEffects?.some((e) => (e.type === 'immune' || e.type === 'immune_magical') && e.duration > 0)) {
+            continue;
+          }
+          const nextSplashHp = Math.max(0, adj.currentHp - splash.damage);
+          const splashDead = nextSplashHp === 0;
+          totalDmgDone += splash.damage;
+          addFloatingNumber(adj.x, adj.y, `-${splash.damage} ⚡🔥 Sobrecarga`, 'magical', '#F59E0B');
+          updatedUnits = updatedUnits.map((u) =>
+            u.id === adj.id ? { ...u, currentHp: nextSplashHp, isDead: splashDead } : u
+          );
+          if (splashDead) {
+            soundManager.playDeath();
+            totalKills++;
+            if (adj.monsterTypeId) killedMonsterTypeIds.push(adj.monsterTypeId);
+            if (boardRef.current) {
+              await boardRef.current.playDeathAnimation(adj.id);
+            }
           }
         }
       }
-    }
 
-    // Parallel Version Action Mirroring (Zeta: O Fim do Tempo)
-    const parallelClones = updatedUnits.filter(
-      (u) =>
-        !u.isDead &&
-        u.isSummoned &&
-        u.summonedByUnitId === selectedUnit.id &&
-        (u.className === 'Versão Paralela' || u.className === 'Eco Temporal' || u.summonedBySkillId === 'valsa_reflexos_zeta' || u.summonedBySkillId === 'oitava_bala_het')
-    );
-    if (parallelClones.length > 0 && targetsToHit.length > 0) {
-      for (const parallelClone of parallelClones) {
-        addFloatingNumber(parallelClone.x, parallelClone.y, '⏳ Ação Espelhada!', 'status', '#DC2626');
-        for (const t of targetsToHit) {
-          if (t.faction === 'enemy') {
-            const currentT = updatedUnits.find((u) => u.id === t.id);
-            if (currentT && !currentT.isDead && currentT.currentHp > 0) {
-              if (boardRef.current) {
-                boardRef.current.playAttackAnimation(parallelClone.id, currentT.id, skill?.damageType || 'physical', 0, skill);
-              }
-              const cloneDmgResult = rollActualDamage(parallelClone, currentT, skill);
-              const mirrorDmg = Math.max(1, cloneDmgResult.finalDamage);
-              const nextHp = Math.max(0, currentT.currentHp - mirrorDmg);
-              currentT.currentHp = nextHp;
-              parallelClone.damageDealt = (parallelClone.damageDealt || 0) + mirrorDmg;
-              addFloatingNumber(currentT.x, currentT.y, `-${mirrorDmg} (Eco Paralelo)`, cloneDmgResult.damageType, '#DC2626');
-              if (nextHp === 0) {
-                currentT.isDead = true;
-                totalKills++;
-                soundManager.playDeath();
+      // Parallel Version Action Mirroring (Zeta: O Fim do Tempo)
+      const parallelClones = updatedUnits.filter(
+        (u) =>
+          !u.isDead &&
+          u.isSummoned &&
+          u.summonedByUnitId === selectedUnit.id &&
+          (u.className === 'Versão Paralela' || u.className === 'Eco Temporal' || u.summonedBySkillId === 'valsa_reflexos_zeta' || u.summonedBySkillId === 'oitava_bala_het')
+      );
+      if (parallelClones.length > 0 && targetsToHit.length > 0) {
+        for (const parallelClone of parallelClones) {
+          addFloatingNumber(parallelClone.x, parallelClone.y, '⏳ Ação Espelhada!', 'status', '#DC2626');
+          for (const t of targetsToHit) {
+            if (t.faction === 'enemy') {
+              const currentT = updatedUnits.find((u) => u.id === t.id);
+              if (currentT && !currentT.isDead && currentT.currentHp > 0) {
                 if (boardRef.current) {
-                  boardRef.current.playDeathAnimation(currentT.id);
+                  boardRef.current.playAttackAnimation(parallelClone.id, currentT.id, skill?.damageType || 'physical', 0, skill);
+                }
+                const cloneDmgResult = rollActualDamage(parallelClone, currentT, skill);
+                const mirrorDmg = Math.max(1, cloneDmgResult.finalDamage);
+                const nextHp = Math.max(0, currentT.currentHp - mirrorDmg);
+                currentT.currentHp = nextHp;
+                parallelClone.damageDealt = (parallelClone.damageDealt || 0) + mirrorDmg;
+                addFloatingNumber(currentT.x, currentT.y, `-${mirrorDmg} (Eco Paralelo)`, cloneDmgResult.damageType, '#DC2626');
+                if (nextHp === 0) {
+                  currentT.isDead = true;
+                  totalKills++;
+                  soundManager.playDeath();
+                  if (boardRef.current) {
+                    boardRef.current.playDeathAnimation(currentT.id);
+                  }
+                }
+              }
+            } else if (t.faction === 'player' && t.id !== selectedUnit.id && t.id !== parallelClone.id) {
+              const currentT = updatedUnits.find((u) => u.id === t.id);
+              if (currentT && !currentT.isDead) {
+                if (skill?.statusEffect?.type === 'buff_mov') {
+                  addFloatingNumber(currentT.x, currentT.y, '+2 Movimento (Espelho)!', 'status', '#38BDF8');
                 }
               }
             }
-          } else if (t.faction === 'player' && t.id !== selectedUnit.id && t.id !== parallelClone.id) {
-            const currentT = updatedUnits.find((u) => u.id === t.id);
-            if (currentT && !currentT.isDead) {
-              if (skill?.statusEffect?.type === 'buff_mov') {
-                addFloatingNumber(currentT.x, currentT.y, '+2 Movimento (Espelho)!', 'status', '#38BDF8');
-              }
+          }
+        }
+      }
+
+      if (skill?.id === 'transfusao_vital') {
+        updatedUnits = updatedUnits.map((u) => {
+          if (u.faction === selectedUnit.faction && !u.isDead && u.isSummoned) {
+            const shieldEff: StatusEffect = { type: 'shield', duration: 2, value: 40, appliedTurn: turnNumberRef.current };
+            const currentEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
+            if (u.id !== target.id) {
+              addFloatingNumber(u.x, u.y, '+40 Escudo', 'shield', '#38BDF8');
             }
+            return { ...u, statusEffects: [...currentEffs, shieldEff] };
           }
-        }
-      }
-    }
-
-    if (skill?.id === 'transfusao_vital') {
-      updatedUnits = updatedUnits.map((u) => {
-        if (u.faction === selectedUnit.faction && !u.isDead && u.isSummoned) {
-          const shieldEff: StatusEffect = { type: 'shield', duration: 2, value: 40, appliedTurn: turnNumberRef.current };
-          const currentEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
-          if (u.id !== target.id) {
-            addFloatingNumber(u.x, u.y, '+40 Escudo', 'shield', '#38BDF8');
-          }
-          return { ...u, statusEffects: [...currentEffs, shieldEff] };
-        }
-        return u;
-      });
-    }
-
-    // Ally status effects in AoE (e.g. Solo Consagrado / Consagração)
-    if (skill?.alliesStatusEffect) {
-      const origin = { x: selectedUnit.x, y: selectedUnit.y };
-      const hitTiles = aoeRadius > 0
-        ? getAoETiles(aoeCenter, aoeRadius, grid[0].length, grid.length, skill?.aoeType || 'circle', origin)
-        : [{ x: target.x, y: target.y }];
-
-      const allyFaction = selectedUnit.faction;
-      const isSummonerSupport = selectedUnit.className === 'invocador' || skill?.id === 'furia_da_matilha' || skill?.id === 'armadura_da_fera';
-      const alliesInArea = updatedUnits.filter(
-        (u) =>
-          u.faction === allyFaction &&
-          !u.isDead &&
-          (!isSummonerSupport || u.isSummoned) &&
-          hitTiles.some((pt) => pt.x === u.x && pt.y === u.y)
-      );
-
-      if (alliesInArea.length > 0) {
-        soundManager.playShield();
-      }
-
-      for (const ally of alliesInArea) {
-        const allyEff = { ...skill.alliesStatusEffect, appliedTurn: turnNumberRef.current };
-        let allyEffects = [...(ally.statusEffects || [])];
-
-        if (allyEff.type === 'shield') {
-          const hadExcessShield = allyEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
-          if (hadExcessShield) {
-            allyEff.value = Math.max(1, Math.round(allyEff.value * 0.5));
-            addFloatingNumber(ally.x, ally.y, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
-          }
-          addFloatingNumber(ally.x, ally.y, `+${allyEff.value} Escudo`, 'shield', '#38BDF8');
-          allyEffects = [
-            ...allyEffects.filter((e) => e.type !== 'excess_shield'),
-            { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-          ];
-        } else if (allyEff.type === 'buff_atk') {
-          addFloatingNumber(ally.x, ally.y, `+${allyEff.value}% Dano`, 'status', '#F97316');
-        } else if (allyEff.type === 'buff_mov') {
-          addFloatingNumber(ally.x, ally.y, `+${allyEff.value} Movimento!`, 'status', '#38BDF8');
-        }
-
-        allyEffects = [...allyEffects.filter((e) => e.type !== allyEff.type), allyEff];
-
-        updatedUnits = updatedUnits.map((u) => (u.id === ally.id ? { ...u, statusEffects: allyEffects } : u));
-      }
-    }
-
-    // All-allies shield from ATK on offensive skills (e.g. Protocolo Aegis Supremo, Carga dos Campeões)
-    if (skill?.allAlliesShieldPercentOfAtk && skill.allAlliesShieldPercentOfAtk > 0) {
-      const baseShieldVal = Math.max(1, Math.round(selectedUnit.atk * skill.allAlliesShieldPercentOfAtk));
-      soundManager.playShield();
-      updatedUnits = updatedUnits.map((u) => {
-        if (u.faction !== selectedUnit.faction || u.isDead) return u;
-        const uEffects = [...(u.statusEffects || [])];
-        const hadExcessShield = uEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
-        const finalVal = hadExcessShield ? Math.max(1, Math.round(baseShieldVal * 0.5)) : baseShieldVal;
-        addFloatingNumber(u.x, u.y, `+${finalVal} Escudo`, 'shield', '#38BDF8');
-        const nextEffs = [
-          ...uEffects.filter((e) => e.type !== 'shield' && e.type !== 'excess_shield'),
-          { type: 'shield' as const, duration: 2, value: finalVal, appliedTurn: turnNumberRef.current },
-          { type: 'excess_shield' as const, duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-        ];
-        return { ...u, statusEffects: nextEffs };
-      });
-    }
-
-    // CANHONEIRO: Detonação em Cadeia de todos os Barris de Pólvora atingidos por este ataque / AoE / colisão!
-    if (triggeredBarrelIds.size > 0) {
-      const propagateStatus: StatusEffect[] = [];
-      if (skill?.statusEffect && ['burn', 'debuff_def', 'electrified', 'silence'].includes(skill.statusEffect.type)) {
-        propagateStatus.push(skill.statusEffect);
-      }
-      if (skill?.secondaryStatusEffect && ['burn', 'debuff_def', 'electrified', 'silence'].includes(skill.secondaryStatusEffect.type)) {
-        propagateStatus.push(skill.secondaryStatusEffect);
-      }
-
-      const detRes = await detonateBarrelChain(
-        Array.from(triggeredBarrelIds),
-        updatedUnits,
-        selectedUnit,
-        {
-          triggerSkill: skill,
-          extraBonusPercent: skill?.barrelChainBonusDamagePercent || 0,
-          chainRange: skill?.barrelChainRangeOverride || DEFAULT_BARREL_CHAIN_RANGE,
-          propagateStatus,
-          propagateIgnoresShield: Boolean(skill?.ignoresShield),
-          propagateKnockback: skill?.id === 'bala_de_corrente' ? 1 : undefined,
-        }
-      );
-
-      updatedUnits = detRes.updatedUnits;
-      totalDmgDone += detRes.totalDmgDone;
-      totalKills += detRes.totalKills;
-      killedMonsterTypeIds.push(...detRes.killedMonsterTypeIds);
-      statusInflictedCount += detRes.statusInflictedCount;
-      enemiesPushedCount += detRes.enemiesPushedCount;
-    }
-
-    // CANHONEIRO: Carga Tripla (placesBarrelCount) — posiciona até N barris nas casas livres da linha após empurrar inimigos
-    if (skill?.placesBarrelCount && skill.placesBarrelCount > 0 && skill.placesBarrelVariant && resolvedHitTiles.length > 0) {
-      const freeTiles = resolvedHitTiles.filter(
-        (pt) =>
-          grid[pt.y]?.[pt.x]?.isWalkable &&
-          !updatedUnits.some((u) => !u.isDead && u.x === pt.x && u.y === pt.y)
-      );
-      const tilesToSpawn = freeTiles.slice(0, skill.placesBarrelCount);
-      if (tilesToSpawn.length > 0) {
-        const lim = enforceBarrelLimit(updatedUnits, selectedUnit.id, tilesToSpawn.length);
-        updatedUnits = lim.units;
-        for (const oldB of lim.removedBarrels) {
-          if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
-        }
-        tilesToSpawn.forEach((pt, idx) => {
-          const b = createPowderBarrelUnit(
-            selectedUnit,
-            pt.x,
-            pt.y,
-            skill.placesBarrelVariant!,
-            undefined,
-            turnNumberRef.current,
-            idx
-          );
-          updatedUnits.push(b);
-          addFloatingNumber(pt.x, pt.y, '🛢️ Barril!', 'status', '#EA580C');
+          return u;
         });
       }
-    }
 
-    // CANHONEIRO: Apocalipse de Pólvora (spawnsBarrelsAfterAoE) — deixa novos barris nas extremidades livres da cruz
-    if (skill?.spawnsBarrelsAfterAoE && skill.spawnsBarrelsAfterAoE > 0 && resolvedHitTiles.length > 0) {
-      const freeOuterTiles = resolvedHitTiles
-        .filter(
+      // Ally status effects in AoE (e.g. Solo Consagrado / Consagração)
+      if (skill?.alliesStatusEffect) {
+        const origin = { x: selectedUnit.x, y: selectedUnit.y };
+        const hitTiles = aoeRadius > 0
+          ? getAoETiles(aoeCenter, aoeRadius, grid[0].length, grid.length, skill?.aoeType || 'circle', origin)
+          : [{ x: target.x, y: target.y }];
+
+        const allyFaction = selectedUnit.faction;
+        const isSummonerSupport = selectedUnit.className === 'invocador' || skill?.id === 'furia_da_matilha' || skill?.id === 'armadura_da_fera';
+        const alliesInArea = updatedUnits.filter(
+          (u) =>
+            u.faction === allyFaction &&
+            !u.isDead &&
+            (!isSummonerSupport || u.isSummoned) &&
+            hitTiles.some((pt) => pt.x === u.x && pt.y === u.y)
+        );
+
+        if (alliesInArea.length > 0) {
+          soundManager.playShield();
+        }
+
+        for (const ally of alliesInArea) {
+          const allyEff = { ...skill.alliesStatusEffect, appliedTurn: turnNumberRef.current };
+          let allyEffects = [...(ally.statusEffects || [])];
+
+          if (allyEff.type === 'shield') {
+            const hadExcessShield = allyEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
+            if (hadExcessShield) {
+              allyEff.value = Math.max(1, Math.round(allyEff.value * 0.5));
+              addFloatingNumber(ally.x, ally.y, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
+            }
+            addFloatingNumber(ally.x, ally.y, `+${allyEff.value} Escudo`, 'shield', '#38BDF8');
+            allyEffects = [
+              ...allyEffects.filter((e) => e.type !== 'excess_shield'),
+              { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+            ];
+          } else if (allyEff.type === 'buff_atk') {
+            addFloatingNumber(ally.x, ally.y, `+${allyEff.value}% Dano`, 'status', '#F97316');
+          } else if (allyEff.type === 'buff_mov') {
+            addFloatingNumber(ally.x, ally.y, `+${allyEff.value} Movimento!`, 'status', '#38BDF8');
+          }
+
+          allyEffects = [...allyEffects.filter((e) => e.type !== allyEff.type), allyEff];
+
+          updatedUnits = updatedUnits.map((u) => (u.id === ally.id ? { ...u, statusEffects: allyEffects } : u));
+        }
+      }
+
+      // All-allies shield from ATK on offensive skills (e.g. Protocolo Aegis Supremo, Carga dos Campeões)
+      if (skill?.allAlliesShieldPercentOfAtk && skill.allAlliesShieldPercentOfAtk > 0) {
+        const baseShieldVal = Math.max(1, Math.round(selectedUnit.atk * skill.allAlliesShieldPercentOfAtk));
+        soundManager.playShield();
+        updatedUnits = updatedUnits.map((u) => {
+          if (u.faction !== selectedUnit.faction || u.isDead) return u;
+          const uEffects = [...(u.statusEffects || [])];
+          const hadExcessShield = uEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
+          const finalVal = hadExcessShield ? Math.max(1, Math.round(baseShieldVal * 0.5)) : baseShieldVal;
+          addFloatingNumber(u.x, u.y, `+${finalVal} Escudo`, 'shield', '#38BDF8');
+          const nextEffs = [
+            ...uEffects.filter((e) => e.type !== 'shield' && e.type !== 'excess_shield'),
+            { type: 'shield' as const, duration: 2, value: finalVal, appliedTurn: turnNumberRef.current },
+            { type: 'excess_shield' as const, duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+          ];
+          return { ...u, statusEffects: nextEffs };
+        });
+      }
+
+      // CANHONEIRO: Detonação em Cadeia de todos os Barris de Pólvora atingidos por este ataque / AoE / colisão!
+      if (triggeredBarrelIds.size > 0) {
+        const propagateStatus: StatusEffect[] = [];
+        if (skill?.statusEffect && ['burn', 'debuff_def', 'electrified', 'silence'].includes(skill.statusEffect.type)) {
+          propagateStatus.push(skill.statusEffect);
+        }
+        if (skill?.secondaryStatusEffect && ['burn', 'debuff_def', 'electrified', 'silence'].includes(skill.secondaryStatusEffect.type)) {
+          propagateStatus.push(skill.secondaryStatusEffect);
+        }
+
+        const detRes = await detonateBarrelChain(
+          Array.from(triggeredBarrelIds),
+          updatedUnits,
+          selectedUnit,
+          {
+            triggerSkill: skill,
+            extraBonusPercent: skill?.barrelChainBonusDamagePercent || 0,
+            chainRange: skill?.barrelChainRangeOverride || DEFAULT_BARREL_CHAIN_RANGE,
+            propagateStatus,
+            propagateIgnoresShield: Boolean(skill?.ignoresShield),
+            propagateKnockback: skill?.id === 'bala_de_corrente' ? 1 : undefined,
+          }
+        );
+
+        updatedUnits = detRes.updatedUnits;
+        totalDmgDone += detRes.totalDmgDone;
+        totalKills += detRes.totalKills;
+        killedMonsterTypeIds.push(...detRes.killedMonsterTypeIds);
+        statusInflictedCount += detRes.statusInflictedCount;
+        enemiesPushedCount += detRes.enemiesPushedCount;
+      }
+
+      // CANHONEIRO: Carga Tripla (placesBarrelCount) — posiciona até N barris nas casas livres da linha após empurrar inimigos
+      if (skill?.placesBarrelCount && skill.placesBarrelCount > 0 && skill.placesBarrelVariant && resolvedHitTiles.length > 0) {
+        const freeTiles = resolvedHitTiles.filter(
           (pt) =>
             grid[pt.y]?.[pt.x]?.isWalkable &&
             !updatedUnits.some((u) => !u.isDead && u.x === pt.x && u.y === pt.y)
-        )
-        .sort(
-          (a, b) =>
-            (Math.abs(b.x - aoeCenter.x) + Math.abs(b.y - aoeCenter.y)) -
-            (Math.abs(a.x - aoeCenter.x) + Math.abs(a.y - aoeCenter.y))
-        )
-        .slice(0, skill.spawnsBarrelsAfterAoE);
-
-      if (freeOuterTiles.length > 0) {
-        const lim = enforceBarrelLimit(updatedUnits, selectedUnit.id, freeOuterTiles.length);
-        updatedUnits = lim.units;
-        for (const oldB of lim.removedBarrels) {
-          if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+        );
+        const tilesToSpawn = freeTiles.slice(0, skill.placesBarrelCount);
+        if (tilesToSpawn.length > 0) {
+          const lim = enforceBarrelLimit(updatedUnits, selectedUnit.id, tilesToSpawn.length);
+          updatedUnits = lim.units;
+          for (const oldB of lim.removedBarrels) {
+            if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+          }
+          tilesToSpawn.forEach((pt, idx) => {
+            const b = createPowderBarrelUnit(
+              selectedUnit,
+              pt.x,
+              pt.y,
+              skill.placesBarrelVariant!,
+              undefined,
+              turnNumberRef.current,
+              idx
+            );
+            updatedUnits.push(b);
+            addFloatingNumber(pt.x, pt.y, '🛢️ Barril!', 'status', '#EA580C');
+          });
         }
-        freeOuterTiles.forEach((pt, idx) => {
-          const b = createPowderBarrelUnit(selectedUnit, pt.x, pt.y, 'standard', undefined, turnNumberRef.current, idx);
-          updatedUnits.push(b);
-          addFloatingNumber(pt.x, pt.y, '🛢️ Barril Armado!', 'status', '#F97316');
+      }
+
+      // CANHONEIRO: Apocalipse de Pólvora (spawnsBarrelsAfterAoE) — deixa novos barris nas extremidades livres da cruz
+      if (skill?.spawnsBarrelsAfterAoE && skill.spawnsBarrelsAfterAoE > 0 && resolvedHitTiles.length > 0) {
+        const freeOuterTiles = resolvedHitTiles
+          .filter(
+            (pt) =>
+              grid[pt.y]?.[pt.x]?.isWalkable &&
+              !updatedUnits.some((u) => !u.isDead && u.x === pt.x && u.y === pt.y)
+          )
+          .sort(
+            (a, b) =>
+              (Math.abs(b.x - aoeCenter.x) + Math.abs(b.y - aoeCenter.y)) -
+              (Math.abs(a.x - aoeCenter.x) + Math.abs(a.y - aoeCenter.y))
+          )
+          .slice(0, skill.spawnsBarrelsAfterAoE);
+
+        if (freeOuterTiles.length > 0) {
+          const lim = enforceBarrelLimit(updatedUnits, selectedUnit.id, freeOuterTiles.length);
+          updatedUnits = lim.units;
+          for (const oldB of lim.removedBarrels) {
+            if (boardRef.current) boardRef.current.playDeathAnimation(oldB.id);
+          }
+          freeOuterTiles.forEach((pt, idx) => {
+            const b = createPowderBarrelUnit(selectedUnit, pt.x, pt.y, 'standard', undefined, turnNumberRef.current, idx);
+            updatedUnits.push(b);
+            addFloatingNumber(pt.x, pt.y, '🛢️ Barril Armado!', 'status', '#F97316');
+          });
+        }
+      }
+
+      // Escudo global em todos os aliados para habilidades ofensivas com allAlliesShieldPercentOfAtk (ex: Carga dos Campeões)
+      if (skill?.allAlliesShieldPercentOfAtk && skill.allAlliesShieldPercentOfAtk > 0) {
+        const globalShieldVal = Math.max(1, Math.round(selectedUnit.atk * skill.allAlliesShieldPercentOfAtk));
+        soundManager.playShield();
+        updatedUnits = updatedUnits.map((u) => {
+          if (u.faction === selectedUnit.faction && !u.isDead && !isPowderBarrelUnit(u)) {
+            let nextEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
+            nextEffs.push({ type: 'shield', duration: 2, value: globalShieldVal, appliedTurn: turnNumberRef.current });
+            if (skill.id === 'carga_dos_campeoes') {
+              nextEffs = nextEffs.filter((e) => e.type !== 'buff_atk');
+              nextEffs.push({ type: 'buff_atk', duration: 2, value: 15, appliedTurn: turnNumberRef.current });
+              addFloatingNumber(u.x, u.y, `🛡️ +${globalShieldVal} Escudo & +15% ATK!`, 'shield', '#38BDF8');
+            } else {
+              addFloatingNumber(u.x, u.y, `🛡️ +${globalShieldVal} Escudo`, 'shield', '#38BDF8');
+            }
+            return { ...u, statusEffects: nextEffs };
+          }
+          return u;
         });
       }
-    }
 
-    // Escudo global em todos os aliados para habilidades ofensivas com allAlliesShieldPercentOfAtk (ex: Carga dos Campeões)
-    if (skill?.allAlliesShieldPercentOfAtk && skill.allAlliesShieldPercentOfAtk > 0) {
-      const globalShieldVal = Math.max(1, Math.round(selectedUnit.atk * skill.allAlliesShieldPercentOfAtk));
-      soundManager.playShield();
-      updatedUnits = updatedUnits.map((u) => {
-        if (u.faction === selectedUnit.faction && !u.isDead && !isPowderBarrelUnit(u)) {
-          let nextEffs = (u.statusEffects || []).filter((e) => e.type !== 'shield');
-          nextEffs.push({ type: 'shield', duration: 2, value: globalShieldVal, appliedTurn: turnNumberRef.current });
-          if (skill.id === 'carga_dos_campeoes') {
-            nextEffs = nextEffs.filter((e) => e.type !== 'buff_atk');
-            nextEffs.push({ type: 'buff_atk', duration: 2, value: 15, appliedTurn: turnNumberRef.current });
-            addFloatingNumber(u.x, u.y, `🛡️ +${globalShieldVal} Escudo & +15% ATK!`, 'shield', '#38BDF8');
+      // Retrieve attacker's updated state from the loop (in case attacker healed or shielded themselves)
+      const attackerAfterLoop = updatedUnits.find((u) => u.id === selectedUnit.id);
+      let finalAttackerHp = attackerAfterLoop ? attackerAfterLoop.currentHp : currentAttackerHp;
+      let finalAttackerEffects = attackerAfterLoop ? attackerAfterLoop.statusEffects : attackerEffects;
+      if (wasInvisible) {
+        finalAttackerEffects = finalAttackerEffects.filter((e) => e.type !== 'invisible');
+      }
+
+      // LIFESTEAL & AUTO-CURA DA HABILIDADE (Golpe Sagrado: 30%, Dreno de Vida, Alquimia Vampírica, etc.)
+      const isGolpeSagrado = skill?.id === 'golpe_sagrado' || skill?.id?.startsWith('golpe_sagrado');
+      const lifestealPct =
+        (selectedUnit.lineageLifestealPercent || 0) +
+        (!skill ? alchemistLifesteal : 0) +
+        (skill?.lifestealPercent ??
+          (skill?.id === 'dreno_de_vida' || skill?.id === 'dreno_de_seiva'
+            ? 100
+            : isGolpeSagrado
+              ? 30
+              : 0));
+
+      if ((lifestealPct > 0 || isGolpeSagrado) && (totalDmgDone > 0 || isGolpeSagrado)) {
+        const attackerTileForHeal = gridRef.current?.[finalAttackerY]?.[finalAttackerX];
+        const isAttackerKernelNull = Boolean(attackerTileForHeal?.kernelNullTurns && attackerTileForHeal.kernelNullTurns > 0);
+        const isAttackerAntiHealed = Boolean(attackerTileForHeal?.antiHealPermanent) || isAttackerKernelNull;
+        if (isAttackerAntiHealed) {
+          addFloatingNumber(
+            finalAttackerX,
+            finalAttackerY,
+            isAttackerKernelNull ? '🚫 Dreno Bloqueado (Zona Nula BSOD)!' : '🚫 Dreno Bloqueado (Solo Amaldiçoado)!',
+            'status',
+            isAttackerKernelNull ? '#38BDF8' : '#A855F7'
+          );
+        } else {
+          const hadExcessHeal = finalAttackerEffects.some((e) => e.type === 'excess_heal' && e.duration > 0);
+          let healAmt = isGolpeSagrado
+            ? Math.max(1, Math.round(selectedUnit.mag * 0.3), Math.round(totalDmgDone * 0.3))
+            : Math.max(1, Math.round(totalDmgDone * (lifestealPct / 100)));
+
+          if (hadExcessHeal) {
+            healAmt = Math.max(1, Math.round(healAmt * 0.5));
+            addFloatingNumber(finalAttackerX, finalAttackerY, 'Cura excessiva (-50%)!', 'status', '#FACC15');
           } else {
-            addFloatingNumber(u.x, u.y, `🛡️ +${globalShieldVal} Escudo`, 'shield', '#38BDF8');
+            addFloatingNumber(finalAttackerX, finalAttackerY, 'Cura excessiva aplicada!', 'status', '#F59E0B');
           }
-          return { ...u, statusEffects: nextEffs };
+
+          const newHp = Math.min(selectedUnit.maxHp, finalAttackerHp + healAmt);
+          const actualHealed = newHp - finalAttackerHp;
+          if (actualHealed > 0) {
+            finalAttackerHp = newHp;
+            const tag = isGolpeSagrado ? 'Cura Sagrada' : (!skill && alchemistLifesteal > 0 ? 'Alquimia Vampírica' : 'Dreno');
+            addFloatingNumber(finalAttackerX, finalAttackerY, `+${actualHealed} (${tag})`, 'healing', '#56E59A');
+            soundManager.playHeal();
+          } else {
+            // Feedback visual imediato mesmo com vida cheia para confirmar a ativação da cura
+            addFloatingNumber(finalAttackerX, finalAttackerY, '+0 (Vida Máxima)', 'healing', '#56E59A');
+            soundManager.playHeal();
+          }
+
+          finalAttackerEffects = [
+            ...finalAttackerEffects.filter((e) => e.type !== 'excess_heal'),
+            { type: 'excess_heal', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+          ];
         }
-        return u;
-      });
-    }
-
-    // Retrieve attacker's updated state from the loop (in case attacker healed or shielded themselves)
-    const attackerAfterLoop = updatedUnits.find((u) => u.id === selectedUnit.id);
-    let finalAttackerHp = attackerAfterLoop ? attackerAfterLoop.currentHp : currentAttackerHp;
-    let finalAttackerEffects = attackerAfterLoop ? attackerAfterLoop.statusEffects : attackerEffects;
-    if (wasInvisible) {
-      finalAttackerEffects = finalAttackerEffects.filter((e) => e.type !== 'invisible');
-    }
-
-    // LIFESTEAL & AUTO-CURA DA HABILIDADE (Golpe Sagrado: 30%, Dreno de Vida, Alquimia Vampírica, etc.)
-    const isGolpeSagrado = skill?.id === 'golpe_sagrado' || skill?.id?.startsWith('golpe_sagrado');
-    const lifestealPct =
-      (selectedUnit.lineageLifestealPercent || 0) +
-      (!skill ? alchemistLifesteal : 0) +
-      (skill?.lifestealPercent ??
-        (skill?.id === 'dreno_de_vida' || skill?.id === 'dreno_de_seiva'
-          ? 100
-          : isGolpeSagrado
-          ? 30
-          : 0));
-
-    if ((lifestealPct > 0 || isGolpeSagrado) && (totalDmgDone > 0 || isGolpeSagrado)) {
-      const attackerTileForHeal = gridRef.current?.[finalAttackerY]?.[finalAttackerX];
-      const isAttackerKernelNull = Boolean(attackerTileForHeal?.kernelNullTurns && attackerTileForHeal.kernelNullTurns > 0);
-      const isAttackerAntiHealed = Boolean(attackerTileForHeal?.antiHealPermanent) || isAttackerKernelNull;
-      if (isAttackerAntiHealed) {
-        addFloatingNumber(
-          finalAttackerX,
-          finalAttackerY,
-          isAttackerKernelNull ? '🚫 Dreno Bloqueado (Zona Nula BSOD)!' : '🚫 Dreno Bloqueado (Solo Amaldiçoado)!',
-          'status',
-          isAttackerKernelNull ? '#38BDF8' : '#A855F7'
-        );
-      } else {
-        const hadExcessHeal = finalAttackerEffects.some((e) => e.type === 'excess_heal' && e.duration > 0);
-        let healAmt = isGolpeSagrado
-          ? Math.max(1, Math.round(selectedUnit.mag * 0.3), Math.round(totalDmgDone * 0.3))
-          : Math.max(1, Math.round(totalDmgDone * (lifestealPct / 100)));
-
-        if (hadExcessHeal) {
-          healAmt = Math.max(1, Math.round(healAmt * 0.5));
-          addFloatingNumber(finalAttackerX, finalAttackerY, 'Cura excessiva (-50%)!', 'status', '#FACC15');
-        } else {
-          addFloatingNumber(finalAttackerX, finalAttackerY, 'Cura excessiva aplicada!', 'status', '#F59E0B');
-        }
-
-        const newHp = Math.min(selectedUnit.maxHp, finalAttackerHp + healAmt);
-        const actualHealed = newHp - finalAttackerHp;
-        if (actualHealed > 0) {
-          finalAttackerHp = newHp;
-          const tag = isGolpeSagrado ? 'Cura Sagrada' : (!skill && alchemistLifesteal > 0 ? 'Alquimia Vampírica' : 'Dreno');
-          addFloatingNumber(finalAttackerX, finalAttackerY, `+${actualHealed} (${tag})`, 'healing', '#56E59A');
-          soundManager.playHeal();
-        } else {
-          // Feedback visual imediato mesmo com vida cheia para confirmar a ativação da cura
-          addFloatingNumber(finalAttackerX, finalAttackerY, '+0 (Vida Máxima)', 'healing', '#56E59A');
-          soundManager.playHeal();
-        }
-
-        finalAttackerEffects = [
-          ...finalAttackerEffects.filter((e) => e.type !== 'excess_heal'),
-          { type: 'excess_heal', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-        ];
       }
-    }
 
-    // Shield from damage dealt (e.g. Golpe de Luz Condensada do Cavaleiro Mágico)
-    if (skill?.shieldFromDamagePercent && totalDmgDone > 0) {
-      let shieldVal = Math.max(1, Math.round(totalDmgDone * (skill.shieldFromDamagePercent / 100)));
-      const hadExcessShield = finalAttackerEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
-      if (hadExcessShield) {
-        shieldVal = Math.max(1, Math.round(shieldVal * 0.5));
-        addFloatingNumber(finalAttackerX, finalAttackerY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
-      }
-      soundManager.playShield();
-      addFloatingNumber(finalAttackerX, finalAttackerY, `+${shieldVal} Escudo (Luz Condensada)`, 'shield', '#38BDF8');
-
-      const currentShield = finalAttackerEffects.find((e) => e.type === 'shield')?.value || 0;
-      finalAttackerEffects = [
-        ...finalAttackerEffects.filter((e) => e.type !== 'shield'),
-        { type: 'shield', duration: 2, value: currentShield + shieldVal, appliedTurn: turnNumberRef.current },
-      ];
-      finalAttackerEffects = [
-        ...finalAttackerEffects.filter((e) => e.type !== 'excess_shield'),
-        { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
-      ];
-    }
-
-    // Repositioning / movement after skill (Canto da Cavalaria / Recuo Tático / Recuo da Lança)
-    const canMoveAgain =
-      Boolean(skill?.grantsCantoMove) ||
-      skill?.id === 'recuo_tatico' ||
-      skill?.id?.startsWith('recuo_tatico') ||
-      skill?.id === 'recuo_da_lanca' ||
-      skill?.id?.startsWith('recuo_da_lanca');
-    if (canMoveAgain) {
-      addFloatingNumber(
-        finalAttackerX,
-        finalAttackerY,
-        skill?.grantsCantoMove ? '🐎 Canto da Cavalaria: Mova-se novamente!' : 'Recuo Disponível!',
-        'status',
-        '#60A5FA'
-      );
-    }
-
-    // Caster Status Effect (e.g. self-shield, stealth, or buff on attack)
-    const applyCasterEffect = (cEffToApply?: StatusEffect) => {
-      if (!cEffToApply) return;
-      const cEff = { ...cEffToApply, appliedTurn: turnNumberRef.current };
-      if (cEff.type === 'shield') {
-        const scalingBonus = selectedUnit.lineageHealShieldFlatScalingBonus || 0;
-        if (skill?.shieldPercentOfMaxHp) {
-          cEff.value = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp + scalingBonus)));
-        } else if (skill?.shieldPercentOfMag) {
-          cEff.value = Math.max(1, Math.round(selectedUnit.mag * (skill.shieldPercentOfMag + scalingBonus)));
-        } else if (skill?.shieldPercentOfAtk) {
-          cEff.value = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk + scalingBonus)));
-        }
-        if (selectedUnit.lineageShieldReflectRatio) {
-          cEff.reflectRatio = Math.max(cEff.reflectRatio || 0, selectedUnit.lineageShieldReflectRatio);
-        }
+      // Shield from damage dealt (e.g. Golpe de Luz Condensada do Cavaleiro Mágico)
+      if (skill?.shieldFromDamagePercent && totalDmgDone > 0) {
+        let shieldVal = Math.max(1, Math.round(totalDmgDone * (skill.shieldFromDamagePercent / 100)));
         const hadExcessShield = finalAttackerEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
         if (hadExcessShield) {
-          cEff.value = Math.max(1, Math.round(cEff.value * 0.5));
+          shieldVal = Math.max(1, Math.round(shieldVal * 0.5));
           addFloatingNumber(finalAttackerX, finalAttackerY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
         }
         soundManager.playShield();
-        if (cEff.reflectRatio) {
-          addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value} Escudo Espinhoso (${Math.round(cEff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
-        } else {
-          addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value} Escudo`, 'shield', '#38BDF8');
-        }
+        addFloatingNumber(finalAttackerX, finalAttackerY, `+${shieldVal} Escudo (Luz Condensada)`, 'shield', '#38BDF8');
+
+        const currentShield = finalAttackerEffects.find((e) => e.type === 'shield')?.value || 0;
+        finalAttackerEffects = [
+          ...finalAttackerEffects.filter((e) => e.type !== 'shield'),
+          { type: 'shield', duration: 2, value: currentShield + shieldVal, appliedTurn: turnNumberRef.current },
+        ];
         finalAttackerEffects = [
           ...finalAttackerEffects.filter((e) => e.type !== 'excess_shield'),
           { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
         ];
-      } else if (cEff.type === 'buff_atk') {
-        addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value}% Dano`, 'status', '#F97316');
-      } else if (cEff.type === 'buff_mov') {
-        addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value} Movimento!`, 'status', '#38BDF8');
-      } else if (cEff.type === 'invisible') {
-        addFloatingNumber(finalAttackerX, finalAttackerY, 'Invisível!', 'status', '#8B5CF6');
-      } else if (cEff.type === 'taunt') {
-        addFloatingNumber(finalAttackerX, finalAttackerY, 'Provocando Inimigos!', 'status', '#EF4444');
       }
-      finalAttackerEffects = [...finalAttackerEffects.filter((e) => e.type !== cEff.type), cEff];
-    };
 
-    if (skill?.casterStatusEffect) {
-      applyCasterEffect(skill.casterStatusEffect);
-    }
-    if (skill?.secondaryCasterStatusEffect) {
-      applyCasterEffect(skill.secondaryCasterStatusEffect);
-    }
-    for (const rCasterEff of reactionCasterEffects) {
-      applyCasterEffect(rCasterEff);
-    }
+      // Repositioning / movement after skill (Canto da Cavalaria / Recuo Tático / Recuo da Lança)
+      const canMoveAgain =
+        Boolean(skill?.grantsCantoMove) ||
+        skill?.id === 'recuo_tatico' ||
+        skill?.id?.startsWith('recuo_tatico') ||
+        skill?.id === 'recuo_da_lanca' ||
+        skill?.id?.startsWith('recuo_da_lanca');
+      if (canMoveAgain) {
+        addFloatingNumber(
+          finalAttackerX,
+          finalAttackerY,
+          skill?.grantsCantoMove ? '🐎 Canto da Cavalaria: Mova-se novamente!' : 'Recuo Disponível!',
+          'status',
+          '#60A5FA'
+        );
+      }
 
-    // ACTION RESET MECHANIC ON KILL: Carrasco do Vazio or any skill with resetsActionOnKill
-    const isExecutionKill =
-      (skill?.resetsActionOnKill ||
-        skill?.id === 'decapitacao_do_vazio' ||
-        skill?.id?.startsWith('decapitacao_do_vazio') ||
-        skill?.id === 'avanco_dimensional' ||
-        skill?.id?.startsWith('avanco_dimensional')) &&
-      totalKills > 0;
+      // Caster Status Effect (e.g. self-shield, stealth, or buff on attack)
+      const applyCasterEffect = (cEffToApply?: StatusEffect) => {
+        if (!cEffToApply) return;
+        const cEff = { ...cEffToApply, appliedTurn: turnNumberRef.current };
+        if (cEff.type === 'shield') {
+          const scalingBonus = selectedUnit.lineageHealShieldFlatScalingBonus || 0;
+          if (skill?.shieldPercentOfMaxHp) {
+            cEff.value = Math.max(1, Math.round(selectedUnit.maxHp * (skill.shieldPercentOfMaxHp + scalingBonus)));
+          } else if (skill?.shieldPercentOfMag) {
+            cEff.value = Math.max(1, Math.round(selectedUnit.mag * (skill.shieldPercentOfMag + scalingBonus)));
+          } else if (skill?.shieldPercentOfAtk) {
+            cEff.value = Math.max(1, Math.round(selectedUnit.atk * (skill.shieldPercentOfAtk + scalingBonus)));
+          }
+          if (selectedUnit.lineageShieldReflectRatio) {
+            cEff.reflectRatio = Math.max(cEff.reflectRatio || 0, selectedUnit.lineageShieldReflectRatio);
+          }
+          const hadExcessShield = finalAttackerEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
+          if (hadExcessShield) {
+            cEff.value = Math.max(1, Math.round(cEff.value * 0.5));
+            addFloatingNumber(finalAttackerX, finalAttackerY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
+          }
+          soundManager.playShield();
+          if (cEff.reflectRatio) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value} Escudo Espinhoso (${Math.round(cEff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
+          } else {
+            addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value} Escudo`, 'shield', '#38BDF8');
+          }
+          finalAttackerEffects = [
+            ...finalAttackerEffects.filter((e) => e.type !== 'excess_shield'),
+            { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+          ];
+        } else if (cEff.type === 'buff_atk') {
+          addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value}% Dano`, 'status', '#F97316');
+        } else if (cEff.type === 'buff_mov') {
+          addFloatingNumber(finalAttackerX, finalAttackerY, `+${cEff.value} Movimento!`, 'status', '#38BDF8');
+        } else if (cEff.type === 'invisible') {
+          addFloatingNumber(finalAttackerX, finalAttackerY, 'Invisível!', 'status', '#8B5CF6');
+        } else if (cEff.type === 'taunt') {
+          addFloatingNumber(finalAttackerX, finalAttackerY, 'Provocando Inimigos!', 'status', '#EF4444');
+        }
+        finalAttackerEffects = [...finalAttackerEffects.filter((e) => e.type !== cEff.type), cEff];
+      };
 
-    if (isExecutionKill) {
-      soundManager.playUpgrade();
-      addFloatingNumber(finalAttackerX, finalAttackerY, 'EXECUÇÃO! +1 AÇÃO!', 'status', '#C77DFF');
-    }
+      if (skill?.casterStatusEffect) {
+        applyCasterEffect(skill.casterStatusEffect);
+      }
+      if (skill?.secondaryCasterStatusEffect) {
+        applyCasterEffect(skill.secondaryCasterStatusEffect);
+      }
+      for (const rCasterEff of reactionCasterEffects) {
+        applyCasterEffect(rCasterEff);
+      }
+
+      // ACTION RESET MECHANIC ON KILL: Carrasco do Vazio or any skill with resetsActionOnKill
+      const isExecutionKill =
+        (skill?.resetsActionOnKill ||
+          skill?.id === 'decapitacao_do_vazio' ||
+          skill?.id?.startsWith('decapitacao_do_vazio') ||
+          skill?.id === 'avanco_dimensional' ||
+          skill?.id?.startsWith('avanco_dimensional')) &&
+        totalKills > 0;
+
+      if (isExecutionKill) {
+        soundManager.playUpgrade();
+        addFloatingNumber(finalAttackerX, finalAttackerY, 'EXECUÇÃO! +1 AÇÃO!', 'status', '#C77DFF');
+      }
 
       // Dança da Morte: regenera vida ao abater alvos (sem ação extra)
       if (skill?.id === 'danca_da_morte' && totalKills > 0) {
@@ -8738,440 +8738,440 @@ export function App() {
         addFloatingNumber(finalAttackerX, finalAttackerY, `+${healAmt} HP (Dança da Morte)`, 'healing', '#56E59A');
       }
 
-    // CEIFADOR ON-KILL REWARDS (Mais Ouro, Escudo de Almas, Invisibilidade & Pets):
-    const isCeifador = selectedUnit.className === 'ceifador';
-    if (totalKills > 0 && isCeifador) {
-      soundManager.playUpgrade();
-      const killGold = 75 * totalKills;
-      setProgress((prev) => {
-        const updatedGold = (prev.gold || 0) + killGold;
-        const currentAdv = prev.activeAdventure;
-        const updatedAdv = currentAdv
-          ? { ...currentAdv, goldEarnedInRun: (currentAdv.goldEarnedInRun || 0) + killGold }
-          : currentAdv;
-        return { ...prev, gold: updatedGold, activeAdventure: updatedAdv };
-      });
-      addFloatingNumber(finalAttackerX, finalAttackerY, `+${killGold} 🪙 Ouro Ceifado!`, 'status', '#F59E0B');
-
-      const soulShieldVal = Math.max(30, Math.round(selectedUnit.maxHp * 0.25));
-      finalAttackerEffects = [
-        ...finalAttackerEffects.filter((e) => e.type !== 'shield'),
-        { type: 'shield', duration: 2, value: soulShieldVal, appliedTurn: turnNumberRef.current },
-      ];
-      addFloatingNumber(finalAttackerX, finalAttackerY, `+${soulShieldVal} Escudo de Almas!`, 'shield', '#38BDF8');
-
-
-      const eggDropBonusChance = 0.15 * totalKills;
-      if (Math.random() < eggDropBonusChance) {
+      // CEIFADOR ON-KILL REWARDS (Mais Ouro, Escudo de Almas, Invisibilidade & Pets):
+      const isCeifador = selectedUnit.className === 'ceifador';
+      if (totalKills > 0 && isCeifador) {
+        soundManager.playUpgrade();
+        const killGold = 75 * totalKills;
         setProgress((prev) => {
-          if ((prev.eggs || []).length < MAX_EGGS_LIMIT) {
-            const egg = createNewEgg();
-            addFloatingNumber(finalAttackerX, finalAttackerY, '🥚 Alma Cristalizada (Ovo)!', 'status', '#10B981');
-            return { ...prev, eggs: [...(prev.eggs || []), egg] };
-          }
-          return prev;
+          const updatedGold = (prev.gold || 0) + killGold;
+          const currentAdv = prev.activeAdventure;
+          const updatedAdv = currentAdv
+            ? { ...currentAdv, goldEarnedInRun: (currentAdv.goldEarnedInRun || 0) + killGold }
+            : currentAdv;
+          return { ...prev, gold: updatedGold, activeAdventure: updatedAdv };
         });
+        addFloatingNumber(finalAttackerX, finalAttackerY, `+${killGold} 🪙 Ouro Ceifado!`, 'status', '#F59E0B');
+
+        const soulShieldVal = Math.max(30, Math.round(selectedUnit.maxHp * 0.25));
+        finalAttackerEffects = [
+          ...finalAttackerEffects.filter((e) => e.type !== 'shield'),
+          { type: 'shield', duration: 2, value: soulShieldVal, appliedTurn: turnNumberRef.current },
+        ];
+        addFloatingNumber(finalAttackerX, finalAttackerY, `+${soulShieldVal} Escudo de Almas!`, 'shield', '#38BDF8');
+
+
+        const eggDropBonusChance = 0.15 * totalKills;
+        if (Math.random() < eggDropBonusChance) {
+          setProgress((prev) => {
+            if ((prev.eggs || []).length < MAX_EGGS_LIMIT) {
+              const egg = createNewEgg();
+              addFloatingNumber(finalAttackerX, finalAttackerY, '🥚 Alma Cristalizada (Ovo)!', 'status', '#10B981');
+              return { ...prev, eggs: [...(prev.eggs || []), egg] };
+            }
+            return prev;
+          });
+        }
       }
-    }
 
-    // STEALTH ON KILL MECHANIC: e.g. Golpe de Execução do Assassino
-    const isStealthOnKill =
-      (skill?.stealthOnKill || skill?.id === 'execucao' || skill?.id?.startsWith('execucao')) &&
-      totalKills > 0;
+      // STEALTH ON KILL MECHANIC: e.g. Golpe de Execução do Assassino
+      const isStealthOnKill =
+        (skill?.stealthOnKill || skill?.id === 'execucao' || skill?.id?.startsWith('execucao')) &&
+        totalKills > 0;
 
-    if (isStealthOnKill) {
-      soundManager.playUpgrade();
-      addFloatingNumber(finalAttackerX, finalAttackerY, 'Invisível (Execução)!', 'status', '#8B5CF6');
-      finalAttackerEffects = [
-        ...finalAttackerEffects.filter((e) => e.type !== 'invisible'),
-        { type: 'invisible', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-      ];
-    }
-
-    const isArcanoMundoSelfTurn = skill?.id === 'arcano_o_mundo';
-    if (isArcanoMundoSelfTurn) {
-      soundManager.playUpgrade();
-      addFloatingNumber(finalAttackerX, finalAttackerY, '🃏 O Mundo! +1 Turno!', 'status', '#A855F7');
-    }
-
-    updatedUnits = updatedUnits.map((u) => {
-      if (u.id === selectedUnit.id) {
-        const isKitsuneEligible =
-          skill &&
-          Boolean(u.lineageKitsuneFreeSkillReset) &&
-          !u.hasUsedKitsuneReset &&
-          skill.statusEffect?.type !== 'stun' &&
-          skill.secondaryStatusEffect?.type !== 'stun' &&
-          skill.id !== 'golpe_atordoante';
-
-        if (isKitsuneEligible) {
-          addFloatingNumber(finalAttackerX, finalAttackerY, '🦊 Astúcia da Kitsune (Cooldown Restaurado)!', 'status', '#F472B6');
-        }
-
-        const reduceAllCooldownsBy =
-          totalKills > 0 && skill?.reducesAllCooldownsOnKill ? skill.reducesAllCooldownsOnKill : 0;
-        if (reduceAllCooldownsBy > 0) {
-          addFloatingNumber(finalAttackerX, finalAttackerY, `⏳ Abate! -${reduceAllCooldownsBy} Cooldown em Todas!`, 'status', '#FBBF24');
-        }
-        if (reactionCooldownReduction > 0) {
-          addFloatingNumber(finalAttackerX, finalAttackerY, `⚡❄️ Supercondutor (-${reactionCooldownReduction}T Cooldown)!`, 'status', '#FACC15');
-        }
-        const totalOtherCooldownReduction = Math.max(reduceAllCooldownsBy, reactionCooldownReduction);
-
-        const isLayingRubras = skill?.id === 'lagrimas_rubras' || Boolean(skill?.requiredSkillUses && skill.requiredSkillUses > 0);
-        const nextSkillUsesCount = isLayingRubras
-          ? 0
-          : (u.skillUsesCount || 0) + (skill ? 1 : 0);
-
-        const updatedSkills = u.skills.map((s) => {
-          if (s.requiredSkillUses && s.requiredSkillUses > 0) {
-            return {
-              ...s,
-              currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount),
-              lastUsedTurn: skill && s.id === skill.id ? turnNumberRef.current : s.lastUsedTurn,
-            };
-          }
-          if (skill && s.id === skill.id) {
-            if (isExecutionKill && (skill.resetsCooldownOnKill || skill.id === 'avanco_dimensional')) {
-              return { ...s, currentCooldown: 0 };
-            }
-            if (isKitsuneEligible) {
-              return { ...s, currentCooldown: 0, lastUsedTurn: turnNumberRef.current };
-            }
-            return {
-              ...s,
-              currentCooldown: Math.max(0, s.cooldownMax - reduceAllCooldownsBy),
-              lastUsedTurn: turnNumberRef.current,
-            };
-          }
-          if (totalOtherCooldownReduction > 0) {
-            return {
-              ...s,
-              currentCooldown: Math.max(0, s.currentCooldown - totalOtherCooldownReduction),
-            };
-          }
-          return s;
-        });
-
-        const isBetaExtraTurn = skill?.id === 'passo_acelerado_beta' || skill?.id === 'primeira_bala_aleph';
-        if (isBetaExtraTurn) {
-          addFloatingNumber(finalAttackerX, finalAttackerY, '⏱️ Passo Acelerado: Ação Extra Concedida!', 'status', '#DC2626');
-          soundManager.playUpgrade();
-        }
-
-        // Shinobi da Ruptura: atualização do Medidor de 0 FPS & controle do Overclock 0 FPS
-        let nextAttackGlitchMeter = u.glitchMeter || 0;
-        let nextAttackOverclockLeft = u.overclockActionsLeft || 0;
-        let nextAttackOverclockMarks = Array.from(overclockMarksMap.values());
-        let grantsShinobiAttackExtraTurn = false;
-        let triggeredShinobiZeroFpsAttack = false;
-        let shouldDetonateOverclockNow = false;
-
-        if (shinobiAttackState.isShinobi) {
-          if (shinobiAttackState.isOverclockActive) {
-            nextAttackOverclockLeft = Math.max(0, nextAttackOverclockLeft - 1);
-            if (nextAttackOverclockLeft > 0) {
-              grantsShinobiAttackExtraTurn = true;
-              addFloatingNumber(
-                finalAttackerX,
-                finalAttackerY,
-                `⚡ OVERCLOCK 0 FPS (${nextAttackOverclockLeft} ação restante)!`,
-                'status',
-                '#22D3EE'
-              );
-            } else {
-              shouldDetonateOverclockNow = nextAttackOverclockMarks.length > 0;
-              nextAttackGlitchMeter = 0;
-            }
-          } else if (isShinobiAwakenedAttackSkill) {
-            nextAttackGlitchMeter = 0;
-            if (skill?.id === 'execucao_404' && totalKills > 0) {
-              nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + 30);
-              addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ +30% Glitch (Execução 404 Awakened)!', 'status', '#EC4899');
-            } else if (skill?.id === 'apocalipse_do_codigo' && totalKills > 0) {
-              const refund = Math.min(100, totalKills * 25);
-              nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + refund);
-              addFloatingNumber(finalAttackerX, finalAttackerY, `⚡ +${refund}% Glitch (Kernel Awakened)!`, 'status', '#EC4899');
-            }
-          } else {
-            const gain = getShinobiSkillGlitchGain(skill);
-            const res = addShinobiGlitch(nextAttackGlitchMeter, gain);
-            nextAttackGlitchMeter = res.nextMeter;
-            if (res.hitZeroFps) {
-              soundManager.playUpgrade();
-              const existingDodge = finalAttackerEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
-              if (!existingDodge) {
-                finalAttackerEffects = [
-                  ...finalAttackerEffects.filter((e) => e.type !== 'dodge_counter'),
-                  { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
-                ];
-              }
-              if (u.glitchZeroFpsTriggeredTurn !== turnNumberRef.current) {
-                grantsShinobiAttackExtraTurn = true;
-                triggeredShinobiZeroFpsAttack = true;
-                addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ 0 FPS ATINGIDO! +1 Ação Extra & Skill AWAKENED!', 'status', '#EC4899');
-              } else {
-                addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ 0 FPS ATINGIDO! Próxima Skill AWAKENED!', 'status', '#EC4899');
-              }
-            } else if (gain > 0 && nextAttackGlitchMeter > (u.glitchMeter || 0)) {
-              addFloatingNumber(finalAttackerX, finalAttackerY, `⚡ +${gain}% Glitch (${nextAttackGlitchMeter}%)`, 'status', '#22D3EE');
-            }
-          }
-        }
-
-        const grantsAttackerExtraTurn = isExecutionKill || isArcanoMundoSelfTurn || isBetaExtraTurn || grantsShinobiAttackExtraTurn;
-        if (shouldDetonateOverclockNow) {
-          overclockDetonationPending = true;
-          overclockDetonationMarksSnapshot = [...nextAttackOverclockMarks];
-          nextAttackOverclockMarks = [];
-        }
-        if (grantsShinobiAttackExtraTurn) {
-          keepShinobiSelectedForExtraTurn = true;
-        }
-        const isNefalimExtra =
-          !grantsAttackerExtraTurn &&
-          Boolean(u.lineageExtraAttackEveryTurn) &&
-          !u.nefalimExtraAttackUsed;
-
-        if (isNefalimExtra) {
-          addFloatingNumber(
-            finalAttackerX,
-            finalAttackerY,
-            skill ? '⚔️ Ataque Básico Adicional (Nefalim)!' : '⚔️ Ação Adicional (Nefalim)!',
-            'status',
-            '#F59E0B'
-          );
-        }
-
-        return {
-          ...u,
-          x: finalAttackerX,
-          y: finalAttackerY,
-          currentHp: finalAttackerHp,
-          hasMoved: grantsAttackerExtraTurn ? false : (canMoveAgain ? false : u.hasMoved),
-          hasAttacked: grantsAttackerExtraTurn ? false : (isNefalimExtra ? false : true),
-          nefalimExtraAttackUsed: grantsAttackerExtraTurn
-            ? u.nefalimExtraAttackUsed
-            : isNefalimExtra
-            ? true
-            : u.nefalimExtraAttackUsed,
-          nefalimSkillUsedThisTurn: grantsAttackerExtraTurn
-            ? false
-            : Boolean(u.nefalimSkillUsedThisTurn || skill),
-          centaurMovedTilesThisTurn: 0,
-          cavalryMomentumTiles: 0,
-          glitchMeter: shinobiAttackState.isShinobi ? nextAttackGlitchMeter : u.glitchMeter,
-          overclockActionsLeft: shinobiAttackState.isShinobi ? nextAttackOverclockLeft : u.overclockActionsLeft,
-          overclockStoredMarks: shinobiAttackState.isShinobi ? nextAttackOverclockMarks : u.overclockStoredMarks,
-          glitchZeroFpsTriggeredTurn: triggeredShinobiZeroFpsAttack ? turnNumberRef.current : u.glitchZeroFpsTriggeredTurn,
-          hasUsedKitsuneReset: isKitsuneEligible ? true : u.hasUsedKitsuneReset,
-          skills: updatedSkills,
-          statusEffects: finalAttackerEffects,
-          alchemistMixtures: !skill ? consumeAlchemistMixturesAttack(u.alchemistMixtures) : u.alchemistMixtures,
-          damageDealt: u.damageDealt + totalDmgDone,
-          kills: u.kills + totalKills,
-          skillUsesCount: nextSkillUsesCount,
-        };
+      if (isStealthOnKill) {
+        soundManager.playUpgrade();
+        addFloatingNumber(finalAttackerX, finalAttackerY, 'Invisível (Execução)!', 'status', '#8B5CF6');
+        finalAttackerEffects = [
+          ...finalAttackerEffects.filter((e) => e.type !== 'invisible'),
+          { type: 'invisible', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+        ];
       }
-      return u;
-    });
 
-    if (selectedUnit.faction === 'player' && !isTrainingMode) {
-      setProgress((prev) => {
-        let p = prev;
-        if (totalDmgDone > 0) {
-          p = incrementClassStat(p, selectedUnit.className, 'damage_dealt', totalDmgDone);
-        }
-        if (totalKills > 0) {
-          p = incrementClassStat(p, selectedUnit.className, 'kills', totalKills);
-        }
-        const attackerWasLowHp = selectedUnit.currentHp < selectedUnit.maxHp * 0.2;
-        const lowHpKillsEarned = attackerWasLowHp ? totalKills : 0;
-        const basicKillsEarned = !skill ? totalKills : 0;
-        const skillsCastEarned = skill ? 1 : 0;
-        if (
-          totalHealDone > 0 ||
-          massiveHitsCount > 0 ||
-          statusInflictedCount > 0 ||
-          lowHpKillsEarned > 0 ||
-          basicKillsEarned > 0 ||
-          poisonInflictedCount > 0 ||
-          bleedInflictedCount > 0 ||
-          enemiesPushedCount > 0 ||
-          skillsCastEarned > 0
-        ) {
-          const prevStats = p.lineageQuestStats || {};
-          p = {
-            ...p,
-            lineageQuestStats: {
-              ...prevStats,
-              healingDone: (prevStats.healingDone || 0) + totalHealDone,
-              massiveHits: (prevStats.massiveHits || 0) + massiveHitsCount,
-              statusInflicted: (prevStats.statusInflicted || 0) + statusInflictedCount,
-              lowHpKills: (prevStats.lowHpKills || 0) + lowHpKillsEarned,
-              basicAttackKills: (prevStats.basicAttackKills || 0) + basicKillsEarned,
-              poisonInflicted: (prevStats.poisonInflicted || 0) + poisonInflictedCount,
-              bleedInflicted: (prevStats.bleedInflicted || 0) + bleedInflictedCount,
-              enemiesPushed: (prevStats.enemiesPushed || 0) + enemiesPushedCount,
-              skillsCast: (prevStats.skillsCast || 0) + skillsCastEarned,
-            },
-          };
-        }
-        if (killedMonsterTypeIds.length > 0) {
-          const currentKills = { ...(p.monsterKills || {}) };
-          for (const mId of killedMonsterTypeIds) {
-            currentKills[mId] = (currentKills[mId] || 0) + 1;
-          }
-          p = { ...p, monsterKills: currentKills };
-        }
-        if (skill) {
-          p = incrementClassStat(p, selectedUnit.className, 'skill_uses', 1);
-        }
-        const newLineages = checkLineageUnlockQuests(p);
-        if (newLineages.length > 0) {
-          p = {
-            ...p,
-            unlockedLineages: Array.from(new Set([...(p.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
-          };
-          setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
-        }
-        progressRef.current = p;
-        savePlayerProgress(p);
-        return p;
-      });
-    }
-
-    if (isTrainingMode && totalDmgDone > 0) {
-      setTrainingDamageStats((prev) => ({
-        totalDamage: prev.totalDamage + totalDmgDone,
-        highestHit: Math.max(prev.highestHit, totalDmgDone),
-        hitCount: prev.hitCount + 1,
-      }));
-    }
-
-    // Detonação Sincronizada do Overclock 0 FPS (Suprema do Shinobi da Ruptura) ao encerrar a última ação do combo!
-    if (overclockDetonationPending && overclockDetonationMarksSnapshot.length > 0) {
-      soundManager.playVictory();
-      soundManager.playMagicSpell();
-      if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
-      setIsGlitchVisualActive(true);
-      glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 2600);
-
-      const totalComboHits = overclockDetonationMarksSnapshot.reduce((sum, mk) => sum + mk.hits, 0);
-      const burstRatio = 0.25 + Math.min(0.25, Math.max(0, totalComboHits - 1) * 0.05);
-      const burstPctLabel = Math.round(burstRatio * 100);
-      addFloatingNumber(
-        finalAttackerX,
-        finalAttackerY,
-        `💥 DETONAÇÃO 0 FPS (${totalComboHits} golpes • +${burstPctLabel}% Verdadeiro)!`,
-        'status',
-        '#EC4899'
-      );
-
-      let extraBurstDamageTotal = 0;
-      let extraBurstKillsTotal = 0;
-      const markById = new Map(overclockDetonationMarksSnapshot.map((m) => [m.targetId, m]));
+      const isArcanoMundoSelfTurn = skill?.id === 'arcano_o_mundo';
+      if (isArcanoMundoSelfTurn) {
+        soundManager.playUpgrade();
+        addFloatingNumber(finalAttackerX, finalAttackerY, '🃏 O Mundo! +1 Turno!', 'status', '#A855F7');
+      }
 
       updatedUnits = updatedUnits.map((u) => {
-        const mk = markById.get(u.id);
-        if (!mk || u.isDead || u.currentHp <= 0 || u.crystalsAlive) return u;
-        const burstDmg = Math.max(1, Math.round(mk.storedDamage * burstRatio));
-        const nextHp = Math.max(0, u.currentHp - burstDmg);
-        const diedNow = nextHp === 0;
-        extraBurstDamageTotal += burstDmg;
-        if (diedNow) {
-          extraBurstKillsTotal += 1;
-          soundManager.playDeath();
-          if (boardRef.current) boardRef.current.playDeathAnimation(u.id);
-        }
-        addFloatingNumber(u.x, u.y, `-${burstDmg} (Detonação 0 FPS!)`, 'magical', '#EC4899');
+        if (u.id === selectedUnit.id) {
+          const isKitsuneEligible =
+            skill &&
+            Boolean(u.lineageKitsuneFreeSkillReset) &&
+            !u.hasUsedKitsuneReset &&
+            skill.statusEffect?.type !== 'stun' &&
+            skill.secondaryStatusEffect?.type !== 'stun' &&
+            skill.id !== 'golpe_atordoante';
 
-        const isBoss = Boolean(u.isBoss || u.isMiniBoss);
-        const isBossStunRes = isBoss && u.lastStunTurn !== undefined && turnNumberRef.current - u.lastStunTurn <= 1;
-        const isStatusImmune = u.statusEffects?.some((e) => e.type === 'immune' && e.duration > 0);
-        let nextEffects = [...(u.statusEffects || [])];
-        let nextLastStun = u.lastStunTurn;
-
-        if (!diedNow && !isStatusImmune) {
-          nextEffects = [
-            ...nextEffects.filter((e) => e.type !== 'silence'),
-            { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-          ];
-          addFloatingNumber(u.x, u.y, '🔇 Silenciado (0 FPS)!', 'status', '#22D3EE');
-          if (!isBossStunRes) {
-            nextEffects = [
-              ...nextEffects.filter((e) => e.type !== 'stun'),
-              { type: 'stun', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
-            ];
-            if (isBoss) nextLastStun = turnNumberRef.current;
-            addFloatingNumber(u.x, u.y, '⚡ Atordoado (0 FPS)!', 'status', '#FACC15');
-          } else {
-            addFloatingNumber(u.x, u.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
+          if (isKitsuneEligible) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, '🦊 Astúcia da Kitsune (Cooldown Restaurado)!', 'status', '#F472B6');
           }
+
+          const reduceAllCooldownsBy =
+            totalKills > 0 && skill?.reducesAllCooldownsOnKill ? skill.reducesAllCooldownsOnKill : 0;
+          if (reduceAllCooldownsBy > 0) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, `⏳ Abate! -${reduceAllCooldownsBy} Cooldown em Todas!`, 'status', '#FBBF24');
+          }
+          if (reactionCooldownReduction > 0) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, `⚡❄️ Supercondutor (-${reactionCooldownReduction}T Cooldown)!`, 'status', '#FACC15');
+          }
+          const totalOtherCooldownReduction = Math.max(reduceAllCooldownsBy, reactionCooldownReduction);
+
+          const isLayingRubras = skill?.id === 'lagrimas_rubras' || Boolean(skill?.requiredSkillUses && skill.requiredSkillUses > 0);
+          const nextSkillUsesCount = isLayingRubras
+            ? 0
+            : (u.skillUsesCount || 0) + (skill ? 1 : 0);
+
+          const updatedSkills = u.skills.map((s) => {
+            if (s.requiredSkillUses && s.requiredSkillUses > 0) {
+              return {
+                ...s,
+                currentCooldown: Math.max(0, s.requiredSkillUses - nextSkillUsesCount),
+                lastUsedTurn: skill && s.id === skill.id ? turnNumberRef.current : s.lastUsedTurn,
+              };
+            }
+            if (skill && s.id === skill.id) {
+              if (isExecutionKill && (skill.resetsCooldownOnKill || skill.id === 'avanco_dimensional')) {
+                return { ...s, currentCooldown: 0 };
+              }
+              if (isKitsuneEligible) {
+                return { ...s, currentCooldown: 0, lastUsedTurn: turnNumberRef.current };
+              }
+              return {
+                ...s,
+                currentCooldown: Math.max(0, s.cooldownMax - reduceAllCooldownsBy),
+                lastUsedTurn: turnNumberRef.current,
+              };
+            }
+            if (totalOtherCooldownReduction > 0) {
+              return {
+                ...s,
+                currentCooldown: Math.max(0, s.currentCooldown - totalOtherCooldownReduction),
+              };
+            }
+            return s;
+          });
+
+          const isBetaExtraTurn = skill?.id === 'passo_acelerado_beta' || skill?.id === 'primeira_bala_aleph';
+          if (isBetaExtraTurn) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, '⏱️ Passo Acelerado: Ação Extra Concedida!', 'status', '#DC2626');
+            soundManager.playUpgrade();
+          }
+
+          // Shinobi da Ruptura: atualização do Medidor de 0 FPS & controle do Overclock 0 FPS
+          let nextAttackGlitchMeter = u.glitchMeter || 0;
+          let nextAttackOverclockLeft = u.overclockActionsLeft || 0;
+          let nextAttackOverclockMarks = Array.from(overclockMarksMap.values());
+          let grantsShinobiAttackExtraTurn = false;
+          let triggeredShinobiZeroFpsAttack = false;
+          let shouldDetonateOverclockNow = false;
+
+          if (shinobiAttackState.isShinobi) {
+            if (shinobiAttackState.isOverclockActive) {
+              nextAttackOverclockLeft = Math.max(0, nextAttackOverclockLeft - 1);
+              if (nextAttackOverclockLeft > 0) {
+                grantsShinobiAttackExtraTurn = true;
+                addFloatingNumber(
+                  finalAttackerX,
+                  finalAttackerY,
+                  `⚡ OVERCLOCK 0 FPS (${nextAttackOverclockLeft} ação restante)!`,
+                  'status',
+                  '#22D3EE'
+                );
+              } else {
+                shouldDetonateOverclockNow = nextAttackOverclockMarks.length > 0;
+                nextAttackGlitchMeter = 0;
+              }
+            } else if (isShinobiAwakenedAttackSkill) {
+              nextAttackGlitchMeter = 0;
+              if (skill?.id === 'execucao_404' && totalKills > 0) {
+                nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + 30);
+                addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ +30% Glitch (Execução 404 Awakened)!', 'status', '#EC4899');
+              } else if (skill?.id === 'apocalipse_do_codigo' && totalKills > 0) {
+                const refund = Math.min(100, totalKills * 25);
+                nextAttackGlitchMeter = Math.min(100, nextAttackGlitchMeter + refund);
+                addFloatingNumber(finalAttackerX, finalAttackerY, `⚡ +${refund}% Glitch (Kernel Awakened)!`, 'status', '#EC4899');
+              }
+            } else {
+              const gain = getShinobiSkillGlitchGain(skill);
+              const res = addShinobiGlitch(nextAttackGlitchMeter, gain);
+              nextAttackGlitchMeter = res.nextMeter;
+              if (res.hitZeroFps) {
+                soundManager.playUpgrade();
+                const existingDodge = finalAttackerEffects.find((e) => e.type === 'dodge_counter' && e.duration > 0);
+                if (!existingDodge) {
+                  finalAttackerEffects = [
+                    ...finalAttackerEffects.filter((e) => e.type !== 'dodge_counter'),
+                    { type: 'dodge_counter', duration: 1, value: 120, appliedTurn: turnNumberRef.current },
+                  ];
+                }
+                if (u.glitchZeroFpsTriggeredTurn !== turnNumberRef.current) {
+                  grantsShinobiAttackExtraTurn = true;
+                  triggeredShinobiZeroFpsAttack = true;
+                  addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ 0 FPS ATINGIDO! +1 Ação Extra & Skill AWAKENED!', 'status', '#EC4899');
+                } else {
+                  addFloatingNumber(finalAttackerX, finalAttackerY, '⚡ 0 FPS ATINGIDO! Próxima Skill AWAKENED!', 'status', '#EC4899');
+                }
+              } else if (gain > 0 && nextAttackGlitchMeter > (u.glitchMeter || 0)) {
+                addFloatingNumber(finalAttackerX, finalAttackerY, `⚡ +${gain}% Glitch (${nextAttackGlitchMeter}%)`, 'status', '#22D3EE');
+              }
+            }
+          }
+
+          const grantsAttackerExtraTurn = isExecutionKill || isArcanoMundoSelfTurn || isBetaExtraTurn || grantsShinobiAttackExtraTurn;
+          if (shouldDetonateOverclockNow) {
+            overclockDetonationPending = true;
+            overclockDetonationMarksSnapshot = [...nextAttackOverclockMarks];
+            nextAttackOverclockMarks = [];
+          }
+          if (grantsShinobiAttackExtraTurn) {
+            keepShinobiSelectedForExtraTurn = true;
+          }
+          const isNefalimExtra =
+            !grantsAttackerExtraTurn &&
+            Boolean(u.lineageExtraAttackEveryTurn) &&
+            !u.nefalimExtraAttackUsed;
+
+          if (isNefalimExtra) {
+            addFloatingNumber(
+              finalAttackerX,
+              finalAttackerY,
+              skill ? '⚔️ Ataque Básico Adicional (Nefalim)!' : '⚔️ Ação Adicional (Nefalim)!',
+              'status',
+              '#F59E0B'
+            );
+          }
+
+          return {
+            ...u,
+            x: finalAttackerX,
+            y: finalAttackerY,
+            currentHp: finalAttackerHp,
+            hasMoved: grantsAttackerExtraTurn ? false : (canMoveAgain ? false : u.hasMoved),
+            hasAttacked: grantsAttackerExtraTurn ? false : (isNefalimExtra ? false : true),
+            nefalimExtraAttackUsed: grantsAttackerExtraTurn
+              ? u.nefalimExtraAttackUsed
+              : isNefalimExtra
+                ? true
+                : u.nefalimExtraAttackUsed,
+            nefalimSkillUsedThisTurn: grantsAttackerExtraTurn
+              ? false
+              : Boolean(u.nefalimSkillUsedThisTurn || skill),
+            centaurMovedTilesThisTurn: 0,
+            cavalryMomentumTiles: 0,
+            glitchMeter: shinobiAttackState.isShinobi ? nextAttackGlitchMeter : u.glitchMeter,
+            overclockActionsLeft: shinobiAttackState.isShinobi ? nextAttackOverclockLeft : u.overclockActionsLeft,
+            overclockStoredMarks: shinobiAttackState.isShinobi ? nextAttackOverclockMarks : u.overclockStoredMarks,
+            glitchZeroFpsTriggeredTurn: triggeredShinobiZeroFpsAttack ? turnNumberRef.current : u.glitchZeroFpsTriggeredTurn,
+            hasUsedKitsuneReset: isKitsuneEligible ? true : u.hasUsedKitsuneReset,
+            skills: updatedSkills,
+            statusEffects: finalAttackerEffects,
+            alchemistMixtures: !skill ? consumeAlchemistMixturesAttack(u.alchemistMixtures) : u.alchemistMixtures,
+            damageDealt: u.damageDealt + totalDmgDone,
+            kills: u.kills + totalKills,
+            skillUsesCount: nextSkillUsesCount,
+          };
         }
-
-        const nextHalfHpTurn =
-          u.halfHpTriggerTurn === undefined &&
-          (u.isBoss || u.isMiniBoss) &&
-          nextHp > 0 &&
-          nextHp <= Math.floor(u.maxHp * 0.5)
-            ? turnNumberRef.current
-            : u.halfHpTriggerTurn;
-
-        return {
-          ...u,
-          currentHp: nextHp,
-          isDead: diedNow,
-          lastStunTurn: nextLastStun,
-          halfHpTriggerTurn: nextHalfHpTurn,
-          statusEffects: diedNow ? [] : nextEffects,
-        };
+        return u;
       });
 
-      if (extraBurstDamageTotal > 0 || extraBurstKillsTotal > 0) {
-        updatedUnits = updatedUnits.map((u) =>
-          u.id === selectedUnit.id
-            ? {
+      if (selectedUnit.faction === 'player' && !isTrainingMode) {
+        setProgress((prev) => {
+          let p = prev;
+          if (totalDmgDone > 0) {
+            p = incrementClassStat(p, selectedUnit.className, 'damage_dealt', totalDmgDone);
+          }
+          if (totalKills > 0) {
+            p = incrementClassStat(p, selectedUnit.className, 'kills', totalKills);
+          }
+          const attackerWasLowHp = selectedUnit.currentHp < selectedUnit.maxHp * 0.2;
+          const lowHpKillsEarned = attackerWasLowHp ? totalKills : 0;
+          const basicKillsEarned = !skill ? totalKills : 0;
+          const skillsCastEarned = skill ? 1 : 0;
+          if (
+            totalHealDone > 0 ||
+            massiveHitsCount > 0 ||
+            statusInflictedCount > 0 ||
+            lowHpKillsEarned > 0 ||
+            basicKillsEarned > 0 ||
+            poisonInflictedCount > 0 ||
+            bleedInflictedCount > 0 ||
+            enemiesPushedCount > 0 ||
+            skillsCastEarned > 0
+          ) {
+            const prevStats = p.lineageQuestStats || {};
+            p = {
+              ...p,
+              lineageQuestStats: {
+                ...prevStats,
+                healingDone: (prevStats.healingDone || 0) + totalHealDone,
+                massiveHits: (prevStats.massiveHits || 0) + massiveHitsCount,
+                statusInflicted: (prevStats.statusInflicted || 0) + statusInflictedCount,
+                lowHpKills: (prevStats.lowHpKills || 0) + lowHpKillsEarned,
+                basicAttackKills: (prevStats.basicAttackKills || 0) + basicKillsEarned,
+                poisonInflicted: (prevStats.poisonInflicted || 0) + poisonInflictedCount,
+                bleedInflicted: (prevStats.bleedInflicted || 0) + bleedInflictedCount,
+                enemiesPushed: (prevStats.enemiesPushed || 0) + enemiesPushedCount,
+                skillsCast: (prevStats.skillsCast || 0) + skillsCastEarned,
+              },
+            };
+          }
+          if (killedMonsterTypeIds.length > 0) {
+            const currentKills = { ...(p.monsterKills || {}) };
+            for (const mId of killedMonsterTypeIds) {
+              currentKills[mId] = (currentKills[mId] || 0) + 1;
+            }
+            p = { ...p, monsterKills: currentKills };
+          }
+          if (skill) {
+            p = incrementClassStat(p, selectedUnit.className, 'skill_uses', 1);
+          }
+          const newLineages = checkLineageUnlockQuests(p);
+          if (newLineages.length > 0) {
+            p = {
+              ...p,
+              unlockedLineages: Array.from(new Set([...(p.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+            };
+            setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+          }
+          progressRef.current = p;
+          savePlayerProgress(p);
+          return p;
+        });
+      }
+
+      if (isTrainingMode && totalDmgDone > 0) {
+        setTrainingDamageStats((prev) => ({
+          totalDamage: prev.totalDamage + totalDmgDone,
+          highestHit: Math.max(prev.highestHit, totalDmgDone),
+          hitCount: prev.hitCount + 1,
+        }));
+      }
+
+      // Detonação Sincronizada do Overclock 0 FPS (Suprema do Shinobi da Ruptura) ao encerrar a última ação do combo!
+      if (overclockDetonationPending && overclockDetonationMarksSnapshot.length > 0) {
+        soundManager.playVictory();
+        soundManager.playMagicSpell();
+        if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
+        setIsGlitchVisualActive(true);
+        glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 2600);
+
+        const totalComboHits = overclockDetonationMarksSnapshot.reduce((sum, mk) => sum + mk.hits, 0);
+        const burstRatio = 0.25 + Math.min(0.25, Math.max(0, totalComboHits - 1) * 0.05);
+        const burstPctLabel = Math.round(burstRatio * 100);
+        addFloatingNumber(
+          finalAttackerX,
+          finalAttackerY,
+          `💥 DETONAÇÃO 0 FPS (${totalComboHits} golpes • +${burstPctLabel}% Verdadeiro)!`,
+          'status',
+          '#EC4899'
+        );
+
+        let extraBurstDamageTotal = 0;
+        let extraBurstKillsTotal = 0;
+        const markById = new Map(overclockDetonationMarksSnapshot.map((m) => [m.targetId, m]));
+
+        updatedUnits = updatedUnits.map((u) => {
+          const mk = markById.get(u.id);
+          if (!mk || u.isDead || u.currentHp <= 0 || u.crystalsAlive) return u;
+          const burstDmg = Math.max(1, Math.round(mk.storedDamage * burstRatio));
+          const nextHp = Math.max(0, u.currentHp - burstDmg);
+          const diedNow = nextHp === 0;
+          extraBurstDamageTotal += burstDmg;
+          if (diedNow) {
+            extraBurstKillsTotal += 1;
+            soundManager.playDeath();
+            if (boardRef.current) boardRef.current.playDeathAnimation(u.id);
+          }
+          addFloatingNumber(u.x, u.y, `-${burstDmg} (Detonação 0 FPS!)`, 'magical', '#EC4899');
+
+          const isBoss = Boolean(u.isBoss || u.isMiniBoss);
+          const isBossStunRes = isBoss && u.lastStunTurn !== undefined && turnNumberRef.current - u.lastStunTurn <= 1;
+          const isStatusImmune = u.statusEffects?.some((e) => e.type === 'immune' && e.duration > 0);
+          let nextEffects = [...(u.statusEffects || [])];
+          let nextLastStun = u.lastStunTurn;
+
+          if (!diedNow && !isStatusImmune) {
+            nextEffects = [
+              ...nextEffects.filter((e) => e.type !== 'silence'),
+              { type: 'silence', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+            ];
+            addFloatingNumber(u.x, u.y, '🔇 Silenciado (0 FPS)!', 'status', '#22D3EE');
+            if (!isBossStunRes) {
+              nextEffects = [
+                ...nextEffects.filter((e) => e.type !== 'stun'),
+                { type: 'stun', duration: 1, value: 1, appliedTurn: turnNumberRef.current },
+              ];
+              if (isBoss) nextLastStun = turnNumberRef.current;
+              addFloatingNumber(u.x, u.y, '⚡ Atordoado (0 FPS)!', 'status', '#FACC15');
+            } else {
+              addFloatingNumber(u.x, u.y, 'Resistiu ao Atordoamento!', 'status', '#FACC15');
+            }
+          }
+
+          const nextHalfHpTurn =
+            u.halfHpTriggerTurn === undefined &&
+              (u.isBoss || u.isMiniBoss) &&
+              nextHp > 0 &&
+              nextHp <= Math.floor(u.maxHp * 0.5)
+              ? turnNumberRef.current
+              : u.halfHpTriggerTurn;
+
+          return {
+            ...u,
+            currentHp: nextHp,
+            isDead: diedNow,
+            lastStunTurn: nextLastStun,
+            halfHpTriggerTurn: nextHalfHpTurn,
+            statusEffects: diedNow ? [] : nextEffects,
+          };
+        });
+
+        if (extraBurstDamageTotal > 0 || extraBurstKillsTotal > 0) {
+          updatedUnits = updatedUnits.map((u) =>
+            u.id === selectedUnit.id
+              ? {
                 ...u,
                 damageDealt: u.damageDealt + extraBurstDamageTotal,
                 kills: u.kills + extraBurstKillsTotal,
               }
-            : u
-        );
+              : u
+          );
+        }
       }
-    }
 
-    const splitCheck = await checkAndTriggerChimeraSplit(updatedUnits);
-    if (splitCheck.didSplit) {
-      updatedUnits = splitCheck.updatedUnits;
-    }
-
-    const crystalCheck = await checkAndTriggerCrystalDestruction(updatedUnits);
-    if (crystalCheck.didTrigger) {
-      updatedUnits = crystalCheck.updatedUnits;
-    }
-
-    setUnits(updatedUnits);
-    setTargetTeleportPoint(null);
-    setTargetAoEPoint(null);
-    setTargetUnitId(null);
-    setSelectedAction('none');
-    setActiveSkill(null);
-    setIsAnimatingAction(false);
-
-    if (isExecutionKill || isArcanoMundoSelfTurn || keepShinobiSelectedForExtraTurn) {
-      setSelectedUnitId(selectedUnit.id);
-    } else if (canMoveAgain) {
-      setSelectedUnitId(selectedUnit.id);
-      setSelectedAction('move');
-    } else if (selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed) {
-      setSelectedUnitId(selectedUnit.id);
-      if (skill) {
-        setSelectedAction('attack');
+      const splitCheck = await checkAndTriggerChimeraSplit(updatedUnits);
+      if (splitCheck.didSplit) {
+        updatedUnits = splitCheck.updatedUnits;
       }
-    }
 
-    setTimeout(() => checkBattleStatusWithUnits(updatedUnits), 200);
+      const crystalCheck = await checkAndTriggerCrystalDestruction(updatedUnits);
+      if (crystalCheck.didTrigger) {
+        updatedUnits = crystalCheck.updatedUnits;
+      }
+
+      setUnits(updatedUnits);
+      setTargetTeleportPoint(null);
+      setTargetAoEPoint(null);
+      setTargetUnitId(null);
+      setSelectedAction('none');
+      setActiveSkill(null);
+      setIsAnimatingAction(false);
+
+      if (isExecutionKill || isArcanoMundoSelfTurn || keepShinobiSelectedForExtraTurn) {
+        setSelectedUnitId(selectedUnit.id);
+      } else if (canMoveAgain) {
+        setSelectedUnitId(selectedUnit.id);
+        setSelectedAction('move');
+      } else if (selectedUnit.lineageExtraAttackEveryTurn && !selectedUnit.nefalimExtraAttackUsed) {
+        setSelectedUnitId(selectedUnit.id);
+        if (skill) {
+          setSelectedAction('attack');
+        }
+      }
+
+      setTimeout(() => checkBattleStatusWithUnits(updatedUnits), 200);
     };
 
     await executeConfirmAttackBody();
@@ -9361,13 +9361,13 @@ export function App() {
           currentUnits = currentUnits.map((u) =>
             u.id === initialMonsterCheck.id
               ? {
-                  ...u,
-                  currentHp: restoredHp,
-                  rollbackArmed: false,
-                  skills: u.skills.map((s) =>
-                    s.id.startsWith('boss_') || s.cooldownMax >= 90 ? s : { ...s, currentCooldown: 0 }
-                  ),
-                }
+                ...u,
+                currentHp: restoredHp,
+                rollbackArmed: false,
+                skills: u.skills.map((s) =>
+                  s.id.startsWith('boss_') || s.cooldownMax >= 90 ? s : { ...s, currentCooldown: 0 }
+                ),
+              }
               : u
           );
           setUnits([...currentUnits]);
@@ -9479,12 +9479,12 @@ export function App() {
               currentUnits = currentUnits.map((u) =>
                 u.id === bt.id
                   ? {
-                      ...u,
-                      currentHp: newHp,
-                      isDead: newHp === 0,
-                      statusEffects: newHp === 0 ? [] : btEffects,
-                      hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive,
-                    }
+                    ...u,
+                    currentHp: newHp,
+                    isDead: newHp === 0,
+                    statusEffects: newHp === 0 ? [] : btEffects,
+                    hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive,
+                  }
                   : u
               );
             }
@@ -9500,566 +9500,566 @@ export function App() {
           break;
         }
 
-      // Boss Threshold Skill (50% HP): Ativa no turno posterior a suas vidas chegarem a 50%, exatamente 1 vez por combate
-      const isBossThresholdReady =
-        freshMonster.isBoss &&
-        !freshMonster.isMiniBoss &&
-        !freshMonster.monsterTypeId?.startsWith('quimera') &&
-        !freshMonster.hasUsedHalfHpSkill &&
-        freshMonster.halfHpTriggerTurn !== undefined &&
-        turnNumberRef.current > freshMonster.halfHpTriggerTurn;
+        // Boss Threshold Skill (50% HP): Ativa no turno posterior a suas vidas chegarem a 50%, exatamente 1 vez por combate
+        const isBossThresholdReady =
+          freshMonster.isBoss &&
+          !freshMonster.isMiniBoss &&
+          !freshMonster.monsterTypeId?.startsWith('quimera') &&
+          !freshMonster.hasUsedHalfHpSkill &&
+          freshMonster.halfHpTriggerTurn !== undefined &&
+          turnNumberRef.current > freshMonster.halfHpTriggerTurn;
 
-      if (isBossThresholdReady) {
-        const bossType = freshMonster.monsterTypeId ||
-          (freshMonster.name.toLowerCase().includes('astaroth') ? 'astaroth' :
-           freshMonster.name.toLowerCase().includes('vulcanus') ? 'tita_forjador' :
-           freshMonster.name.toLowerCase().includes('valgar') ? 'valgar_sanguinario' :
-           freshMonster.name.toLowerCase().includes('leviat') ? 'leviata_vazio' :
-           freshMonster.name.toLowerCase().includes('verme') ? 'verme_cosmico_tempo' :
-           freshMonster.name.toLowerCase().includes('null-0') || freshMonster.name.toLowerCase().includes('arquiteto') ? 'arquiteto_da_falha' :
-           freshMonster.name.toLowerCase().includes('malakor') ? 'cronos_abissal' : 'astaroth');
+        if (isBossThresholdReady) {
+          const bossType = freshMonster.monsterTypeId ||
+            (freshMonster.name.toLowerCase().includes('astaroth') ? 'astaroth' :
+              freshMonster.name.toLowerCase().includes('vulcanus') ? 'tita_forjador' :
+                freshMonster.name.toLowerCase().includes('valgar') ? 'valgar_sanguinario' :
+                  freshMonster.name.toLowerCase().includes('leviat') ? 'leviata_vazio' :
+                    freshMonster.name.toLowerCase().includes('verme') ? 'verme_cosmico_tempo' :
+                      freshMonster.name.toLowerCase().includes('null-0') || freshMonster.name.toLowerCase().includes('arquiteto') ? 'arquiteto_da_falha' :
+                        freshMonster.name.toLowerCase().includes('malakor') ? 'cronos_abissal' : 'astaroth');
 
-        let bossSkill: Skill;
-        if (bossType === 'astaroth') {
-          bossSkill = SKILLS.boss_astaroth_cataclismo;
-        } else if (bossType === 'tita_forjador') {
-          bossSkill = SKILLS.boss_vulcanus_terremoto;
-        } else if (bossType === 'valgar_sanguinario') {
-          bossSkill = SKILLS.boss_valgar_banquete_sangue;
-        } else if (bossType === 'leviata_vazio') {
-          bossSkill = SKILLS.boss_leviata_singularidade;
-        } else if (bossType === 'verme_cosmico_tempo') {
-          bossSkill = SKILLS.boss_verme_colapso_fim_dos_tempos;
-        } else if (bossType === 'arquiteto_da_falha') {
-          bossSkill = SKILLS.boss_arquiteto_colapso_sistema;
-        } else {
-          bossSkill = SKILLS.boss_malakor_colapso_temporal;
-        }
+          let bossSkill: Skill;
+          if (bossType === 'astaroth') {
+            bossSkill = SKILLS.boss_astaroth_cataclismo;
+          } else if (bossType === 'tita_forjador') {
+            bossSkill = SKILLS.boss_vulcanus_terremoto;
+          } else if (bossType === 'valgar_sanguinario') {
+            bossSkill = SKILLS.boss_valgar_banquete_sangue;
+          } else if (bossType === 'leviata_vazio') {
+            bossSkill = SKILLS.boss_leviata_singularidade;
+          } else if (bossType === 'verme_cosmico_tempo') {
+            bossSkill = SKILLS.boss_verme_colapso_fim_dos_tempos;
+          } else if (bossType === 'arquiteto_da_falha') {
+            bossSkill = SKILLS.boss_arquiteto_colapso_sistema;
+          } else {
+            bossSkill = SKILLS.boss_malakor_colapso_temporal;
+          }
 
-        const livingPlayers = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
+          const livingPlayers = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
 
-        if (bossType === 'astaroth') {
-          // Fase 10: 200% de dano mágico em todos os inimigos no mapa
-          addFloatingNumber(freshMonster.x, freshMonster.y, '💥 CATACLISMO DO ABISMO (200%)!', 'status', '#9333EA');
-          soundManager.playMagicSpell();
+          if (bossType === 'astaroth') {
+            // Fase 10: 200% de dano mágico em todos os inimigos no mapa
+            addFloatingNumber(freshMonster.x, freshMonster.y, '💥 CATACLISMO DO ABISMO (200%)!', 'status', '#9333EA');
+            soundManager.playMagicSpell();
 
-          for (const target of livingPlayers) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, target, bossSkill);
-            let actualDmg = res.finalDamage;
-            let currentEffects = [...(target.statusEffects || [])];
-
-            for (let i = 0; i < currentEffects.length; i++) {
-              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-                const sh = currentEffects[i];
-                const dmgAbsorbed = Math.min(sh.value, actualDmg);
-                sh.value -= dmgAbsorbed;
-                actualDmg -= dmgAbsorbed;
-                addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
-                if (actualDmg === 0) break;
-              }
-            }
-            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-            const newHp = Math.max(0, target.currentHp - actualDmg);
-            if (actualDmg > 0) {
-              addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#B58AFF');
-            }
-            if (newHp === 0) {
-              soundManager.playDeath();
+            for (const target of livingPlayers) {
               if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(target.id);
+                await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
               }
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
-            );
-          }
+              const res = rollActualDamage(freshMonster, target, bossSkill);
+              let actualDmg = res.finalDamage;
+              let currentEffects = [...(target.statusEffects || [])];
 
-          // Espalha poças de corrupção ao redor de Astaroth (área 3x3 ao seu redor, 3 turnos)
-          const puddleTiles: { x: number; y: number }[] = [];
-          for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              const px = freshMonster.x + dx;
-              const py = freshMonster.y + dy;
-              if (px >= 0 && px < grid[0].length && py >= 0 && py < grid.length && grid[py][px].isWalkable) {
-                puddleTiles.push({ x: px, y: py });
+              for (let i = 0; i < currentEffects.length; i++) {
+                if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                  const sh = currentEffects[i];
+                  const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                  sh.value -= dmgAbsorbed;
+                  actualDmg -= dmgAbsorbed;
+                  addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
+                  if (actualDmg === 0) break;
+                }
+              }
+              currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+              const newHp = Math.max(0, target.currentHp - actualDmg);
+              if (actualDmg > 0) {
+                addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#B58AFF');
+              }
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(target.id);
+                }
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
+              );
+            }
+
+            // Espalha poças de corrupção ao redor de Astaroth (área 3x3 ao seu redor, 3 turnos)
+            const puddleTiles: { x: number; y: number }[] = [];
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const px = freshMonster.x + dx;
+                const py = freshMonster.y + dy;
+                if (px >= 0 && px < grid[0].length && py >= 0 && py < grid.length && grid[py][px].isWalkable) {
+                  puddleTiles.push({ x: px, y: py });
+                }
               }
             }
-          }
-          if (puddleTiles.length > 0) {
+            if (puddleTiles.length > 0) {
+              setGrid((prevGrid) => {
+                const nextGrid = prevGrid.map((row, rY) =>
+                  row.map((cell, cX) => {
+                    if (puddleTiles.some((pt) => pt.x === cX && pt.y === rY)) {
+                      return { ...cell, corruptionTurns: 3 };
+                    }
+                    return cell;
+                  })
+                );
+                gridRef.current = nextGrid;
+                return nextGrid;
+              });
+            }
+
+            // Puxa todos os heróis sobreviventes para casas adjacentes a Astaroth
+            const survivingHeroes = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
+            if (survivingHeroes.length > 0) {
+              const adjacentOffsets = [
+                { dx: 0, dy: -1 },
+                { dx: 1, dy: 0 },
+                { dx: 0, dy: 1 },
+                { dx: -1, dy: 0 },
+                { dx: 1, dy: -1 },
+                { dx: 1, dy: 1 },
+                { dx: -1, dy: 1 },
+                { dx: -1, dy: -1 },
+              ];
+
+              const assignedPositions: { id: string; x: number; y: number }[] = [];
+
+              for (const hero of survivingHeroes) {
+                const freeAdjacent = adjacentOffsets
+                  .map((off) => ({ x: freshMonster.x + off.dx, y: freshMonster.y + off.dy }))
+                  .filter(
+                    (pt) =>
+                      pt.x >= 0 &&
+                      pt.x < grid[0].length &&
+                      pt.y >= 0 &&
+                      pt.y < grid.length &&
+                      grid[pt.y][pt.x].isWalkable &&
+                      !currentUnits.some((u) => !u.isDead && u.id !== hero.id && u.x === pt.x && u.y === pt.y) &&
+                      !assignedPositions.some((ap) => ap.x === pt.x && ap.y === pt.y)
+                  );
+
+                if (freeAdjacent.length > 0) {
+                  freeAdjacent.sort(
+                    (a, b) =>
+                      Math.hypot(a.x - hero.x, a.y - hero.y) -
+                      Math.hypot(b.x - hero.x, b.y - hero.y)
+                  );
+                  const bestTile = freeAdjacent[0];
+                  assignedPositions.push({ id: hero.id, x: bestTile.x, y: bestTile.y });
+
+                  if (boardRef.current && (hero.x !== bestTile.x || hero.y !== bestTile.y)) {
+                    await boardRef.current.playMoveAnimation(hero.id, hero.x, hero.y, bestTile.x, bestTile.y);
+                  }
+
+                  currentUnits = currentUnits.map((u) =>
+                    u.id === hero.id ? { ...u, x: bestTile.x, y: bestTile.y } : u
+                  );
+                  addFloatingNumber(bestTile.x, bestTile.y, '🌀 Vórtice: Puxado ao Boss!', 'status', '#9333EA');
+                }
+              }
+            }
+          } else if (bossType === 'tita_forjador') {
+            // Fase 20: Stunar todos os inimigos por 2 turnos e causar dano a um alvo único
+            addFloatingNumber(freshMonster.x, freshMonster.y, '🔨 TERREMOTO DA FORJA TITÂNICA!', 'status', '#EA580C');
+            soundManager.playPhysicalAttack();
+
+            // 1. Stun em todos os inimigos por 2 turnos
+            for (const target of livingPlayers) {
+              const currentEffects = [
+                ...(target.statusEffects || []).filter((e) => e.type !== 'stun'),
+                { type: 'stun' as const, duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+              ];
+              addFloatingNumber(target.x, target.y, 'Atordoado (2 turnos)!', 'status', '#FACC15');
+              currentUnits = currentUnits.map((u) =>
+                u.id === target.id ? { ...u, statusEffects: currentEffects } : u
+              );
+            }
+
+            // 2. Dano a um alvo único (o jogador mais próximo do titã)
+            const singleTarget = livingPlayers.slice().sort((a, b) =>
+              (Math.abs(a.x - freshMonster.x) + Math.abs(a.y - freshMonster.y)) -
+              (Math.abs(b.x - freshMonster.x) + Math.abs(b.y - freshMonster.y))
+            )[0];
+
+            if (singleTarget) {
+              if (boardRef.current) {
+                await boardRef.current.playAttackAnimation(freshMonster.id, singleTarget.id, 'physical', 0, bossSkill);
+              }
+              const res = rollActualDamage(freshMonster, singleTarget, bossSkill);
+              let actualDmg = res.finalDamage;
+              const updatedTarget = currentUnits.find((u) => u.id === singleTarget.id) || singleTarget;
+              let currentEffects = [...(updatedTarget.statusEffects || [])];
+
+              const bossDodgeIdx = currentEffects.findIndex((e) => e.type === 'dodge_counter' && e.duration > 0);
+              if (bossDodgeIdx >= 0) {
+                currentEffects.splice(bossDodgeIdx, 1);
+                actualDmg = 0;
+                addFloatingNumber(updatedTarget.x, updatedTarget.y, '⚡ ESQUIVA DO VAZIO!', 'status', '#C77DFF');
+                soundManager.playShield();
+                const counterDmg = Math.max(1, Math.round(updatedTarget.atk * 1.5 - (freshMonster.def || 0) * 0.3));
+                currentUnits = currentUnits.map((u) =>
+                  u.id === freshMonster.id
+                    ? { ...u, currentHp: Math.max(0, u.currentHp - counterDmg), isDead: Math.max(0, u.currentHp - counterDmg) === 0 }
+                    : u
+                );
+                addFloatingNumber(freshMonster.x, freshMonster.y, `💥 Contra-Ataque! -${counterDmg}`, 'physical', '#9D4EDD');
+                soundManager.playPhysicalAttack();
+              }
+
+              for (let i = 0; i < currentEffects.length; i++) {
+                if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                  const sh = currentEffects[i];
+                  const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                  sh.value -= dmgAbsorbed;
+                  actualDmg -= dmgAbsorbed;
+                  addFloatingNumber(updatedTarget.x, updatedTarget.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
+                  if (actualDmg === 0) break;
+                }
+              }
+              currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+              const newHp = Math.max(0, updatedTarget.currentHp - actualDmg);
+              if (actualDmg > 0) {
+                addFloatingNumber(updatedTarget.x, updatedTarget.y, '-' + actualDmg, 'physical', '#FF5252');
+              }
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(updatedTarget.id);
+                }
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === updatedTarget.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
+              );
+            }
+          } else if (bossType === 'valgar_sanguinario') {
+            // Fase 35: Valgar - 192% de dano físico a todos, 150% de roubo de vida e sangramento (burn) por 2 turnos
+            addFloatingNumber(freshMonster.x, freshMonster.y, '🩸 BANQUETE SANGUINÁRIO (192% + Dreno 150%)!', 'status', '#DC2626');
+            soundManager.playPhysicalAttack();
+
+            let totalValgarDmg = 0;
+            for (const target of livingPlayers) {
+              if (boardRef.current) {
+                await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'physical', 0, bossSkill);
+              }
+              const res = rollActualDamage(freshMonster, target, bossSkill);
+              let actualDmg = res.finalDamage;
+              let currentEffects = [...(target.statusEffects || [])];
+
+              for (let i = 0; i < currentEffects.length; i++) {
+                if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                  const sh = currentEffects[i];
+                  const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                  sh.value -= dmgAbsorbed;
+                  actualDmg -= dmgAbsorbed;
+                  addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
+                  if (actualDmg === 0) break;
+                }
+              }
+              currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+              const newHp = Math.max(0, target.currentHp - actualDmg);
+              if (actualDmg > 0) {
+                totalValgarDmg += actualDmg;
+                addFloatingNumber(target.x, target.y, '-' + actualDmg, 'physical', '#FF5252');
+              }
+
+              // Sangramento / Queimadura por 2 turnos
+              currentEffects = [
+                ...currentEffects.filter((e) => e.type !== 'burn'),
+                { type: 'burn' as const, duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+              ];
+              addFloatingNumber(target.x, target.y, '🩸 Sangramento (2T)!', 'status', '#DC2626');
+
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(target.id);
+                }
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
+              );
+            }
+
+            // Cura de 150% do dano causado para Valgar
+            if (totalValgarDmg > 0) {
+              const healAmount = Math.round(totalValgarDmg * 1.5);
+              const healedHp = Math.min(freshMonster.maxHp, freshMonster.currentHp + healAmount);
+              const actualHealed = healedHp - freshMonster.currentHp;
+              if (actualHealed > 0) {
+                addFloatingNumber(freshMonster.x, freshMonster.y, '+' + actualHealed + ' (Banquete de Sangue 150%)', 'healing', '#10B981');
+                soundManager.playHeal();
+                currentUnits = currentUnits.map((u) =>
+                  u.id === freshMonster.id ? { ...u, currentHp: healedHp } : u
+                );
+              }
+            }
+          } else if (bossType === 'leviata_vazio') {
+            // Fase 40: Leviatã do Vazio - 50% HP Ultimate: Invoca um tornado de água no meio do tabuleiro que causa 200% de dano mágico a todos os inimigos.
+            addFloatingNumber(freshMonster.x, freshMonster.y, '🌪️ TORNADO DE ÁGUA PRIMORDIAL (200%)!', 'status', '#0284C7');
+            soundManager.playMagicSpell();
+
+            for (const target of livingPlayers) {
+              if (boardRef.current) {
+                await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
+              }
+              const res = rollActualDamage(freshMonster, target, bossSkill);
+              let actualDmg = res.finalDamage;
+              let currentEffects = [...(target.statusEffects || [])];
+
+              for (let i = 0; i < currentEffects.length; i++) {
+                if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                  const sh = currentEffects[i];
+                  const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                  sh.value -= dmgAbsorbed;
+                  actualDmg -= dmgAbsorbed;
+                  addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
+                  if (actualDmg === 0) break;
+                }
+              }
+              currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+              const newHp = Math.max(0, target.currentHp - actualDmg);
+              if (actualDmg > 0) {
+                addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#0284C7');
+              }
+
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(target.id);
+                }
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
+              );
+            }
+
+            // Ativação do Tornado de Água no meio do tabuleiro
+            const centerX = Math.floor(grid[0].length / 2);
+            const centerY = Math.floor(grid.length / 2);
+            const tornadoPt = { x: centerX, y: centerY };
+            setWaterTornadoActive(true);
+            setWaterTornadoCenter(tornadoPt);
+            setGrid((prevGrid) => {
+              const nextGrid = prevGrid.map((row, rY) =>
+                row.map((cell, cX) =>
+                  cX === centerX && rY === centerY
+                    ? { ...cell, isWaterTornadoCenter: true }
+                    : { ...cell, isWaterTornadoCenter: false }
+                )
+              );
+              gridRef.current = nextGrid;
+              return nextGrid;
+            });
+            addFloatingNumber(centerX, centerY, '🌪️ VÓRTICE PRIMORDIAL ATIVO!', 'status', '#0284C7');
+          } else if (bossType === 'verme_cosmico_tempo') {
+            // Fase Secreta 110: Verme Cósmico Devorador do Tempo (<50% HP Ultimate)
+            // 210% de dano mágico em todos os heróis, -25% Defesa por 2 turnos e acelera os ponteiros do relógio cósmico!
+            addFloatingNumber(freshMonster.x, freshMonster.y, '⏳ COLAPSO DO FIM DOS TEMPOS (210%)!', 'status', '#F59E0B');
+            soundManager.playMagicSpell();
+
+            for (const target of livingPlayers) {
+              if (boardRef.current) {
+                await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
+              }
+              const res = rollActualDamage(freshMonster, target, bossSkill);
+              let actualDmg = res.finalDamage;
+              let currentEffects = [...(target.statusEffects || [])];
+
+              for (let i = 0; i < currentEffects.length; i++) {
+                if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                  const sh = currentEffects[i];
+                  const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                  sh.value -= dmgAbsorbed;
+                  actualDmg -= dmgAbsorbed;
+                  addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
+                  if (actualDmg === 0) break;
+                }
+              }
+              currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+              // Aplica debuff de defesa (-25% por 2 turnos)
+              currentEffects = [
+                ...currentEffects.filter((e) => e.type !== 'debuff_def'),
+                { type: 'debuff_def' as const, duration: 2, value: 25, appliedTurn: turnNumberRef.current },
+              ];
+
+              const newHp = Math.max(0, target.currentHp - actualDmg);
+              if (actualDmg > 0) {
+                addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#F59E0B');
+              }
+              addFloatingNumber(target.x, target.y, '🛡️ Defesa -25%!', 'status', '#EF4444');
+
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(target.id);
+                }
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
+              );
+            }
+
+            // Acelera bruscamente os ponteiros do relógio cósmico de Cronos para o próximo padrão!
+            setGrid((prevGrid) => {
+              const nextTurnPattern = turnNumberRef.current + 1;
+              const nextGrid = prevGrid.map((row, ry) =>
+                row.map((cell, rx) => ({
+                  ...cell,
+                  isClockHandZone: isTileInClockHands(rx, ry, nextTurnPattern, row.length, prevGrid.length),
+                }))
+              );
+              gridRef.current = nextGrid;
+              return nextGrid;
+            });
+            addFloatingNumber(freshMonster.x, freshMonster.y, '⚡ Ponteiros do Relógio Entram em Sobrecarga!', 'status', '#FCD34D');
+          } else if (bossType === 'arquiteto_da_falha') {
+            // Fase Secreta 210: Núcleo Null-0, Arquiteto da Falha — Kernel Panic (BSOD) (<50% HP Ultimate)
+            addFloatingNumber(freshMonster.x, freshMonster.y, '💀 KERNEL PANIC (BSOD 0xFF)!', 'status', '#38BDF8');
+            soundManager.playMagicSpell();
+            setIsGlitchVisualActive(true);
+            if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
+            glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 3200);
+            setIsBsodBannerActive(true);
+            if (bsodBannerTimerRef.current) clearTimeout(bsodBannerTimerRef.current);
+            bsodBannerTimerRef.current = setTimeout(() => setIsBsodBannerActive(false), 3600);
+
+            // 1. Desliga ~75% do tabuleiro em Zona Nula (2 turnos), preservando 3 ilhas 2x2 de Modo de Segurança (Safe Mode)
+            kernelPanicTickCountRef.current = 0;
+            const safeModeCoordSet = new Set<string>([
+              // Ilha Oeste (2x2)
+              '1,4', '2,4', '1,5', '2,5',
+              // Ilha Leste (2x2)
+              '7,4', '8,4', '7,5', '8,5',
+              // Ilha Norte-Centro (2x2)
+              '4,2', '5,2', '4,3', '5,3',
+            ]);
+
             setGrid((prevGrid) => {
               const nextGrid = prevGrid.map((row, rY) =>
                 row.map((cell, cX) => {
-                  if (puddleTiles.some((pt) => pt.x === cX && pt.y === rY)) {
-                    return { ...cell, corruptionTurns: 3 };
+                  if (!cell.isWalkable || cell.obstacle !== 'none') {
+                    return cell;
                   }
-                  return cell;
+                  const key = `${cX},${rY}`;
+                  if (safeModeCoordSet.has(key)) {
+                    return { ...cell, kernelSafeModeTurns: 2, kernelNullTurns: undefined };
+                  }
+                  return { ...cell, kernelNullTurns: 2, kernelSafeModeTurns: undefined };
                 })
               );
               gridRef.current = nextGrid;
               return nextGrid;
             });
-          }
-
-          // Puxa todos os heróis sobreviventes para casas adjacentes a Astaroth
-          const survivingHeroes = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);
-          if (survivingHeroes.length > 0) {
-            const adjacentOffsets = [
-              { dx: 0, dy: -1 },
-              { dx: 1, dy: 0 },
-              { dx: 0, dy: 1 },
-              { dx: -1, dy: 0 },
-              { dx: 1, dy: -1 },
-              { dx: 1, dy: 1 },
-              { dx: -1, dy: 1 },
-              { dx: -1, dy: -1 },
-            ];
-
-            const assignedPositions: { id: string; x: number; y: number }[] = [];
-
-            for (const hero of survivingHeroes) {
-              const freeAdjacent = adjacentOffsets
-                .map((off) => ({ x: freshMonster.x + off.dx, y: freshMonster.y + off.dy }))
-                .filter(
-                  (pt) =>
-                    pt.x >= 0 &&
-                    pt.x < grid[0].length &&
-                    pt.y >= 0 &&
-                    pt.y < grid.length &&
-                    grid[pt.y][pt.x].isWalkable &&
-                    !currentUnits.some((u) => !u.isDead && u.id !== hero.id && u.x === pt.x && u.y === pt.y) &&
-                    !assignedPositions.some((ap) => ap.x === pt.x && ap.y === pt.y)
-                );
-
-              if (freeAdjacent.length > 0) {
-                freeAdjacent.sort(
-                  (a, b) =>
-                    Math.hypot(a.x - hero.x, a.y - hero.y) -
-                    Math.hypot(b.x - hero.x, b.y - hero.y)
-                );
-                const bestTile = freeAdjacent[0];
-                assignedPositions.push({ id: hero.id, x: bestTile.x, y: bestTile.y });
-
-                if (boardRef.current && (hero.x !== bestTile.x || hero.y !== bestTile.y)) {
-                  await boardRef.current.playMoveAnimation(hero.id, hero.x, hero.y, bestTile.x, bestTile.y);
-                }
-
-                currentUnits = currentUnits.map((u) =>
-                  u.id === hero.id ? { ...u, x: bestTile.x, y: bestTile.y } : u
-                );
-                addFloatingNumber(bestTile.x, bestTile.y, '🌀 Vórtice: Puxado ao Boss!', 'status', '#9333EA');
-              }
-            }
-          }
-        } else if (bossType === 'tita_forjador') {
-          // Fase 20: Stunar todos os inimigos por 2 turnos e causar dano a um alvo único
-          addFloatingNumber(freshMonster.x, freshMonster.y, '🔨 TERREMOTO DA FORJA TITÂNICA!', 'status', '#EA580C');
-          soundManager.playPhysicalAttack();
-
-          // 1. Stun em todos os inimigos por 2 turnos
-          for (const target of livingPlayers) {
-            const currentEffects = [
-              ...(target.statusEffects || []).filter((e) => e.type !== 'stun'),
-              { type: 'stun' as const, duration: 2, value: 1, appliedTurn: turnNumberRef.current },
-            ];
-            addFloatingNumber(target.x, target.y, 'Atordoado (2 turnos)!', 'status', '#FACC15');
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id ? { ...u, statusEffects: currentEffects } : u
-            );
-          }
-
-          // 2. Dano a um alvo único (o jogador mais próximo do titã)
-          const singleTarget = livingPlayers.slice().sort((a, b) =>
-            (Math.abs(a.x - freshMonster.x) + Math.abs(a.y - freshMonster.y)) -
-            (Math.abs(b.x - freshMonster.x) + Math.abs(b.y - freshMonster.y))
-          )[0];
-
-          if (singleTarget) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, singleTarget.id, 'physical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, singleTarget, bossSkill);
-            let actualDmg = res.finalDamage;
-            const updatedTarget = currentUnits.find((u) => u.id === singleTarget.id) || singleTarget;
-            let currentEffects = [...(updatedTarget.statusEffects || [])];
-
-            const bossDodgeIdx = currentEffects.findIndex((e) => e.type === 'dodge_counter' && e.duration > 0);
-            if (bossDodgeIdx >= 0) {
-              currentEffects.splice(bossDodgeIdx, 1);
-              actualDmg = 0;
-              addFloatingNumber(updatedTarget.x, updatedTarget.y, '⚡ ESQUIVA DO VAZIO!', 'status', '#C77DFF');
-              soundManager.playShield();
-              const counterDmg = Math.max(1, Math.round(updatedTarget.atk * 1.5 - (freshMonster.def || 0) * 0.3));
-              currentUnits = currentUnits.map((u) =>
-                u.id === freshMonster.id
-                  ? { ...u, currentHp: Math.max(0, u.currentHp - counterDmg), isDead: Math.max(0, u.currentHp - counterDmg) === 0 }
-                  : u
-              );
-              addFloatingNumber(freshMonster.x, freshMonster.y, `💥 Contra-Ataque! -${counterDmg}`, 'physical', '#9D4EDD');
-              soundManager.playPhysicalAttack();
-            }
-
-            for (let i = 0; i < currentEffects.length; i++) {
-              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-                const sh = currentEffects[i];
-                const dmgAbsorbed = Math.min(sh.value, actualDmg);
-                sh.value -= dmgAbsorbed;
-                actualDmg -= dmgAbsorbed;
-                addFloatingNumber(updatedTarget.x, updatedTarget.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
-                if (actualDmg === 0) break;
-              }
-            }
-            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-            const newHp = Math.max(0, updatedTarget.currentHp - actualDmg);
-            if (actualDmg > 0) {
-              addFloatingNumber(updatedTarget.x, updatedTarget.y, '-' + actualDmg, 'physical', '#FF5252');
-            }
-            if (newHp === 0) {
-              soundManager.playDeath();
-              if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(updatedTarget.id);
-              }
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === updatedTarget.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
-            );
-          }
-        } else if (bossType === 'valgar_sanguinario') {
-          // Fase 35: Valgar - 192% de dano físico a todos, 150% de roubo de vida e sangramento (burn) por 2 turnos
-          addFloatingNumber(freshMonster.x, freshMonster.y, '🩸 BANQUETE SANGUINÁRIO (192% + Dreno 150%)!', 'status', '#DC2626');
-          soundManager.playPhysicalAttack();
-
-          let totalValgarDmg = 0;
-          for (const target of livingPlayers) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'physical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, target, bossSkill);
-            let actualDmg = res.finalDamage;
-            let currentEffects = [...(target.statusEffects || [])];
-
-            for (let i = 0; i < currentEffects.length; i++) {
-              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-                const sh = currentEffects[i];
-                const dmgAbsorbed = Math.min(sh.value, actualDmg);
-                sh.value -= dmgAbsorbed;
-                actualDmg -= dmgAbsorbed;
-                addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
-                if (actualDmg === 0) break;
-              }
-            }
-            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-            const newHp = Math.max(0, target.currentHp - actualDmg);
-            if (actualDmg > 0) {
-              totalValgarDmg += actualDmg;
-              addFloatingNumber(target.x, target.y, '-' + actualDmg, 'physical', '#FF5252');
-            }
-
-            // Sangramento / Queimadura por 2 turnos
-            currentEffects = [
-              ...currentEffects.filter((e) => e.type !== 'burn'),
-              { type: 'burn' as const, duration: 2, value: 2, appliedTurn: turnNumberRef.current },
-            ];
-            addFloatingNumber(target.x, target.y, '🩸 Sangramento (2T)!', 'status', '#DC2626');
-
-            if (newHp === 0) {
-              soundManager.playDeath();
-              if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(target.id);
-              }
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
-            );
-          }
-
-          // Cura de 150% do dano causado para Valgar
-          if (totalValgarDmg > 0) {
-            const healAmount = Math.round(totalValgarDmg * 1.5);
-            const healedHp = Math.min(freshMonster.maxHp, freshMonster.currentHp + healAmount);
-            const actualHealed = healedHp - freshMonster.currentHp;
-            if (actualHealed > 0) {
-              addFloatingNumber(freshMonster.x, freshMonster.y, '+' + actualHealed + ' (Banquete de Sangue 150%)', 'healing', '#10B981');
-              soundManager.playHeal();
-              currentUnits = currentUnits.map((u) =>
-                u.id === freshMonster.id ? { ...u, currentHp: healedHp } : u
-              );
-            }
-          }
-        } else if (bossType === 'leviata_vazio') {
-          // Fase 40: Leviatã do Vazio - 50% HP Ultimate: Invoca um tornado de água no meio do tabuleiro que causa 200% de dano mágico a todos os inimigos.
-          addFloatingNumber(freshMonster.x, freshMonster.y, '🌪️ TORNADO DE ÁGUA PRIMORDIAL (200%)!', 'status', '#0284C7');
-          soundManager.playMagicSpell();
-
-          for (const target of livingPlayers) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, target, bossSkill);
-            let actualDmg = res.finalDamage;
-            let currentEffects = [...(target.statusEffects || [])];
-
-            for (let i = 0; i < currentEffects.length; i++) {
-              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-                const sh = currentEffects[i];
-                const dmgAbsorbed = Math.min(sh.value, actualDmg);
-                sh.value -= dmgAbsorbed;
-                actualDmg -= dmgAbsorbed;
-                addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
-                if (actualDmg === 0) break;
-              }
-            }
-            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-            const newHp = Math.max(0, target.currentHp - actualDmg);
-            if (actualDmg > 0) {
-              addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#0284C7');
-            }
-
-            if (newHp === 0) {
-              soundManager.playDeath();
-              if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(target.id);
-              }
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
-            );
-          }
-
-          // Ativação do Tornado de Água no meio do tabuleiro
-          const centerX = Math.floor(grid[0].length / 2);
-          const centerY = Math.floor(grid.length / 2);
-          const tornadoPt = { x: centerX, y: centerY };
-          setWaterTornadoActive(true);
-          setWaterTornadoCenter(tornadoPt);
-          setGrid((prevGrid) => {
-            const nextGrid = prevGrid.map((row, rY) =>
-              row.map((cell, cX) =>
-                cX === centerX && rY === centerY
-                  ? { ...cell, isWaterTornadoCenter: true }
-                  : { ...cell, isWaterTornadoCenter: false }
-              )
-            );
-            gridRef.current = nextGrid;
-            return nextGrid;
-          });
-          addFloatingNumber(centerX, centerY, '🌪️ VÓRTICE PRIMORDIAL ATIVO!', 'status', '#0284C7');
-        } else if (bossType === 'verme_cosmico_tempo') {
-          // Fase Secreta 110: Verme Cósmico Devorador do Tempo (<50% HP Ultimate)
-          // 210% de dano mágico em todos os heróis, -25% Defesa por 2 turnos e acelera os ponteiros do relógio cósmico!
-          addFloatingNumber(freshMonster.x, freshMonster.y, '⏳ COLAPSO DO FIM DOS TEMPOS (210%)!', 'status', '#F59E0B');
-          soundManager.playMagicSpell();
-
-          for (const target of livingPlayers) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, target, bossSkill);
-            let actualDmg = res.finalDamage;
-            let currentEffects = [...(target.statusEffects || [])];
-
-            for (let i = 0; i < currentEffects.length; i++) {
-              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-                const sh = currentEffects[i];
-                const dmgAbsorbed = Math.min(sh.value, actualDmg);
-                sh.value -= dmgAbsorbed;
-                actualDmg -= dmgAbsorbed;
-                addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
-                if (actualDmg === 0) break;
-              }
-            }
-            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-            // Aplica debuff de defesa (-25% por 2 turnos)
-            currentEffects = [
-              ...currentEffects.filter((e) => e.type !== 'debuff_def'),
-              { type: 'debuff_def' as const, duration: 2, value: 25, appliedTurn: turnNumberRef.current },
-            ];
-
-            const newHp = Math.max(0, target.currentHp - actualDmg);
-            if (actualDmg > 0) {
-              addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#F59E0B');
-            }
-            addFloatingNumber(target.x, target.y, '🛡️ Defesa -25%!', 'status', '#EF4444');
-
-            if (newHp === 0) {
-              soundManager.playDeath();
-              if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(target.id);
-              }
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0, statusEffects: currentEffects } : u
-            );
-          }
-
-          // Acelera bruscamente os ponteiros do relógio cósmico de Cronos para o próximo padrão!
-          setGrid((prevGrid) => {
-            const nextTurnPattern = turnNumberRef.current + 1;
-            const nextGrid = prevGrid.map((row, ry) =>
-              row.map((cell, rx) => ({
-                ...cell,
-                isClockHandZone: isTileInClockHands(rx, ry, nextTurnPattern, row.length, prevGrid.length),
-              }))
-            );
-            gridRef.current = nextGrid;
-            return nextGrid;
-          });
-          addFloatingNumber(freshMonster.x, freshMonster.y, '⚡ Ponteiros do Relógio Entram em Sobrecarga!', 'status', '#FCD34D');
-        } else if (bossType === 'arquiteto_da_falha') {
-          // Fase Secreta 210: Núcleo Null-0, Arquiteto da Falha — Kernel Panic (BSOD) (<50% HP Ultimate)
-          addFloatingNumber(freshMonster.x, freshMonster.y, '💀 KERNEL PANIC (BSOD 0xFF)!', 'status', '#38BDF8');
-          soundManager.playMagicSpell();
-          setIsGlitchVisualActive(true);
-          if (glitchVisualTimerRef.current) clearTimeout(glitchVisualTimerRef.current);
-          glitchVisualTimerRef.current = setTimeout(() => setIsGlitchVisualActive(false), 3200);
-          setIsBsodBannerActive(true);
-          if (bsodBannerTimerRef.current) clearTimeout(bsodBannerTimerRef.current);
-          bsodBannerTimerRef.current = setTimeout(() => setIsBsodBannerActive(false), 3600);
-
-          // 1. Desliga ~75% do tabuleiro em Zona Nula (2 turnos), preservando 3 ilhas 2x2 de Modo de Segurança (Safe Mode)
-          kernelPanicTickCountRef.current = 0;
-          const safeModeCoordSet = new Set<string>([
-            // Ilha Oeste (2x2)
-            '1,4', '2,4', '1,5', '2,5',
-            // Ilha Leste (2x2)
-            '7,4', '8,4', '7,5', '8,5',
-            // Ilha Norte-Centro (2x2)
-            '4,2', '5,2', '4,3', '5,3',
-          ]);
-
-          setGrid((prevGrid) => {
-            const nextGrid = prevGrid.map((row, rY) =>
-              row.map((cell, cX) => {
-                if (!cell.isWalkable || cell.obstacle !== 'none') {
-                  return cell;
-                }
-                const key = `${cX},${rY}`;
-                if (safeModeCoordSet.has(key)) {
-                  return { ...cell, kernelSafeModeTurns: 2, kernelNullTurns: undefined };
-                }
-                return { ...cell, kernelNullTurns: 2, kernelSafeModeTurns: undefined };
-              })
-            );
-            gridRef.current = nextGrid;
-            return nextGrid;
-          });
-          addFloatingNumber(
-            freshMonster.x,
-            freshMonster.y,
-            '🔵 BSOD Ativo (2T): Corra p/ Modo de Segurança ou destrua o Terminal!',
-            'status',
-            '#38BDF8'
-          );
-
-          // 2. Invoca o Terminal de Reinicialização (350 HP) em uma casa livre da Zona Nula distante dos heróis
-          const activeGridForTerminal = gridRef.current;
-          const gH = activeGridForTerminal.length;
-          const gW = activeGridForTerminal[0]?.length || 0;
-          const avgHeroX = livingPlayers.length > 0
-            ? livingPlayers.reduce((sum, h) => sum + h.x, 0) / livingPlayers.length
-            : gW / 2;
-          const avgHeroY = livingPlayers.length > 0
-            ? livingPlayers.reduce((sum, h) => sum + h.y, 0) / livingPlayers.length
-            : gH - 1;
-
-          const terminalCandidates: { x: number; y: number; score: number }[] = [];
-          for (let gy = 0; gy < gH; gy++) {
-            for (let gx = 0; gx < gW; gx++) {
-              const tile = activeGridForTerminal[gy]?.[gx];
-              if (!tile || !tile.isWalkable || tile.obstacle !== 'none') continue;
-              if (safeModeCoordSet.has(`${gx},${gy}`)) continue;
-              if (currentUnits.some((u) => !u.isDead && u.x === gx && u.y === gy)) continue;
-              const distFromCentroid = Math.abs(gx - avgHeroX) + Math.abs(gy - avgHeroY);
-              const bossDist = Math.abs(gx - freshMonster.x) + Math.abs(gy - freshMonster.y);
-              const upperBonus = gy <= 2 ? 3 : 0;
-              const edgePenalty = gx === 0 || gx === gW - 1 ? 0.5 : 0;
-              const bossSpacingBonus = bossDist >= 2 ? 1.5 : 0;
-              terminalCandidates.push({
-                x: gx,
-                y: gy,
-                score: distFromCentroid + upperBonus + bossSpacingBonus - edgePenalty,
-              });
-            }
-          }
-          terminalCandidates.sort((a, b) => b.score - a.score);
-          const chosenTerminalSpot = terminalCandidates[0];
-          if (chosenTerminalSpot) {
-            const terminalUnit = createMonsterUnit(
-              'terminal_reinicializacao',
-              `enemy_reboot_terminal_${Date.now()}`,
-              chosenTerminalSpot.x,
-              chosenTerminalSpot.y,
-              0
-            );
-            currentUnits = [...currentUnits, terminalUnit];
             addFloatingNumber(
-              chosenTerminalSpot.x,
-              chosenTerminalSpot.y,
-              '🖥️ Terminal de Reinicialização (350 HP) — Destrua!',
+              freshMonster.x,
+              freshMonster.y,
+              '🔵 BSOD Ativo (2T): Corra p/ Modo de Segurança ou destrua o Terminal!',
               'status',
-              '#22D3EE'
+              '#38BDF8'
             );
-          }
 
-          // 3. Pulso de sobrecarga do BSOD (135% de dano mágico em todos os heróis vivos)
-          for (const target of livingPlayers) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, target, bossSkill);
-            let actualDmg = res.finalDamage;
-            let currentEffects = [...(target.statusEffects || [])];
+            // 2. Invoca o Terminal de Reinicialização (350 HP) em uma casa livre da Zona Nula distante dos heróis
+            const activeGridForTerminal = gridRef.current;
+            const gH = activeGridForTerminal.length;
+            const gW = activeGridForTerminal[0]?.length || 0;
+            const avgHeroX = livingPlayers.length > 0
+              ? livingPlayers.reduce((sum, h) => sum + h.x, 0) / livingPlayers.length
+              : gW / 2;
+            const avgHeroY = livingPlayers.length > 0
+              ? livingPlayers.reduce((sum, h) => sum + h.y, 0) / livingPlayers.length
+              : gH - 1;
 
-            for (let i = 0; i < currentEffects.length; i++) {
-              if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
-                const sh = currentEffects[i];
-                const dmgAbsorbed = Math.min(sh.value, actualDmg);
-                sh.value -= dmgAbsorbed;
-                actualDmg -= dmgAbsorbed;
-                addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
-                if (actualDmg === 0) break;
+            const terminalCandidates: { x: number; y: number; score: number }[] = [];
+            for (let gy = 0; gy < gH; gy++) {
+              for (let gx = 0; gx < gW; gx++) {
+                const tile = activeGridForTerminal[gy]?.[gx];
+                if (!tile || !tile.isWalkable || tile.obstacle !== 'none') continue;
+                if (safeModeCoordSet.has(`${gx},${gy}`)) continue;
+                if (currentUnits.some((u) => !u.isDead && u.x === gx && u.y === gy)) continue;
+                const distFromCentroid = Math.abs(gx - avgHeroX) + Math.abs(gy - avgHeroY);
+                const bossDist = Math.abs(gx - freshMonster.x) + Math.abs(gy - freshMonster.y);
+                const upperBonus = gy <= 2 ? 3 : 0;
+                const edgePenalty = gx === 0 || gx === gW - 1 ? 0.5 : 0;
+                const bossSpacingBonus = bossDist >= 2 ? 1.5 : 0;
+                terminalCandidates.push({
+                  x: gx,
+                  y: gy,
+                  score: distFromCentroid + upperBonus + bossSpacingBonus - edgePenalty,
+                });
               }
             }
-            currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
-
-            let newHp = Math.max(0, target.currentHp - actualDmg);
-            let usedPhoenixNow = false;
-            if (newHp === 0 && (target.lineagePhoenixRevive || target.lineagePhoenixRevive1Hp) && !target.hasUsedPhoenixRevive) {
-              newHp = 1;
-              usedPhoenixNow = true;
-              soundManager.playHeal();
-              addFloatingNumber(target.x, target.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+            terminalCandidates.sort((a, b) => b.score - a.score);
+            const chosenTerminalSpot = terminalCandidates[0];
+            if (chosenTerminalSpot) {
+              const terminalUnit = createMonsterUnit(
+                'terminal_reinicializacao',
+                `enemy_reboot_terminal_${Date.now()}`,
+                chosenTerminalSpot.x,
+                chosenTerminalSpot.y,
+                0
+              );
+              currentUnits = [...currentUnits, terminalUnit];
+              addFloatingNumber(
+                chosenTerminalSpot.x,
+                chosenTerminalSpot.y,
+                '🖥️ Terminal de Reinicialização (350 HP) — Destrua!',
+                'status',
+                '#22D3EE'
+              );
             }
-            if (actualDmg > 0) addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#38BDF8');
 
-            if (newHp === 0) {
-              soundManager.playDeath();
-              if (boardRef.current) await boardRef.current.playDeathAnimation(target.id);
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id
-                ? {
+            // 3. Pulso de sobrecarga do BSOD (135% de dano mágico em todos os heróis vivos)
+            for (const target of livingPlayers) {
+              if (boardRef.current) {
+                await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
+              }
+              const res = rollActualDamage(freshMonster, target, bossSkill);
+              let actualDmg = res.finalDamage;
+              let currentEffects = [...(target.statusEffects || [])];
+
+              for (let i = 0; i < currentEffects.length; i++) {
+                if (currentEffects[i].type === 'shield' && currentEffects[i].value > 0) {
+                  const sh = currentEffects[i];
+                  const dmgAbsorbed = Math.min(sh.value, actualDmg);
+                  sh.value -= dmgAbsorbed;
+                  actualDmg -= dmgAbsorbed;
+                  addFloatingNumber(target.x, target.y, '-' + dmgAbsorbed + ' (Escudo)', 'shield', '#38BDF8');
+                  if (actualDmg === 0) break;
+                }
+              }
+              currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
+
+              let newHp = Math.max(0, target.currentHp - actualDmg);
+              let usedPhoenixNow = false;
+              if (newHp === 0 && (target.lineagePhoenixRevive || target.lineagePhoenixRevive1Hp) && !target.hasUsedPhoenixRevive) {
+                newHp = 1;
+                usedPhoenixNow = true;
+                soundManager.playHeal();
+                addFloatingNumber(target.x, target.y, '🔥 Sobreviveu com 1 HP (Fênix)!', 'healing', '#F97316');
+              }
+              if (actualDmg > 0) addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#38BDF8');
+
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) await boardRef.current.playDeathAnimation(target.id);
+              }
+              currentUnits = currentUnits.map((u) =>
+                u.id === target.id
+                  ? {
                     ...u,
                     currentHp: newHp,
                     isDead: newHp === 0,
                     statusEffects: newHp === 0 ? [] : currentEffects,
                     hasUsedPhoenixRevive: usedPhoenixNow ? true : u.hasUsedPhoenixRevive,
                   }
-                : u
-            );
-          }
+                  : u
+              );
+            }
 
-          // 4. Escudo Kernel (450 pts, 2T) + Overclock permanente (+15% Dano)
-          currentUnits = currentUnits.map((u) =>
-            u.id === freshMonster.id
-              ? {
+            // 4. Escudo Kernel (450 pts, 2T) + Overclock permanente (+15% Dano)
+            currentUnits = currentUnits.map((u) =>
+              u.id === freshMonster.id
+                ? {
                   ...u,
                   statusEffects: [
                     ...(u.statusEffects || []).filter((e) => e.type !== 'shield' && e.type !== 'buff_atk'),
@@ -10067,115 +10067,115 @@ export function App() {
                     { type: 'buff_atk' as const, duration: 99, value: 15, appliedTurn: turnNumberRef.current },
                   ],
                 }
-              : u
-          );
-          soundManager.playShield();
-          addFloatingNumber(freshMonster.x, freshMonster.y, '🛡️ +450 Escudo Kernel & +15% Overclock!', 'shield', '#06B6D4');
-        } else {
-          // Fase 50: Malakor (cronos_abissal) - 220% de dano mágico em todos ignorando escudos + Stun de 2 turnos no alvo de maior ataque
-          addFloatingNumber(freshMonster.x, freshMonster.y, '⌛ COLAPSO TEMPORAL ETERNO (220% Direto)!', 'status', '#B91C1C');
-          soundManager.playMagicSpell();
-
-          for (const target of livingPlayers) {
-            if (boardRef.current) {
-              await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
-            }
-            const res = rollActualDamage(freshMonster, target, bossSkill);
-            const actualDmg = res.finalDamage;
-            addFloatingNumber(target.x, target.y, 'Perfurou Escudos!', 'status', '#EF4444');
-
-            const newHp = Math.max(0, target.currentHp - actualDmg);
-            if (actualDmg > 0) {
-              addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#F43F5E');
-            }
-            if (newHp === 0) {
-              soundManager.playDeath();
-              if (boardRef.current) {
-                await boardRef.current.playDeathAnimation(target.id);
-              }
-            }
-            currentUnits = currentUnits.map((u) =>
-              u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0 } : u
+                : u
             );
-          }
+            soundManager.playShield();
+            addFloatingNumber(freshMonster.x, freshMonster.y, '🛡️ +450 Escudo Kernel & +15% Overclock!', 'shield', '#06B6D4');
+          } else {
+            // Fase 50: Malakor (cronos_abissal) - 220% de dano mágico em todos ignorando escudos + Stun de 2 turnos no alvo de maior ataque
+            addFloatingNumber(freshMonster.x, freshMonster.y, '⌛ COLAPSO TEMPORAL ETERNO (220% Direto)!', 'status', '#B91C1C');
+            soundManager.playMagicSpell();
 
-          // Stun por 2 turnos no jogador com maior ataque/poder mágico
-          const highestDpsPlayer = livingPlayers.slice().sort((a, b) =>
-            Math.max(b.atk, b.mag) - Math.max(a.atk, a.mag)
-          )[0];
+            for (const target of livingPlayers) {
+              if (boardRef.current) {
+                await boardRef.current.playAttackAnimation(freshMonster.id, target.id, 'magical', 0, bossSkill);
+              }
+              const res = rollActualDamage(freshMonster, target, bossSkill);
+              const actualDmg = res.finalDamage;
+              addFloatingNumber(target.x, target.y, 'Perfurou Escudos!', 'status', '#EF4444');
 
-          if (highestDpsPlayer) {
-            const updatedDps = currentUnits.find((u) => u.id === highestDpsPlayer.id);
-            if (updatedDps && !updatedDps.isDead) {
-              const currentEffects = [
-                ...(updatedDps.statusEffects || []).filter((e) => e.type !== 'stun'),
-                { type: 'stun' as const, duration: 2, value: 1, appliedTurn: turnNumberRef.current },
-              ];
-              addFloatingNumber(updatedDps.x, updatedDps.y, '⏳ Estase Temporal (Atordoado 2T)!', 'status', '#FACC15');
+              const newHp = Math.max(0, target.currentHp - actualDmg);
+              if (actualDmg > 0) {
+                addFloatingNumber(target.x, target.y, '-' + actualDmg, 'magical', '#F43F5E');
+              }
+              if (newHp === 0) {
+                soundManager.playDeath();
+                if (boardRef.current) {
+                  await boardRef.current.playDeathAnimation(target.id);
+                }
+              }
               currentUnits = currentUnits.map((u) =>
-                u.id === updatedDps.id ? { ...u, statusEffects: currentEffects } : u
+                u.id === target.id ? { ...u, currentHp: newHp, isDead: newHp === 0 } : u
               );
             }
-          }
-        }
 
-        // Marca que o boss utilizou sua habilidade única de 50% HP (ativa 1 única vez por combate)
-        currentUnits = currentUnits.map((u) =>
-          u.id === freshMonster.id
-            ? {
+            // Stun por 2 turnos no jogador com maior ataque/poder mágico
+            const highestDpsPlayer = livingPlayers.slice().sort((a, b) =>
+              Math.max(b.atk, b.mag) - Math.max(a.atk, a.mag)
+            )[0];
+
+            if (highestDpsPlayer) {
+              const updatedDps = currentUnits.find((u) => u.id === highestDpsPlayer.id);
+              if (updatedDps && !updatedDps.isDead) {
+                const currentEffects = [
+                  ...(updatedDps.statusEffects || []).filter((e) => e.type !== 'stun'),
+                  { type: 'stun' as const, duration: 2, value: 1, appliedTurn: turnNumberRef.current },
+                ];
+                addFloatingNumber(updatedDps.x, updatedDps.y, '⏳ Estase Temporal (Atordoado 2T)!', 'status', '#FACC15');
+                currentUnits = currentUnits.map((u) =>
+                  u.id === updatedDps.id ? { ...u, statusEffects: currentEffects } : u
+                );
+              }
+            }
+          }
+
+          // Marca que o boss utilizou sua habilidade única de 50% HP (ativa 1 única vez por combate)
+          currentUnits = currentUnits.map((u) =>
+            u.id === freshMonster.id
+              ? {
                 ...u,
                 hasUsedHalfHpSkill: true,
                 skills: u.skills.map((s) =>
                   s.id === bossSkill.id ? { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current } : s
                 ),
               }
-            : u
-        );
-        setUnits([...currentUnits]);
+              : u
+          );
+          setUnits([...currentUnits]);
 
-        const playerLivingAfter = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isSummoned);
-        if (playerLivingAfter.length === 0) {
-          handleDefeat();
-          return;
+          const playerLivingAfter = currentUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isSummoned);
+          if (playerLivingAfter.length === 0) {
+            handleDefeat();
+            return;
+          }
+
+          await new Promise((r) => setTimeout(r, 400 * delayMult));
+          break;
         }
 
-        await new Promise((r) => setTimeout(r, 400 * delayMult));
-        break;
-      }
-
-      // Pre-movement Boss Skills (e.g. Arauto dos Espectros - Manto Espectral: ativa antes de mover)
-      const preMoveInvisSkill = freshMonster.skills.find(
-        (s) => s.id === 'arauto_manto_espectral' && s.currentCooldown === 0
-      );
-      const isAlreadyInvis = freshMonster.statusEffects?.some(
-        (e) => e.type === 'invisible' && e.duration > 0
-      );
-      if (preMoveInvisSkill && !isAlreadyInvis) {
-        soundManager.playMagicSpell();
-        addFloatingNumber(freshMonster.x, freshMonster.y, 'Manto Espectral (Invisível +30% Dano)!', 'status', '#C77DFF');
-        const updatedSkills = freshMonster.skills.map((s) =>
-          s.id === preMoveInvisSkill.id
-            ? { ...s, currentCooldown: preMoveInvisSkill.cooldownMax, lastUsedTurn: turnNumberRef.current }
-            : s
+        // Pre-movement Boss Skills (e.g. Arauto dos Espectros - Manto Espectral: ativa antes de mover)
+        const preMoveInvisSkill = freshMonster.skills.find(
+          (s) => s.id === 'arauto_manto_espectral' && s.currentCooldown === 0
         );
-        const updatedEffects = [
-          ...(freshMonster.statusEffects || []).filter((e) => e.type !== 'invisible'),
-          { type: 'invisible' as const, duration: 99, value: 30, appliedTurn: turnNumberRef.current },
-        ];
-        freshMonster = {
-          ...freshMonster,
-          skills: updatedSkills,
-          statusEffects: updatedEffects,
-        };
-        currentUnits = currentUnits.map((u) => (u.id === freshMonster.id ? freshMonster : u));
-        setUnits([...currentUnits]);
-        await new Promise((r) => setTimeout(r, 400 * delayMult));
-      }
+        const isAlreadyInvis = freshMonster.statusEffects?.some(
+          (e) => e.type === 'invisible' && e.duration > 0
+        );
+        if (preMoveInvisSkill && !isAlreadyInvis) {
+          soundManager.playMagicSpell();
+          addFloatingNumber(freshMonster.x, freshMonster.y, 'Manto Espectral (Invisível +30% Dano)!', 'status', '#C77DFF');
+          const updatedSkills = freshMonster.skills.map((s) =>
+            s.id === preMoveInvisSkill.id
+              ? { ...s, currentCooldown: preMoveInvisSkill.cooldownMax, lastUsedTurn: turnNumberRef.current }
+              : s
+          );
+          const updatedEffects = [
+            ...(freshMonster.statusEffects || []).filter((e) => e.type !== 'invisible'),
+            { type: 'invisible' as const, duration: 99, value: 30, appliedTurn: turnNumberRef.current },
+          ];
+          freshMonster = {
+            ...freshMonster,
+            skills: updatedSkills,
+            statusEffects: updatedEffects,
+          };
+          currentUnits = currentUnits.map((u) => (u.id === freshMonster.id ? freshMonster : u));
+          setUnits([...currentUnits]);
+          await new Promise((r) => setTimeout(r, 400 * delayMult));
+        }
 
-      const choice = decideMonsterAction(freshMonster, grid, currentUnits);
-      if (!choice) {
-        break;
-      }
+        const choice = decideMonsterAction(freshMonster, grid, currentUnits);
+        if (!choice) {
+          break;
+        }
         if (choice.moveTo && (choice.moveTo.x !== freshMonster.x || choice.moveTo.y !== freshMonster.y)) {
           const fromX = freshMonster.x;
           const fromY = freshMonster.y;
@@ -10369,11 +10369,11 @@ export function App() {
               currentUnits = currentUnits.map((u) =>
                 u.id === freshTarget.id
                   ? {
-                      ...u,
-                      currentHp: newHp,
-                      statusEffects: currentEffects,
-                      ...(skill.id === 'null0_firewall_rollback' ? { rollbackArmed: true } : {}),
-                    }
+                    ...u,
+                    currentHp: newHp,
+                    statusEffects: currentEffects,
+                    ...(skill.id === 'null0_firewall_rollback' ? { rollbackArmed: true } : {}),
+                  }
                   : u
               );
 
@@ -10512,14 +10512,14 @@ export function App() {
                 currentUnits = currentUnits.map((u) =>
                   u.id === hero.id
                     ? {
-                        ...u,
-                        x: newX,
-                        y: newY,
-                        currentHp: newHp,
-                        isDead: newHp === 0,
-                        statusEffects: newHp === 0 ? [] : hEffects,
-                        hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive,
-                      }
+                      ...u,
+                      x: newX,
+                      y: newY,
+                      currentHp: newHp,
+                      isDead: newHp === 0,
+                      statusEffects: newHp === 0 ? [] : hEffects,
+                      hasUsedPhoenixRevive: usedPhoenix ? true : u.hasUsedPhoenixRevive,
+                    }
                     : u
                 );
               }
@@ -10871,49 +10871,49 @@ export function App() {
                   if (t.lineageCrowdControlImmunity) {
                     addFloatingNumber(t.x, t.y, '🛡️ Imune a Empurrão!', 'status', '#60A5FA');
                   } else {
-                  const originX = finalMonsterX;
-                  const originY = finalMonsterY;
-                  const dx = t.x - originX;
-                  const dy = t.y - originY;
-                  let pushX = 0;
-                  let pushY = 0;
-                  if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-                    pushX = Math.sign(dx);
-                  } else if (dy !== 0) {
-                    pushY = Math.sign(dy);
-                  } else {
-                    pushY = 1;
-                  }
-
-                  let currX = t.x;
-                  let currY = t.y;
-                  let stepsPushed = 0;
-                  const maxSteps = skill.knockback;
-
-                  for (let s = 0; s < maxSteps; s++) {
-                    const nextX = currX + pushX;
-                    const nextY = currY + pushY;
-                    const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
-                    const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
-                    const isOccupied = inBounds && currentUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
-
-                    if (inBounds && isWalkable && !isOccupied) {
-                      currX = nextX;
-                      currY = nextY;
-                      stepsPushed++;
+                    const originX = finalMonsterX;
+                    const originY = finalMonsterY;
+                    const dx = t.x - originX;
+                    const dy = t.y - originY;
+                    let pushX = 0;
+                    let pushY = 0;
+                    if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+                      pushX = Math.sign(dx);
+                    } else if (dy !== 0) {
+                      pushY = Math.sign(dy);
                     } else {
-                      break;
+                      pushY = 1;
                     }
-                  }
 
-                  if (stepsPushed > 0 && (currX !== t.x || currY !== t.y)) {
-                    if (boardRef.current) {
-                      await boardRef.current.playMoveAnimation(t.id, t.x, t.y, currX, currY);
+                    let currX = t.x;
+                    let currY = t.y;
+                    let stepsPushed = 0;
+                    const maxSteps = skill.knockback;
+
+                    for (let s = 0; s < maxSteps; s++) {
+                      const nextX = currX + pushX;
+                      const nextY = currY + pushY;
+                      const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
+                      const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
+                      const isOccupied = inBounds && currentUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+
+                      if (inBounds && isWalkable && !isOccupied) {
+                        currX = nextX;
+                        currY = nextY;
+                        stepsPushed++;
+                      } else {
+                        break;
+                      }
                     }
-                    finalTargetX = currX;
-                    finalTargetY = currY;
-                    addFloatingNumber(currX, currY, `Empurrado (${stepsPushed})!`, 'status', '#60A5FA');
-                  }
+
+                    if (stepsPushed > 0 && (currX !== t.x || currY !== t.y)) {
+                      if (boardRef.current) {
+                        await boardRef.current.playMoveAnimation(t.id, t.x, t.y, currX, currY);
+                      }
+                      finalTargetX = currX;
+                      finalTargetY = currY;
+                      addFloatingNumber(currX, currY, `Empurrado (${stepsPushed})!`, 'status', '#60A5FA');
+                    }
                   }
                 }
 
@@ -11031,50 +11031,50 @@ export function App() {
                   if (t.lineageCrowdControlImmunity) {
                     addFloatingNumber(finalTargetX, finalTargetY, '🛡️ Imune a Puxão!', 'status', '#60A5FA');
                   } else {
-                  const originX = finalMonsterX;
-                  const originY = finalMonsterY;
-                  const dx = originX - finalTargetX;
-                  const dy = originY - finalTargetY;
-                  let pullDirX = 0;
-                  let pullDirY = 0;
-                  if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-                    pullDirX = Math.sign(dx);
-                  } else if (dy !== 0) {
-                    pullDirY = Math.sign(dy);
-                  }
-
-                  let currX = finalTargetX;
-                  let currY = finalTargetY;
-                  let stepsPulled = 0;
-                  const maxPullSteps = skill.pull;
-
-                  for (let s = 0; s < maxPullSteps; s++) {
-                    const nextX = currX + pullDirX;
-                    const nextY = currY + pullDirY;
-                    if (nextX === originX && nextY === originY) break;
-
-                    const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
-                    const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
-                    const isOccupied = inBounds && currentUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
-
-                    if (inBounds && isWalkable && !isOccupied) {
-                      currX = nextX;
-                      currY = nextY;
-                      stepsPulled++;
-                    } else {
-                      break;
+                    const originX = finalMonsterX;
+                    const originY = finalMonsterY;
+                    const dx = originX - finalTargetX;
+                    const dy = originY - finalTargetY;
+                    let pullDirX = 0;
+                    let pullDirY = 0;
+                    if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+                      pullDirX = Math.sign(dx);
+                    } else if (dy !== 0) {
+                      pullDirY = Math.sign(dy);
                     }
-                  }
 
-                  if (stepsPulled > 0 && (currX !== finalTargetX || currY !== finalTargetY)) {
-                    if (boardRef.current) {
-                      await boardRef.current.playMoveAnimation(t.id, finalTargetX, finalTargetY, currX, currY);
+                    let currX = finalTargetX;
+                    let currY = finalTargetY;
+                    let stepsPulled = 0;
+                    const maxPullSteps = skill.pull;
+
+                    for (let s = 0; s < maxPullSteps; s++) {
+                      const nextX = currX + pullDirX;
+                      const nextY = currY + pullDirY;
+                      if (nextX === originX && nextY === originY) break;
+
+                      const inBounds = nextX >= 0 && nextX < grid[0].length && nextY >= 0 && nextY < grid.length;
+                      const isWalkable = inBounds && grid[nextY][nextX].isWalkable;
+                      const isOccupied = inBounds && currentUnits.some((u) => !u.isDead && u.id !== t.id && u.x === nextX && u.y === nextY);
+
+                      if (inBounds && isWalkable && !isOccupied) {
+                        currX = nextX;
+                        currY = nextY;
+                        stepsPulled++;
+                      } else {
+                        break;
+                      }
                     }
-                    finalTargetX = currX;
-                    finalTargetY = currY;
-                    addFloatingNumber(currX, currY, `Puxado (${stepsPulled})!`, 'status', '#A855F7');
-                    soundManager.playStep();
-                  }
+
+                    if (stepsPulled > 0 && (currX !== finalTargetX || currY !== finalTargetY)) {
+                      if (boardRef.current) {
+                        await boardRef.current.playMoveAnimation(t.id, finalTargetX, finalTargetY, currX, currY);
+                      }
+                      finalTargetX = currX;
+                      finalTargetY = currY;
+                      addFloatingNumber(currX, currY, `Puxado (${stepsPulled})!`, 'status', '#A855F7');
+                      soundManager.playStep();
+                    }
                   }
                 }
 
@@ -11243,16 +11243,16 @@ export function App() {
                 currentUnits = currentUnits.map((u) =>
                   u.id === t.id
                     ? {
-                        ...u,
-                        x: finalTargetX,
-                        y: finalTargetY,
-                        currentHp: newHp,
-                        isDead: newHp === 0,
-                        skills: targetSkills,
-                        statusEffects: currentEffects,
-                        hasUsedPhoenixRevive: usedPhoenixNow ? true : u.hasUsedPhoenixRevive,
-                        hasUsedOrcHalfHpTrigger: orcTriggered ? true : u.hasUsedOrcHalfHpTrigger,
-                      }
+                      ...u,
+                      x: finalTargetX,
+                      y: finalTargetY,
+                      currentHp: newHp,
+                      isDead: newHp === 0,
+                      skills: targetSkills,
+                      statusEffects: currentEffects,
+                      hasUsedPhoenixRevive: usedPhoenixNow ? true : u.hasUsedPhoenixRevive,
+                      hasUsedOrcHalfHpTrigger: orcTriggered ? true : u.hasUsedOrcHalfHpTrigger,
+                    }
                     : u
                 );
               }
@@ -11264,8 +11264,8 @@ export function App() {
                 (skill?.id === 'dreno_de_seiva' || skill?.id === 'dreno_de_vida'
                   ? 100
                   : aiIsGolpeSagrado
-                  ? 30
-                  : 0);
+                    ? 30
+                    : 0);
 
               if ((aiLifestealPct > 0 || aiIsGolpeSagrado) && (totalAiDmgDone > 0 || aiIsGolpeSagrado)) {
                 const hadExcessHeal = finalMonsterEffects.some((e) => e.type === 'excess_heal' && e.duration > 0);
@@ -11300,6 +11300,13 @@ export function App() {
                 if (!cEffToApply) return;
                 const cEff = { ...cEffToApply, appliedTurn: turnNumberRef.current };
                 if (cEff.type === 'shield') {
+                  const hadExcessShield = finalMonsterEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
+                  if (hadExcessShield) {
+                    cEff.value = Math.max(1, Math.round(cEff.value * 0.5));
+                    addFloatingNumber(finalMonsterX, finalMonsterY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
+                  }
+                  if (cEffToApply.reflectRatio) {
+                    cEff.reflectRatio = cEffToApply.reflectRatio;
                     addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Escudo Espinhoso (${Math.round(cEff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
                   } else {
                     addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Escudo`, 'shield', '#38BDF8');
@@ -11348,14 +11355,14 @@ export function App() {
               currentUnits = currentUnits.map((u) =>
                 u.id === freshAttacker.id
                   ? {
-                      ...u,
-                      x: finalMonsterX,
-                      y: finalMonsterY,
-                      currentHp: finalMonsterHp,
-                      isDead: finalMonsterHp === 0,
-                      statusEffects: finalMonsterEffects,
-                      ...(skill?.id === 'luz_escudo_dupla_acao' ? { lightDoubleActionPending: true } : {}),
-                    }
+                    ...u,
+                    x: finalMonsterX,
+                    y: finalMonsterY,
+                    currentHp: finalMonsterHp,
+                    isDead: finalMonsterHp === 0,
+                    statusEffects: finalMonsterEffects,
+                    ...(skill?.id === 'luz_escudo_dupla_acao' ? { lightDoubleActionPending: true } : {}),
+                  }
                   : u
               );
             }
@@ -11636,7 +11643,7 @@ export function App() {
             if (currentLevel?.id === 110 && !isDailyMode && !isTrainingMode && !u.isSummoned && !isDead) {
               const isSafe = Boolean(
                 bossTurnGrid?.[unitY]?.[unitX]?.isClockHandZone ??
-                  isTileInClockHands(unitX, unitY, aiTurnNumber, gridRef.current?.[0]?.length || 10, gridRef.current?.length || 8)
+                isTileInClockHands(unitX, unitY, aiTurnNumber, gridRef.current?.[0]?.length || 10, gridRef.current?.length || 8)
               );
               const alreadyStunned = updatedEffects.some((e) => e.type === 'stun' && e.duration > 0);
               const wasStunnedByClockHandLastTurn =
@@ -11804,11 +11811,11 @@ export function App() {
           row.map((cell, rx) =>
             rx === portalPt.x && ry === portalPt.y
               ? {
-                  ...cell,
-                  obstacle: 'time_portal' as const,
-                  isWalkable: true,
-                  blocksVision: false,
-                }
+                ...cell,
+                obstacle: 'time_portal' as const,
+                isWalkable: true,
+                blocksVision: false,
+              }
               : cell
           )
         );
@@ -12947,7 +12954,7 @@ export function App() {
           onOpenTrainingMode={() => setShowTrainingModal(true)}
           onOpenClassMissions={() => setShowClassMissionsModal(true)}
           onOpenDailyDungeon={() => setShowDailyDungeonModal(true)}
-            onOpenClassUnlockQuests={() => setShowClassUnlockQuestsModal(true)}
+          onOpenClassUnlockQuests={() => setShowClassUnlockQuestsModal(true)}
         />
 
         {showDailyDungeonModal && (
@@ -13061,12 +13068,12 @@ export function App() {
           />
         )}
         {showClassUnlockQuestsModal && (
-        <ClassUnlockQuestsModal
-          progress={progress}
-          onClose={() => setShowClassUnlockQuestsModal(false)}
-        />
-      )}
-      {showClassMissionsModal && (
+          <ClassUnlockQuestsModal
+            progress={progress}
+            onClose={() => setShowClassUnlockQuestsModal(false)}
+          />
+        )}
+        {showClassMissionsModal && (
           <ClassMissionsModal
             progress={progress}
             onUpdateProgress={handleUpdateProgressWithSkins}
@@ -13122,502 +13129,501 @@ export function App() {
   return (
     <div className="h-screen w-screen bg-[#10131C] text-[#F3F4F8] flex flex-col overflow-hidden font-sans select-none relative">
       <div
-        className={`h-full w-full flex flex-col overflow-hidden transition-all ${
-          isVoidColorDrainActive
-            ? 'grayscale contrast-125 brightness-90 duration-75'
-            : isTimeStopVisualActive
+        className={`h-full w-full flex flex-col overflow-hidden transition-all ${isVoidColorDrainActive
+          ? 'grayscale contrast-125 brightness-90 duration-75'
+          : isTimeStopVisualActive
             ? 'sepia-[.35] saturate-150 contrast-110 brightness-95 duration-700'
             : isPrismaticVisualActive
-            ? 'saturate-[1.55] contrast-110 brightness-105 duration-500'
-            : isGlitchVisualActive
-            ? 'hue-rotate-15 saturate-[1.85] contrast-125 duration-150'
-            : 'duration-500'
-        }`}
+              ? 'saturate-[1.55] contrast-110 brightness-105 duration-500'
+              : isGlitchVisualActive
+                ? 'hue-rotate-15 saturate-[1.85] contrast-125 duration-150'
+                : 'duration-500'
+          }`}
       >
-      <TopBar
-        levelNumber={isTrainingMode ? 9999 : isDailyMode ? 9000 : currentLevel?.id || 1}
-        levelName={isTrainingMode ? 'Campo de Treinamento' : isDailyMode ? 'Fase Diária' : currentLevel?.name || 'Fase'}
-        turnNumber={turnNumber}
-        alliesCount={alliesCount}
-        enemiesCount={enemiesCount}
-        phase={phase}
-        combatSpeed={progress.combatSpeed}
-        bossUnit={bossUnit}
-        onToggleSpeed={handleToggleSpeed}
-        onOpenObjectives={() => setShowObjectives(true)}
-        onOpenSettings={() => setShowSettings(true)}
-        onOpenTutorial={() => setShowTutorial(true)}
-        onEndTurn={handleEndPlayerTurn}
-        onOpenBestiary={() => setShowBestiary(true)}
-        onOpenHistory={() => setShowHistory(true)}
-        onOpenEquipment={() => setShowEquipment(true)}
-        onOpenItemCatalog={() => setShowItemBestiary(true)}
-        onOpenBaseUpgrades={() => setShowBaseUpgrades(true)}
-        onOpenPets={() => setShowPetsModal(true)}
-        onOpenClassMissions={() => setShowClassMissionsModal(true)}
-        onOpenRiddle={
-          currentLevel?.id === 10 && hasPedestalBeenStruck
-            ? () => { setRiddleType('astaroth'); setShowSecretRiddle(true); }
-            : currentLevel?.id === 25 && activatedElementalCrystals.length >= 4
-            ? () => { setRiddleType('omnimago'); setShowSecretRiddle(true); }
-            : undefined
-        }
-        onSaveAndExit={() => {
-          if (isDailyMode) {
-            handleExitDailyDungeon();
-            return;
-          }
-          if (isTrainingMode) {
-            handleExitTraining();
-            return;
-          }
-          if (currentLevel && units.length > 0) {
-            saveLiveBattleState(
-              {
-                levelId: currentLevel.id,
-                turnNumber,
-                phase,
-                units,
-                activeBossBanner,
-                waterTornadoActive,
-                waterTornadoCenter,
-              },
-              true
-            );
-          }
-          setCurrentView('level_select');
-        }}
-      />
-
-      <div className="flex-1 flex overflow-hidden relative">
-        {isTrainingMode && (
-          <TrainingBattleHUD
-            totalDamage={trainingDamageStats.totalDamage}
-            highestHit={trainingDamageStats.highestHit}
-            hitCount={trainingDamageStats.hitCount}
-            onResetCooldowns={handleResetTrainingCooldowns}
-            onHealTeam={handleHealTrainingTeam}
-            onResetDummies={handleResetTrainingDummies}
-            onExitTraining={handleExitTraining}
-            onOpenSkillSelector={() => setShowLiveTrainingSkillPicker(true)}
-          />
-        )}
-
-        {phase === 'deployment' && (
-          <DeploymentBanner
-            onStartBattle={handleConfirmDeployment}
-            onOpenEquipment={() => setShowEquipment(true)}
-          />
-        )}
-
-        {/* LEFT: Skills List Panel */}
-        <SkillsPanel
-          selectedUnit={selectedUnit}
-          activeSkill={activeSkill}
-          onSelectSkill={handleSelectSkill}
-          onClearSkill={() => {
-            setActiveSkill(null);
-            setDamagePreview(null);
-            setTargetUnitId(null);
-            setTargetAoEPoint(null);
-          }}
-          isPlayerTurn={phase === 'player_turn'}
-          equippedPet={getPetById(progress.equippedPetId)}
-          activePetSkill={activePetSkill}
-          onSelectPetSkill={(sk) => {
-            setSelectedUnitId(null);
-            setSelectedAction('none');
-            setActiveSkill(null);
-            setActivePetSkill(sk);
-          }}
-          onClearPetSkill={() => setActivePetSkill(null)}
+        <TopBar
+          levelNumber={isTrainingMode ? 9999 : isDailyMode ? 9000 : currentLevel?.id || 1}
+          levelName={isTrainingMode ? 'Campo de Treinamento' : isDailyMode ? 'Fase Diária' : currentLevel?.name || 'Fase'}
           turnNumber={turnNumber}
-          usedPetSkillIds={usedPetSkillIds}
+          alliesCount={alliesCount}
+          enemiesCount={enemiesCount}
+          phase={phase}
+          combatSpeed={progress.combatSpeed}
+          bossUnit={bossUnit}
+          onToggleSpeed={handleToggleSpeed}
+          onOpenObjectives={() => setShowObjectives(true)}
+          onOpenSettings={() => setShowSettings(true)}
+          onOpenTutorial={() => setShowTutorial(true)}
+          onEndTurn={handleEndPlayerTurn}
+          onOpenBestiary={() => setShowBestiary(true)}
+          onOpenHistory={() => setShowHistory(true)}
+          onOpenEquipment={() => setShowEquipment(true)}
+          onOpenItemCatalog={() => setShowItemBestiary(true)}
+          onOpenBaseUpgrades={() => setShowBaseUpgrades(true)}
+          onOpenPets={() => setShowPetsModal(true)}
+          onOpenClassMissions={() => setShowClassMissionsModal(true)}
+          onOpenRiddle={
+            currentLevel?.id === 10 && hasPedestalBeenStruck
+              ? () => { setRiddleType('astaroth'); setShowSecretRiddle(true); }
+              : currentLevel?.id === 25 && activatedElementalCrystals.length >= 4
+                ? () => { setRiddleType('omnimago'); setShowSecretRiddle(true); }
+                : undefined
+          }
+          onSaveAndExit={() => {
+            if (isDailyMode) {
+              handleExitDailyDungeon();
+              return;
+            }
+            if (isTrainingMode) {
+              handleExitTraining();
+              return;
+            }
+            if (currentLevel && units.length > 0) {
+              saveLiveBattleState(
+                {
+                  levelId: currentLevel.id,
+                  turnNumber,
+                  phase,
+                  units,
+                  activeBossBanner,
+                  waterTornadoActive,
+                  waterTornadoCenter,
+                },
+                true
+              );
+            }
+            setCurrentView('level_select');
+          }}
         />
 
-        {/* CENTER: 3D Tactical Battlefield */}
-        <main className="flex-1 flex items-center justify-center p-0 md:p-2 overflow-hidden relative w-full h-full">
-          {currentLevel?.id === 110 && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/90 border border-amber-500/80 backdrop-blur-md shadow-lg shadow-amber-900/60 text-amber-200 text-xs font-bold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-              ⏳ Ponteiros de Cronos: Fique dentro da área dos ponteiros! Heróis fora ao fim do turno do boss serão atordoados.
-            </div>
+        <div className="flex-1 flex overflow-hidden relative">
+          {isTrainingMode && (
+            <TrainingBattleHUD
+              totalDamage={trainingDamageStats.totalDamage}
+              highestHit={trainingDamageStats.highestHit}
+              hitCount={trainingDamageStats.hitCount}
+              onResetCooldowns={handleResetTrainingCooldowns}
+              onHealTeam={handleHealTrainingTeam}
+              onResetDummies={handleResetTrainingDummies}
+              onExitTraining={handleExitTraining}
+              onOpenSkillSelector={() => setShowLiveTrainingSkillPicker(true)}
+            />
           )}
-          {hoveredTile && currentLevel?.id === 110 && !grid[hoveredTile.y]?.[hoveredTile.x]?.corruptionTurns && !grid[hoveredTile.y]?.[hoveredTile.x]?.borderFire ? (
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border shadow-md transition-all">
-              {grid[hoveredTile.y]?.[hoveredTile.x]?.isClockHandZone ? (
-                <div className="flex items-center gap-1.5 text-emerald-300 bg-emerald-950/90 border border-emerald-500/70 px-3 py-1 rounded-full">
-                  <span>🛡️</span>
-                  <span>Área dos Ponteiros (SEGURO contra Estase Temporal)</span>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5 text-amber-300 bg-amber-950/90 border border-amber-500/70 px-3 py-1 rounded-full">
-                  <span>⚠️</span>
-                  <span>Fora dos Ponteiros (PERIGO: Heróis fora dos ponteiros ao fim do turno do boss serão ATORDOADOS!)</span>
-                </div>
-              )}
-            </div>
-          ) : null}
-          {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.corruptionTurns ? (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/90 border border-purple-500/60 backdrop-blur-md shadow-lg shadow-purple-900/50 text-purple-200 text-xs font-semibold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
-              Poça de Corrupção ({grid[hoveredTile.y][hoveredTile.x].corruptionTurns} turnos restantes) - 10% Vida Máxima de Dano Verdadeiro
-            </div>
-          ) : null}
-          {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.antiHealPermanent ? (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/95 border border-purple-500/80 backdrop-blur-md shadow-lg shadow-purple-950/80 text-purple-200 text-xs font-semibold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
-              ☠️ Solo Maldito: Personagens sobre esta casa NÃO PODEM SER CURADOS!
-            </div>
-          ) : null}
-          {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.borderFire ? (
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-950/95 border border-orange-500/80 backdrop-blur-md shadow-lg shadow-orange-950/80 text-orange-200 text-xs font-semibold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-400"></span>
-              🔥 Chamas da Borda: 10% da Vida Máxima ao iniciar o turno aqui!
-            </div>
-          ) : null}
-          {units.some((u) => u.faction === 'player' && !u.isDead && (u.overclockActionsLeft || 0) > 0) && (() => {
-            const overclockUnit = units.find((u) => u.faction === 'player' && !u.isDead && (u.overclockActionsLeft || 0) > 0);
-            const left = overclockUnit?.overclockActionsLeft || 0;
-            const storedHits = (overclockUnit?.overclockStoredMarks || []).reduce((sum, m) => sum + m.hits, 0);
-            return (
-              <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-fuchsia-950/95 border border-pink-400/90 backdrop-blur-md shadow-lg shadow-fuchsia-900/80 text-pink-100 text-xs font-bold animate-pulse">
-                <span className="w-2.5 h-2.5 rounded-full bg-pink-400"></span>
-                ⚡ OVERCLOCK 0 FPS: {left} {left === 1 ? 'ação AWAKENED restante' : 'ações AWAKENED restantes'}
-                {storedHits > 0 ? ` • 💥 ${storedHits} ${storedHits === 1 ? 'golpe acumulado' : 'golpes acumulados'} p/ Detonação!` : ' — Ataque para acumular a Detonação 0 FPS!'}
-              </div>
-            );
-          })()}
-          {currentLevel?.id === 210 && grid.some((row) => row.some((c) => c.kernelNullTurns && c.kernelNullTurns > 0)) && (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-950/95 border border-cyan-400/80 backdrop-blur-md shadow-lg shadow-blue-900/80 text-cyan-100 text-xs font-bold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-              💀 KERNEL PANIC (BSOD): Fique nas ilhas verdes (Modo de Segurança) ou destrua o Terminal (350 HP) para desligar o BSOD e Atordoar o Null-0!
-            </div>
+
+          {phase === 'deployment' && (
+            <DeploymentBanner
+              onStartBattle={handleConfirmDeployment}
+              onOpenEquipment={() => setShowEquipment(true)}
+            />
           )}
-          {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.kernelNullTurns ? (
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/95 border border-blue-400/80 backdrop-blur-md shadow-lg shadow-blue-900/80 text-blue-100 text-xs font-semibold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
-              💀 Zona Nula BSOD ({grid[hoveredTile.y][hoveredTile.x].kernelNullTurns}T): Bloqueia curas e causa Dano Verdadeiro crescente (12% → 18% HP Máx) ao fim do turno!
-            </div>
-          ) : null}
-          {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.kernelSafeModeTurns ? (
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/95 border border-emerald-400/80 backdrop-blur-md shadow-lg shadow-emerald-900/80 text-emerald-200 text-xs font-semibold">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              🛡️ Modo de Segurança ({grid[hoveredTile.y][hoveredTile.x].kernelSafeModeTurns}T): Protegido contra o dano e bloqueio de cura do Kernel Panic!
-            </div>
-          ) : null}
-          {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.obstacle === 'time_portal' ? (
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/95 border border-red-500/80 backdrop-blur-md shadow-lg shadow-red-900/60 text-red-200 text-xs font-bold animate-pulse">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-400"></span>
-              🌀 Ruptura no Tempo: Mova qualquer personagem até este Portal Vermelho para adentrar as 10 Fases Secretas do Tempo!
-            </div>
-          ) : null}
-          <BoardRenderer3D
-            ref={boardRef}
-            grid={grid}
-            units={units}
+
+          {/* LEFT: Skills List Panel */}
+          <SkillsPanel
             selectedUnit={selectedUnit}
-            reachableTiles={reachableTiles}
-            attackableTiles={attackableTiles}
-            aoeTiles={aoeTiles}
-            deploymentZone={
-              currentLevel?.deploymentZone
-                ? currentLevel.deploymentZone.filter(
+            activeSkill={activeSkill}
+            onSelectSkill={handleSelectSkill}
+            onClearSkill={() => {
+              setActiveSkill(null);
+              setDamagePreview(null);
+              setTargetUnitId(null);
+              setTargetAoEPoint(null);
+            }}
+            isPlayerTurn={phase === 'player_turn'}
+            equippedPet={getPetById(progress.equippedPetId)}
+            activePetSkill={activePetSkill}
+            onSelectPetSkill={(sk) => {
+              setSelectedUnitId(null);
+              setSelectedAction('none');
+              setActiveSkill(null);
+              setActivePetSkill(sk);
+            }}
+            onClearPetSkill={() => setActivePetSkill(null)}
+            turnNumber={turnNumber}
+            usedPetSkillIds={usedPetSkillIds}
+          />
+
+          {/* CENTER: 3D Tactical Battlefield */}
+          <main className="flex-1 flex items-center justify-center p-0 md:p-2 overflow-hidden relative w-full h-full">
+            {currentLevel?.id === 110 && (
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/90 border border-amber-500/80 backdrop-blur-md shadow-lg shadow-amber-900/60 text-amber-200 text-xs font-bold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                ⏳ Ponteiros de Cronos: Fique dentro da área dos ponteiros! Heróis fora ao fim do turno do boss serão atordoados.
+              </div>
+            )}
+            {hoveredTile && currentLevel?.id === 110 && !grid[hoveredTile.y]?.[hoveredTile.x]?.corruptionTurns && !grid[hoveredTile.y]?.[hoveredTile.x]?.borderFire ? (
+              <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border shadow-md transition-all">
+                {grid[hoveredTile.y]?.[hoveredTile.x]?.isClockHandZone ? (
+                  <div className="flex items-center gap-1.5 text-emerald-300 bg-emerald-950/90 border border-emerald-500/70 px-3 py-1 rounded-full">
+                    <span>🛡️</span>
+                    <span>Área dos Ponteiros (SEGURO contra Estase Temporal)</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 text-amber-300 bg-amber-950/90 border border-amber-500/70 px-3 py-1 rounded-full">
+                    <span>⚠️</span>
+                    <span>Fora dos Ponteiros (PERIGO: Heróis fora dos ponteiros ao fim do turno do boss serão ATORDOADOS!)</span>
+                  </div>
+                )}
+              </div>
+            ) : null}
+            {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.corruptionTurns ? (
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/90 border border-purple-500/60 backdrop-blur-md shadow-lg shadow-purple-900/50 text-purple-200 text-xs font-semibold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                Poça de Corrupção ({grid[hoveredTile.y][hoveredTile.x].corruptionTurns} turnos restantes) - 10% Vida Máxima de Dano Verdadeiro
+              </div>
+            ) : null}
+            {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.antiHealPermanent ? (
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-950/95 border border-purple-500/80 backdrop-blur-md shadow-lg shadow-purple-950/80 text-purple-200 text-xs font-semibold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                ☠️ Solo Maldito: Personagens sobre esta casa NÃO PODEM SER CURADOS!
+              </div>
+            ) : null}
+            {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.borderFire ? (
+              <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-950/95 border border-orange-500/80 backdrop-blur-md shadow-lg shadow-orange-950/80 text-orange-200 text-xs font-semibold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-orange-400"></span>
+                🔥 Chamas da Borda: 10% da Vida Máxima ao iniciar o turno aqui!
+              </div>
+            ) : null}
+            {units.some((u) => u.faction === 'player' && !u.isDead && (u.overclockActionsLeft || 0) > 0) && (() => {
+              const overclockUnit = units.find((u) => u.faction === 'player' && !u.isDead && (u.overclockActionsLeft || 0) > 0);
+              const left = overclockUnit?.overclockActionsLeft || 0;
+              const storedHits = (overclockUnit?.overclockStoredMarks || []).reduce((sum, m) => sum + m.hits, 0);
+              return (
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-fuchsia-950/95 border border-pink-400/90 backdrop-blur-md shadow-lg shadow-fuchsia-900/80 text-pink-100 text-xs font-bold animate-pulse">
+                  <span className="w-2.5 h-2.5 rounded-full bg-pink-400"></span>
+                  ⚡ OVERCLOCK 0 FPS: {left} {left === 1 ? 'ação AWAKENED restante' : 'ações AWAKENED restantes'}
+                  {storedHits > 0 ? ` • 💥 ${storedHits} ${storedHits === 1 ? 'golpe acumulado' : 'golpes acumulados'} p/ Detonação!` : ' — Ataque para acumular a Detonação 0 FPS!'}
+                </div>
+              );
+            })()}
+            {currentLevel?.id === 210 && grid.some((row) => row.some((c) => c.kernelNullTurns && c.kernelNullTurns > 0)) && (
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-950/95 border border-cyan-400/80 backdrop-blur-md shadow-lg shadow-blue-900/80 text-cyan-100 text-xs font-bold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                💀 KERNEL PANIC (BSOD): Fique nas ilhas verdes (Modo de Segurança) ou destrua o Terminal (350 HP) para desligar o BSOD e Atordoar o Null-0!
+              </div>
+            )}
+            {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.kernelNullTurns ? (
+              <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-950/95 border border-blue-400/80 backdrop-blur-md shadow-lg shadow-blue-900/80 text-blue-100 text-xs font-semibold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
+                💀 Zona Nula BSOD ({grid[hoveredTile.y][hoveredTile.x].kernelNullTurns}T): Bloqueia curas e causa Dano Verdadeiro crescente (12% → 18% HP Máx) ao fim do turno!
+              </div>
+            ) : null}
+            {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.kernelSafeModeTurns ? (
+              <div className="absolute top-12 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/95 border border-emerald-400/80 backdrop-blur-md shadow-lg shadow-emerald-900/80 text-emerald-200 text-xs font-semibold">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                🛡️ Modo de Segurança ({grid[hoveredTile.y][hoveredTile.x].kernelSafeModeTurns}T): Protegido contra o dano e bloqueio de cura do Kernel Panic!
+              </div>
+            ) : null}
+            {hoveredTile && grid[hoveredTile.y]?.[hoveredTile.x]?.obstacle === 'time_portal' ? (
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 pointer-events-none z-20 flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/95 border border-red-500/80 backdrop-blur-md shadow-lg shadow-red-900/60 text-red-200 text-xs font-bold animate-pulse">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+                🌀 Ruptura no Tempo: Mova qualquer personagem até este Portal Vermelho para adentrar as 10 Fases Secretas do Tempo!
+              </div>
+            ) : null}
+            <BoardRenderer3D
+              ref={boardRef}
+              grid={grid}
+              units={units}
+              selectedUnit={selectedUnit}
+              reachableTiles={reachableTiles}
+              attackableTiles={attackableTiles}
+              aoeTiles={aoeTiles}
+              deploymentZone={
+                currentLevel?.deploymentZone
+                  ? currentLevel.deploymentZone.filter(
                     (pt) => !grid[pt.y] || grid[pt.y][pt.x]?.obstacle === 'none'
                   )
-                : []
-            }
-            phase={phase}
-            floatingNumbers={floatingNumbers}
-            onTileClick={handleTileClick}
-            onTileHover={(x, y) => setHoveredTile(y === null ? null : { x, y })}
-            hoveredTile={hoveredTile}
-            activeSkill={activeSkill || undefined}
-            levelId={isTrainingMode || isDailyMode ? undefined : currentLevel?.id}
-            onStage5GlitchClick={handleStage5GlitchClick}
-          />
-        </main>
-
-        {/* RIGHT: Unit Status & Movement / Actions Panel (Desktop lg+) */}
-        <SidePanel
-          selectedUnit={selectedUnit}
-          selectedAction={selectedAction}
-          activeSkill={activeSkill}
-          units={units}
-          attackableTiles={attackableTiles}
-          onTargetTile={(tx, ty) => handleTileClick(tx, ty)}
-          onSelectAction={(act) => {
-            setSelectedAction(act);
-            setActiveSkill(null);
-            setDamagePreview(null);
-            setTargetUnitId(null);
-          }}
-          onWaitUnit={handleWaitUnit}
-          onCancelSelection={() => {
-            setSelectedUnitId(null);
-            setSelectedAction('none');
-            setActiveSkill(null);
-            setDamagePreview(null);
-            setTargetUnitId(null);
-          }}
-          isPlayerTurn={phase === 'player_turn'}
-          turnNumber={turnNumber}
-        />
-
-        {/* MOBILE HUD (< lg screen controls) */}
-        <MobileBattleHUD
-          selectedUnit={selectedUnit}
-          selectedAction={selectedAction}
-          activeSkill={activeSkill}
-          units={units}
-          attackableTiles={attackableTiles}
-          onTargetTile={(tx, ty) => handleTileClick(tx, ty)}
-          phase={phase}
-          turnNumber={turnNumber}
-          onSelectAction={(act) => {
-            setSelectedAction(act);
-            setActiveSkill(null);
-            setDamagePreview(null);
-            setTargetUnitId(null);
-          }}
-          onSelectSkill={handleSelectSkill}
-          onClearSkill={() => {
-            setActiveSkill(null);
-            setDamagePreview(null);
-            setTargetUnitId(null);
-            setTargetAoEPoint(null);
-          }}
-          onWaitUnit={handleWaitUnit}
-          onCancelSelection={() => {
-            setSelectedUnitId(null);
-            setSelectedAction('none');
-            setActiveSkill(null);
-            setDamagePreview(null);
-            setTargetUnitId(null);
-          }}
-          onEndTurn={handleEndPlayerTurn}
-          equippedPet={getPetById(progress.equippedPetId)}
-          activePetSkill={activePetSkill}
-          onSelectPetSkill={(sk) => {
-            setSelectedUnitId(null);
-            setSelectedAction('none');
-            setActiveSkill(null);
-            setActivePetSkill(sk);
-          }}
-          onClearPetSkill={() => setActivePetSkill(null)}
-          usedPetSkillIds={usedPetSkillIds}
-        />
-      </div>
-
-      {damagePreview && (
-        <ActionPreviewModal
-          preview={damagePreview}
-          turnNumber={turnNumber}
-          onConfirm={handleConfirmAttack}
-          onCancel={() => {
-            setDamagePreview(null);
-            setTargetUnitId(null);
-            setTargetAoEPoint(null);
-          }}
-        />
-      )}
-      {showObjectives && currentLevel && <ObjectivesModal level={currentLevel} onClose={() => setShowObjectives(false)} />}
-      {showSettings && (
-        <SettingsModal
-          settings={audioSettings}
-          onUpdateSettings={(newSets) => setAudioSettings((prev) => ({ ...prev, ...newSets }))}
-          onResetProgress={handleResetProgress}
-          onClose={() => setShowSettings(false)}
-        />
-      )}
-      {showTutorial && <TutorialModal onClose={() => setShowTutorial(false)} />}
-      {showSecretRiddle && (
-        <SecretRiddleModal
-          isOpen={showSecretRiddle}
-          onClose={() => setShowSecretRiddle(false)}
-          riddleType={riddleType}
-        />
-      )}
-      {activeBossBanner && (
-        <BossIntroBanner
-          bossName={activeBossBanner.name}
-          subtitle={activeBossBanner.subtitle}
-          phaseNumber={activeBossBanner.phase}
-          onDismiss={() => setActiveBossBanner(null)}
-        />
-      )}
-
-      {pendingStatChoices.length > 0 && (
-        <StatChoiceModal
-          unit={pendingStatChoices[0].unit}
-          newLevel={pendingStatChoices[0].newLevel}
-          onChooseStat={handleChooseStat}
-        />
-      )}
-
-      {pendingStatChoices.length === 0 && currentSkillChoiceUnit && (
-        <SkillChoiceModal
-          unit={currentSkillChoiceUnit}
-          unlockedClassSkillIds={progress.unlockedClassSkillIds || []}
-          onChooseSkill={handleLearnOrEvolveSkill}
-          onSkip={() => setPendingSkillChoices((prev) => prev.slice(1))}
-        />
-      )}
-
-      {pendingStatChoices.length === 0 && pendingSkillChoices.length === 0 && pendingUnlockClasses.length > 0 && (
-        <ClassUnlockModal
-          unlockedClasses={pendingUnlockClasses}
-          onDismiss={() => setPendingUnlockClasses((prev) => prev.slice(1))}
-        />
-      )}
-
-      {pendingStatChoices.length === 0 &&
-        pendingSkillChoices.length === 0 &&
-        pendingUnlockClasses.length === 0 &&
-        pendingLootItems &&
-        pendingLootItems.length > 0 && (
-          <ItemLootModal
-            items={pendingLootItems}
-            levelNumber={currentLevel?.id || 1}
-            onSelectItem={handleSelectLootItem}
-            onOpenInventory={() => setShowEquipment(true)}
-          />
-        )}
-
-      {(phase === 'victory' || phase === 'defeat') &&
-        currentLevel &&
-        !showDailyItemDraft &&
-        pendingStatChoices.length === 0 &&
-        pendingSkillChoices.length === 0 &&
-        pendingUnlockClasses.length === 0 &&
-        !pendingLootItems && (
-          <VictoryDefeatModal
-            isVictory={phase === 'victory'}
-            levelNumber={isDailyMode ? 9000 : currentLevel.id}
-            isDailyDungeon={isDailyMode}
-            summary={
-              victorySummary || {
-                xpGained: currentLevel.rewards.xpPerUnit,
-                goldGained: currentLevel.rewards.gold,
-                survivingUnits: [],
-                levelUps: [],
+                  : []
               }
-            }
-            hasNextLevel={
-              !isDailyMode &&
-              (currentLevel.id < LEVELS.length ||
-                (currentLevel.id >= 101 && currentLevel.id <= 110) ||
-                (currentLevel.id >= 201 && currentLevel.id <= 210))
-            }
-            playerGold={progress.gold}
-            unlockedClassesCount={progress.unlockedClasses?.length || 4}
-            onNextLevel={() =>
-              startLevel(currentLevel.id === 110 ? 2 : currentLevel.id === 210 ? 16 : currentLevel.id + 1)
-            }
-            onRetry={isDailyMode ? handleStartDailyDungeon : handleStartNewAdventure}
-            onGoToMenu={() => { if (isDailyMode) { handleExitDailyDungeon(); } else { setCurrentView('level_select'); } }}
+              phase={phase}
+              floatingNumbers={floatingNumbers}
+              onTileClick={handleTileClick}
+              onTileHover={(x, y) => setHoveredTile(y === null ? null : { x, y })}
+              hoveredTile={hoveredTile}
+              activeSkill={activeSkill || undefined}
+              levelId={isTrainingMode || isDailyMode ? undefined : currentLevel?.id}
+              onStage5GlitchClick={handleStage5GlitchClick}
+            />
+          </main>
+
+          {/* RIGHT: Unit Status & Movement / Actions Panel (Desktop lg+) */}
+          <SidePanel
+            selectedUnit={selectedUnit}
+            selectedAction={selectedAction}
+            activeSkill={activeSkill}
+            units={units}
+            attackableTiles={attackableTiles}
+            onTargetTile={(tx, ty) => handleTileClick(tx, ty)}
+            onSelectAction={(act) => {
+              setSelectedAction(act);
+              setActiveSkill(null);
+              setDamagePreview(null);
+              setTargetUnitId(null);
+            }}
+            onWaitUnit={handleWaitUnit}
+            onCancelSelection={() => {
+              setSelectedUnitId(null);
+              setSelectedAction('none');
+              setActiveSkill(null);
+              setDamagePreview(null);
+              setTargetUnitId(null);
+            }}
+            isPlayerTurn={phase === 'player_turn'}
+            turnNumber={turnNumber}
+          />
+
+          {/* MOBILE HUD (< lg screen controls) */}
+          <MobileBattleHUD
+            selectedUnit={selectedUnit}
+            selectedAction={selectedAction}
+            activeSkill={activeSkill}
+            units={units}
+            attackableTiles={attackableTiles}
+            onTargetTile={(tx, ty) => handleTileClick(tx, ty)}
+            phase={phase}
+            turnNumber={turnNumber}
+            onSelectAction={(act) => {
+              setSelectedAction(act);
+              setActiveSkill(null);
+              setDamagePreview(null);
+              setTargetUnitId(null);
+            }}
+            onSelectSkill={handleSelectSkill}
+            onClearSkill={() => {
+              setActiveSkill(null);
+              setDamagePreview(null);
+              setTargetUnitId(null);
+              setTargetAoEPoint(null);
+            }}
+            onWaitUnit={handleWaitUnit}
+            onCancelSelection={() => {
+              setSelectedUnitId(null);
+              setSelectedAction('none');
+              setActiveSkill(null);
+              setDamagePreview(null);
+              setTargetUnitId(null);
+            }}
+            onEndTurn={handleEndPlayerTurn}
+            equippedPet={getPetById(progress.equippedPetId)}
+            activePetSkill={activePetSkill}
+            onSelectPetSkill={(sk) => {
+              setSelectedUnitId(null);
+              setSelectedAction('none');
+              setActiveSkill(null);
+              setActivePetSkill(sk);
+            }}
+            onClearPetSkill={() => setActivePetSkill(null)}
+            usedPetSkillIds={usedPetSkillIds}
+          />
+        </div>
+
+        {damagePreview && (
+          <ActionPreviewModal
+            preview={damagePreview}
+            turnNumber={turnNumber}
+            onConfirm={handleConfirmAttack}
+            onCancel={() => {
+              setDamagePreview(null);
+              setTargetUnitId(null);
+              setTargetAoEPoint(null);
+            }}
+          />
+        )}
+        {showObjectives && currentLevel && <ObjectivesModal level={currentLevel} onClose={() => setShowObjectives(false)} />}
+        {showSettings && (
+          <SettingsModal
+            settings={audioSettings}
+            onUpdateSettings={(newSets) => setAudioSettings((prev) => ({ ...prev, ...newSets }))}
+            onResetProgress={handleResetProgress}
+            onClose={() => setShowSettings(false)}
+          />
+        )}
+        {showTutorial && <TutorialModal onClose={() => setShowTutorial(false)} />}
+        {showSecretRiddle && (
+          <SecretRiddleModal
+            isOpen={showSecretRiddle}
+            onClose={() => setShowSecretRiddle(false)}
+            riddleType={riddleType}
+          />
+        )}
+        {activeBossBanner && (
+          <BossIntroBanner
+            bossName={activeBossBanner.name}
+            subtitle={activeBossBanner.subtitle}
+            phaseNumber={activeBossBanner.phase}
+            onDismiss={() => setActiveBossBanner(null)}
           />
         )}
 
-      {/* Global Modals accessible anytime */}
-      {showBestiary && (
-        <BestiaryModal
-          discoveredMonsterIds={progress.discoveredMonsterIds || []}
-          discoveredItemIds={progress.discoveredItemIds || []}
-          onClose={() => setShowBestiary(false)}
-        />
-      )}
-      {showHistory && (
-        <AdventureHistoryModal
-          history={progress.adventureHistory || []}
-          onClose={() => setShowHistory(false)}
-        />
-      )}
-      {showEquipment && (
-        <EquipmentModal
-          partyClasses={isDailyMode ? (dailyDungeonConfig?.partyClasses || []) : (progress.activeAdventure?.partyClasses || progress.selectedPartyClasses)}
-          unitsState={isDailyMode ? dailyUnitsState : (progress.activeAdventure?.unitsState || progress.unitsState)}
-          equipment={isDailyMode ? dailyEquipment : (progress.activeAdventure?.equipment || {})}
-          inventory={isDailyMode ? dailyInventory : (progress.activeAdventure?.inventory || [])}
-          itemUpgrades={progress.itemUpgrades || {}}
-          onEquipItem={isDailyMode ? handleEquipDailyItem : handleEquipItem}
-          onUnequipItem={isDailyMode ? handleUnequipDailyItem : handleUnequipItem}
-          onClose={() => setShowEquipment(false)}
-          isDailyDungeon={isDailyMode}
-        />
-      )}
-      {showItemBestiary && (
-        <ItemBestiaryModal
-          discoveredItemIds={progress.discoveredItemIds || []}
-          itemUpgrades={progress.itemUpgrades || {}}
-          gold={progress.gold}
-          onUpgradeItem={handleUpgradeItem}
-          onClose={() => setShowItemBestiary(false)}
-        />
-      )}
-      {showBaseUpgrades && (
-        <BaseUpgradeModal
-          gold={progress.gold}
-          classUpgrades={progress.classUpgrades || {}}
-          generalUpgrades={progress.generalUpgrades || {}}
-          itemUpgrades={progress.itemUpgrades || {}}
-          discoveredItemIds={progress.discoveredItemIds || []}
-          unlockedClasses={progress.unlockedClasses || []}
-          onUpgradeClass={handleUpgradeClass}
-          onUpgradeGeneral={handleUpgradeGeneral}
-          onUpgradeItem={handleUpgradeItem}
-          onClose={() => setShowBaseUpgrades(false)}
-        />
-      )}
-      {showPetsModal && (
-        <PetModal
-          progress={progress}
-          onUpdateProgress={(newProgress) => {
-            progressRef.current = newProgress;
-            setProgress(newProgress);
-            savePlayerProgress(newProgress);
-          }}
-          onClose={() => setShowPetsModal(false)}
-        />
-      )}
-      {showClassMissionsModal && (
-        <ClassMissionsModal
-          progress={progress}
-          onUpdateProgress={handleUpdateProgressWithSkins}
-          onClose={() => setShowClassMissionsModal(false)}
-        />
-      )}
-      {isTrainingMode && showLiveTrainingSkillPicker && (
-        <TrainingSkillPickerModal
-          classNameKey={
-            selectedUnit?.faction === 'player'
-              ? selectedUnit.className
-              : units.find((u) => u.faction === 'player')?.className || 'guerreiro'
-          }
-          initialSkillsByClass={
-            units
-              .filter((u) => u.faction === 'player')
-              .reduce((acc, u) => {
-                const def = CLASS_DEFINITIONS[u.className];
-                acc[u.className] = u.skills
-                  .filter((s) => s.id !== def?.baseSkillId)
-                  .map((s) => s.id);
-                return acc;
-              }, {} as Record<string, string[]>)
-          }
-          heroLevel={trainingConfig?.heroLevel || 10}
-          allTeamClasses={units.filter((u) => u.faction === 'player').map((u) => u.className)}
-          onSaveSkills={handleSaveLiveTrainingSkills}
-          onClose={() => setShowLiveTrainingSkillPicker(false)}
-        />
-      )}
-      {showDailyItemDraft && dailyDungeonConfig && (
-        <DailyItemDraftModal
-          draftRounds={dailyDungeonConfig.itemDraftRounds || []}
-          onConfirmDraft={handleConfirmDailyItemDraft}
-          onClose={() => setShowDailyItemDraft(false)}
-        />
-      )}
+        {pendingStatChoices.length > 0 && (
+          <StatChoiceModal
+            unit={pendingStatChoices[0].unit}
+            newLevel={pendingStatChoices[0].newLevel}
+            onChooseStat={handleChooseStat}
+          />
+        )}
+
+        {pendingStatChoices.length === 0 && currentSkillChoiceUnit && (
+          <SkillChoiceModal
+            unit={currentSkillChoiceUnit}
+            unlockedClassSkillIds={progress.unlockedClassSkillIds || []}
+            onChooseSkill={handleLearnOrEvolveSkill}
+            onSkip={() => setPendingSkillChoices((prev) => prev.slice(1))}
+          />
+        )}
+
+        {pendingStatChoices.length === 0 && pendingSkillChoices.length === 0 && pendingUnlockClasses.length > 0 && (
+          <ClassUnlockModal
+            unlockedClasses={pendingUnlockClasses}
+            onDismiss={() => setPendingUnlockClasses((prev) => prev.slice(1))}
+          />
+        )}
+
+        {pendingStatChoices.length === 0 &&
+          pendingSkillChoices.length === 0 &&
+          pendingUnlockClasses.length === 0 &&
+          pendingLootItems &&
+          pendingLootItems.length > 0 && (
+            <ItemLootModal
+              items={pendingLootItems}
+              levelNumber={currentLevel?.id || 1}
+              onSelectItem={handleSelectLootItem}
+              onOpenInventory={() => setShowEquipment(true)}
+            />
+          )}
+
+        {(phase === 'victory' || phase === 'defeat') &&
+          currentLevel &&
+          !showDailyItemDraft &&
+          pendingStatChoices.length === 0 &&
+          pendingSkillChoices.length === 0 &&
+          pendingUnlockClasses.length === 0 &&
+          !pendingLootItems && (
+            <VictoryDefeatModal
+              isVictory={phase === 'victory'}
+              levelNumber={isDailyMode ? 9000 : currentLevel.id}
+              isDailyDungeon={isDailyMode}
+              summary={
+                victorySummary || {
+                  xpGained: currentLevel.rewards.xpPerUnit,
+                  goldGained: currentLevel.rewards.gold,
+                  survivingUnits: [],
+                  levelUps: [],
+                }
+              }
+              hasNextLevel={
+                !isDailyMode &&
+                (currentLevel.id < LEVELS.length ||
+                  (currentLevel.id >= 101 && currentLevel.id <= 110) ||
+                  (currentLevel.id >= 201 && currentLevel.id <= 210))
+              }
+              playerGold={progress.gold}
+              unlockedClassesCount={progress.unlockedClasses?.length || 4}
+              onNextLevel={() =>
+                startLevel(currentLevel.id === 110 ? 2 : currentLevel.id === 210 ? 16 : currentLevel.id + 1)
+              }
+              onRetry={isDailyMode ? handleStartDailyDungeon : handleStartNewAdventure}
+              onGoToMenu={() => { if (isDailyMode) { handleExitDailyDungeon(); } else { setCurrentView('level_select'); } }}
+            />
+          )}
+
+        {/* Global Modals accessible anytime */}
+        {showBestiary && (
+          <BestiaryModal
+            discoveredMonsterIds={progress.discoveredMonsterIds || []}
+            discoveredItemIds={progress.discoveredItemIds || []}
+            onClose={() => setShowBestiary(false)}
+          />
+        )}
+        {showHistory && (
+          <AdventureHistoryModal
+            history={progress.adventureHistory || []}
+            onClose={() => setShowHistory(false)}
+          />
+        )}
+        {showEquipment && (
+          <EquipmentModal
+            partyClasses={isDailyMode ? (dailyDungeonConfig?.partyClasses || []) : (progress.activeAdventure?.partyClasses || progress.selectedPartyClasses)}
+            unitsState={isDailyMode ? dailyUnitsState : (progress.activeAdventure?.unitsState || progress.unitsState)}
+            equipment={isDailyMode ? dailyEquipment : (progress.activeAdventure?.equipment || {})}
+            inventory={isDailyMode ? dailyInventory : (progress.activeAdventure?.inventory || [])}
+            itemUpgrades={progress.itemUpgrades || {}}
+            onEquipItem={isDailyMode ? handleEquipDailyItem : handleEquipItem}
+            onUnequipItem={isDailyMode ? handleUnequipDailyItem : handleUnequipItem}
+            onClose={() => setShowEquipment(false)}
+            isDailyDungeon={isDailyMode}
+          />
+        )}
+        {showItemBestiary && (
+          <ItemBestiaryModal
+            discoveredItemIds={progress.discoveredItemIds || []}
+            itemUpgrades={progress.itemUpgrades || {}}
+            gold={progress.gold}
+            onUpgradeItem={handleUpgradeItem}
+            onClose={() => setShowItemBestiary(false)}
+          />
+        )}
+        {showBaseUpgrades && (
+          <BaseUpgradeModal
+            gold={progress.gold}
+            classUpgrades={progress.classUpgrades || {}}
+            generalUpgrades={progress.generalUpgrades || {}}
+            itemUpgrades={progress.itemUpgrades || {}}
+            discoveredItemIds={progress.discoveredItemIds || []}
+            unlockedClasses={progress.unlockedClasses || []}
+            onUpgradeClass={handleUpgradeClass}
+            onUpgradeGeneral={handleUpgradeGeneral}
+            onUpgradeItem={handleUpgradeItem}
+            onClose={() => setShowBaseUpgrades(false)}
+          />
+        )}
+        {showPetsModal && (
+          <PetModal
+            progress={progress}
+            onUpdateProgress={(newProgress) => {
+              progressRef.current = newProgress;
+              setProgress(newProgress);
+              savePlayerProgress(newProgress);
+            }}
+            onClose={() => setShowPetsModal(false)}
+          />
+        )}
+        {showClassMissionsModal && (
+          <ClassMissionsModal
+            progress={progress}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onClose={() => setShowClassMissionsModal(false)}
+          />
+        )}
+        {isTrainingMode && showLiveTrainingSkillPicker && (
+          <TrainingSkillPickerModal
+            classNameKey={
+              selectedUnit?.faction === 'player'
+                ? selectedUnit.className
+                : units.find((u) => u.faction === 'player')?.className || 'guerreiro'
+            }
+            initialSkillsByClass={
+              units
+                .filter((u) => u.faction === 'player')
+                .reduce((acc, u) => {
+                  const def = CLASS_DEFINITIONS[u.className];
+                  acc[u.className] = u.skills
+                    .filter((s) => s.id !== def?.baseSkillId)
+                    .map((s) => s.id);
+                  return acc;
+                }, {} as Record<string, string[]>)
+            }
+            heroLevel={trainingConfig?.heroLevel || 10}
+            allTeamClasses={units.filter((u) => u.faction === 'player').map((u) => u.className)}
+            onSaveSkills={handleSaveLiveTrainingSkills}
+            onClose={() => setShowLiveTrainingSkillPicker(false)}
+          />
+        )}
+        {showDailyItemDraft && dailyDungeonConfig && (
+          <DailyItemDraftModal
+            draftRounds={dailyDungeonConfig.itemDraftRounds || []}
+            onConfirmDraft={handleConfirmDailyItemDraft}
+            onClose={() => setShowDailyItemDraft(false)}
+          />
+        )}
       </div>
 
       {isVoidTextBannerActive && (
