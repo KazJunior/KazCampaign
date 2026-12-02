@@ -8913,7 +8913,6 @@ export function App() {
 
         const grantsAttackerExtraTurn = isExecutionKill || isArcanoMundoSelfTurn || isBetaExtraTurn || grantsShinobiAttackExtraTurn;
         if (shouldDetonateOverclockNow) {
-          // Marca via flag externa na referência abaixo
           overclockDetonationPending = true;
           overclockDetonationMarksSnapshot = [...nextAttackOverclockMarks];
           nextAttackOverclockMarks = [];
@@ -9391,13 +9390,6 @@ export function App() {
         if (isStunned) {
           addFloatingNumber(freshMonster.x, freshMonster.y, 'Atordoado!', 'status', '#FACC15');
           await new Promise((r) => setTimeout(r, 200 * delayMult));
-          break;
-        }
-
-        // Terminal de Reinicialização (BSOD): estrutura imóvel de counterplay — não age no turno inimigo
-        if (freshMonster.monsterTypeId === 'terminal_reinicializacao') {
-          addFloatingNumber(freshMonster.x, freshMonster.y, '🖥️ Terminal Ativo (Destrua p/ cancelar BSOD!)', 'status', '#22D3EE');
-          await new Promise((r) => setTimeout(r, 150 * delayMult));
           break;
         }
 
@@ -9977,7 +9969,6 @@ export function App() {
               if (safeModeCoordSet.has(`${gx},${gy}`)) continue;
               if (currentUnits.some((u) => !u.isDead && u.x === gx && u.y === gy)) continue;
               const distFromCentroid = Math.abs(gx - avgHeroX) + Math.abs(gy - avgHeroY);
-              // Prefere metade superior/cantos arriscados, mas evita ficar colado no próprio boss quando possível
               const bossDist = Math.abs(gx - freshMonster.x) + Math.abs(gy - freshMonster.y);
               const upperBonus = gy <= 2 ? 3 : 0;
               const edgePenalty = gx === 0 || gx === gW - 1 ? 0.5 : 0;
@@ -11300,6 +11291,552 @@ export function App() {
               const applyMonsterCasterStatus = (cEffToApply?: StatusEffect) => {
                 if (!cEffToApply) return;
                 const cEff = { ...cEffToApply, appliedTurn: turnNumberRef.current };
+                if (cEff.type === 'shield') {
+                  const hadExcessShield = finalMonsterEffects.some((e) => e.type === 'excess_shield' && e.duration > 0);
+                  if (hadExcessShield) {
+                    cEff.value = Math.max(1, Math.round(cEff.value * 0.5));
+                    addFloatingNumber(finalMonsterX, finalMonsterY, 'Escudo excessivo (-50%)!', 'status', '#FACC15');
+                  }
+                  if (cEffToApply.reflectRatio) {
+                    cEff.reflectRatio = cEffToApply.reflectRatio;
+                    addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Escudo Espinhoso (${Math.round(cEff.reflectRatio * 100)}% Reflexão)`, 'shield', '#F97316');
+                  } else {
+                    addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Escudo`, 'shield', '#38BDF8');
+                  }
+                  finalMonsterEffects = [
+                    ...finalMonsterEffects.filter((e) => e.type !== 'excess_shield'),
+                    { type: 'excess_shield', duration: 1, value: 50, appliedTurn: turnNumberRef.current },
+                  ];
+                } else if (cEff.type === 'taunt') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, 'Provocando!', 'status', '#EF4444');
+                } else if (cEff.type === 'invisible') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, 'Ficou Invisível!', 'status', '#C77DFF');
+                } else if (cEff.type === 'immune') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, `🛡️ Imunidade a Efeitos (${cEff.duration}T)!`, 'status', '#A855F7');
+                  finalMonsterEffects = finalMonsterEffects.filter((e) =>
+                    !['burn', 'poison', 'stun', 'slow', 'debuff_def', 'debuff_atk', 'taunt', 'electrified', 'freezing', 'gale'].includes(e.type)
+                  );
+                } else if (cEff.type === 'immune_physical') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, `🛡️ Imune a Dano Físico (${cEff.duration}T)!`, 'status', '#60A5FA');
+                } else if (cEff.type === 'immune_magical') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, `🔮 Imune a Dano Mágico (${cEff.duration}T)!`, 'status', '#A855F7');
+                } else if (cEff.type === 'buff_atk') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value}% Dano`, 'status', '#F97316');
+                } else if (cEff.type === 'buff_mov') {
+                  addFloatingNumber(finalMonsterX, finalMonsterY, `+${cEff.value} Movimento`, 'status', '#38BDF8');
+                }
+                finalMonsterEffects = [...finalMonsterEffects.filter((e) => e.type !== cEff.type), cEff];
+              };
+
+              if (choice.skillToUse?.casterStatusEffect) {
+                applyMonsterCasterStatus(choice.skillToUse.casterStatusEffect);
+              }
+              if (choice.skillToUse?.secondaryCasterStatusEffect) {
+                applyMonsterCasterStatus(choice.skillToUse.secondaryCasterStatusEffect);
+              }
+
+              // Se a habilidade conceder turno extra ao atingir alvos sangrando (Valgar Arremesso de Cutelo)
+              if (skill?.grantsExtraTurnOnBleeding && anyTargetHadBleed && finalMonsterHp > 0) {
+                extraTurnsAllowed++;
+                addFloatingNumber(finalMonsterX, finalMonsterY, '🩸 Sede de Sangue: Age Novamente!', 'status', '#DC2626');
+                soundManager.playPhysicalAttack();
+                await new Promise((r) => setTimeout(r, 350 * delayMult));
+              }
+
+              // Update freshAttacker position, HP, status effects and isDead
+              currentUnits = currentUnits.map((u) =>
+                u.id === freshAttacker.id
+                  ? {
+                      ...u,
+                      x: finalMonsterX,
+                      y: finalMonsterY,
+                      currentHp: finalMonsterHp,
+                      isDead: finalMonsterHp === 0,
+                      statusEffects: finalMonsterEffects,
+                      ...(skill?.id === 'luz_escudo_dupla_acao' ? { lightDoubleActionPending: true } : {}),
+                    }
+                  : u
+              );
+            }
+
+            // Put used skill on cooldown on the monster!
+            if (skill) {
+              currentUnits = currentUnits.map((u) => {
+                if (u.id === freshAttacker.id) {
+                  return {
+                    ...u,
+                    skills: u.skills.map((s) => {
+                      if (s.id === skill.id) {
+                        return { ...s, currentCooldown: s.cooldownMax, lastUsedTurn: turnNumberRef.current };
+                      }
+                      if (skill.stealsCooldowns && skill.stealsCooldowns > 0) {
+                        return { ...s, currentCooldown: Math.max(0, (s.currentCooldown ?? 0) - 1) };
+                      }
+                      return s;
+                    }),
+                  };
+                }
+                return u;
+              });
+              if (skill.stealsCooldowns && skill.stealsCooldowns > 0) {
+                addFloatingNumber(freshAttacker.x, freshAttacker.y, '⏳ Aceleração Cronológica (-1T Recarga)!', 'status', '#FCD34D');
+              }
+            }
+
+            const actionSplit = await checkAndTriggerChimeraSplit(currentUnits);
+            if (actionSplit.didSplit) {
+              currentUnits = actionSplit.updatedUnits;
+            }
+
+            const actionCrystal = await checkAndTriggerCrystalDestruction(currentUnits);
+            if (actionCrystal.didTrigger) {
+              currentUnits = actionCrystal.updatedUnits;
+            }
+
+            setUnits([...currentUnits]);
+            await new Promise((r) => setTimeout(r, 200 * delayMult));
+          }
+        }
+      }
+    }
+
+    const finalAiSplit = await checkAndTriggerChimeraSplit(currentUnits);
+    if (finalAiSplit.didSplit) {
+      currentUnits = finalAiSplit.updatedUnits;
+    }
+
+    const playerLiving = currentUnits.filter((u) => u.faction === 'player' && !u.isDead);
+    const enemyLiving = currentUnits.filter((u) => u.faction === 'enemy' && !u.isDead);
+
+    if (isTrainingMode) {
+      if (playerLiving.length === 0) {
+        addFloatingNumber(4, 6, '💚 Heróis Revividos no Treino!', 'healing', '#10B981');
+        soundManager.playHeal();
+        currentUnits = currentUnits.map((u) => (u.faction === 'player' ? { ...u, isDead: false, currentHp: u.maxHp } : u));
+        setUnits([...currentUnits]);
+      }
+      if (enemyLiving.length === 0) {
+        addFloatingNumber(4, 2, '🎯 BONECOS DESTRUÍDOS! REINICIANDO...', 'status', '#10B981');
+        soundManager.playVictory();
+        if (trainingConfig) {
+          const lvlConfig = createTrainingLevel(trainingConfig.dummySetup);
+          const freshDummies: Unit[] = lvlConfig.enemySpawns.map((spawn, idx) =>
+            createMonsterUnit(
+              spawn.monsterTypeId as any,
+              `enemy_${spawn.monsterTypeId}_${idx}_${Date.now()}`,
+              spawn.x,
+              spawn.y,
+              0
+            )
+          );
+          currentUnits = [...currentUnits.filter((u) => u.faction === 'player' && !u.isDead), ...freshDummies];
+          setUnits(currentUnits);
+        }
+      }
+    } else {
+      if (playerLiving.length === 0) {
+        handleDefeat();
+        return;
+      }
+      if (enemyLiving.length === 0) {
+        handleVictory(currentUnits);
+        return;
+      }
+    }
+
+    const aiTurnNumber = turnNumberRef.current;
+    // Captura o mapa dos ponteiros ativo durante os golpes e empurrões do boss
+    const bossTurnGrid = gridRef.current;
+
+    setTurnNumber((t) => {
+      turnNumberRef.current = t + 1;
+      return t + 1;
+    });
+
+    // Decrement corruption puddles and mist on the grid at turn start, and rotate clock hands in Stage 110
+    setGrid((prevGrid) => {
+      let changed = false;
+      const nextTurnNumber = turnNumberRef.current;
+      const nextGrid = prevGrid.map((row, ry) =>
+        row.map((cell, rx) => {
+          let updatedCell = { ...cell };
+          if (currentLevel?.id === 110) {
+            changed = true;
+            updatedCell.isClockHandZone = isTileInClockHands(rx, ry, nextTurnNumber, row.length, prevGrid.length);
+          }
+          if (cell.corruptionTurns && cell.corruptionTurns > 0) {
+            changed = true;
+            const newTurns = cell.corruptionTurns - 1;
+            updatedCell = { ...updatedCell, corruptionTurns: newTurns > 0 ? newTurns : undefined };
+          }
+          if (cell.mistTurns && cell.mistTurns > 0) {
+            changed = true;
+            const newTurns = cell.mistTurns - 1;
+            updatedCell.mistTurns = newTurns > 0 ? newTurns : undefined;
+          }
+          if (cell.clockZoneTurns && cell.clockZoneTurns > 0) {
+            changed = true;
+            const newTurns = cell.clockZoneTurns - 1;
+            updatedCell.clockZoneTurns = newTurns > 0 ? newTurns : undefined;
+          }
+          return updatedCell;
+        })
+      );
+      if (changed) {
+        gridRef.current = nextGrid;
+        return nextGrid;
+      }
+      return prevGrid;
+    });
+
+    let anyPlayerDiedFromDoT = false;
+    setUnits((prev) => {
+      return prev.map((u) => {
+        let currentHp = u.currentHp;
+        let isDead = u.isDead;
+        let unitX = u.x;
+        let unitY = u.y;
+
+        if (u.faction === 'player') {
+          let nextLastClockHandStunTurn = u.lastClockHandStunTurn;
+          const updatedEffects = (u.statusEffects || [])
+            .map((e) => (e.type === 'taunt' ? { ...e, duration: e.duration - 1 } : e))
+            .filter((e) => e.duration > 0);
+
+          if (!isDead && !u.isUntargetable) {
+            // Burn tick (Queimadura)
+            const burn = u.statusEffects?.find((e) => e.type === 'burn');
+            if (burn && !u.lineageBurnImmune && !u.lineageCrowdControlImmunity) {
+              const bDmg = Math.max(1, Math.round(u.maxHp * ((burn.value || 2) / 100)));
+              currentHp = Math.max(0, currentHp - bDmg);
+              isDead = currentHp === 0;
+              if (isDead) anyPlayerDiedFromDoT = true;
+              addFloatingNumber(unitX, unitY, `-${bDmg} Queimadura (${burn.value || 2}%)`, 'status', '#F97316');
+            }
+
+            // Poison tick (Veneno)
+            if (!isDead) {
+              const poison = u.statusEffects?.find((e) => e.type === 'poison');
+              if (poison && !u.lineageCrowdControlImmunity) {
+                const pDmg = Math.max(1, Math.round(u.maxHp * ((poison.value || 2) / 100)));
+                currentHp = Math.max(0, currentHp - pDmg);
+                isDead = currentHp === 0;
+                if (isDead) anyPlayerDiedFromDoT = true;
+                addFloatingNumber(unitX, unitY, `-${pDmg} Veneno (2%)`, 'status', '#A855F7');
+              }
+            }
+
+            // Corruption Puddle tick (Poça de Corrupção): Se um herói no início de seu turno estiver em cima de uma poça, sofre 10% da vida máxima como dano verdadeiro.
+            if (!isDead) {
+              const standingTile = gridRef.current?.[unitY]?.[unitX];
+              if (standingTile && standingTile.corruptionTurns && standingTile.corruptionTurns > 0) {
+                const corrDmg = Math.max(1, Math.round(u.maxHp * 0.10));
+                currentHp = Math.max(0, currentHp - corrDmg);
+                isDead = currentHp === 0;
+                if (isDead) anyPlayerDiedFromDoT = true;
+                addFloatingNumber(unitX, unitY, `-${corrDmg} Corrupção (10% Dano Verdadeiro)`, 'status', '#C084FC');
+                soundManager.playMagicSpell();
+              }
+            }
+
+            // Névoa Asfixiante: Inimigos que começarem o turno na névoa ficam silenciados (1 turno)
+            if (!isDead) {
+              const standingTile = gridRef.current?.[unitY]?.[unitX];
+              if (standingTile && standingTile.mistTurns && standingTile.mistTurns > 0) {
+                if (!updatedEffects.some((e) => e.type === 'silence' && e.duration > 0)) {
+                  updatedEffects.push({
+                    type: 'silence',
+                    duration: 1,
+                    value: 1,
+                    appliedTurn: turnNumberRef.current,
+                  });
+                  addFloatingNumber(unitX, unitY, '🔇 Silenciado (Névoa)!', 'status', '#A855F7');
+                }
+              }
+              // Zona Relógio (Iota): Aliados que começarem o turno na zona recebem +2 Movimento
+              if (standingTile && standingTile.clockZoneTurns && standingTile.clockZoneTurns > 0) {
+                const hasMovBuff = updatedEffects.some((e) => e.type === 'buff_mov' && e.duration > 0 && (e.value || 0) >= 2);
+                if (!hasMovBuff) {
+                  updatedEffects.push({
+                    type: 'buff_mov',
+                    duration: 1,
+                    value: 2,
+                    appliedTurn: turnNumberRef.current,
+                  });
+                  addFloatingNumber(unitX, unitY, '⏳ +2 Mov (Zona Relógio)!', 'status', '#FBBF24');
+                }
+              }
+            }
+
+            // Chamas da Borda (Cavaleiro das Trevas): Se um personagem começar o turno em cima de uma casa da borda em chamas, sofre 10% da vida máxima
+            if (!isDead) {
+              const standingTile = gridRef.current?.[unitY]?.[unitX];
+              if (standingTile && standingTile.borderFire) {
+                const fireDmg = Math.max(1, Math.round(u.maxHp * 0.10));
+                currentHp = Math.max(0, currentHp - fireDmg);
+                isDead = currentHp === 0;
+                if (isDead) anyPlayerDiedFromDoT = true;
+                addFloatingNumber(unitX, unitY, `-${fireDmg} Chamas da Borda (10%)!`, 'status', '#EA580C');
+                soundManager.playMagicSpell();
+              }
+            }
+
+            // Tornado de Água Primordial: puxa todos os inimigos 1 casa em direção ao centro e causa 5% da vida máxima deles. Se pisarem no centro do tornado, recebem 220% de dano mágico.
+            if (!isDead && waterTornadoActive && waterTornadoCenter) {
+              const tornDmg = Math.max(1, Math.round(u.maxHp * 0.05));
+              currentHp = Math.max(0, currentHp - tornDmg);
+              isDead = currentHp === 0;
+              if (isDead) anyPlayerDiedFromDoT = true;
+              addFloatingNumber(unitX, unitY, `-${tornDmg} Vórtice (5%)`, 'magical', '#0284C7');
+
+              if (!isDead) {
+                const dx = Math.sign(waterTornadoCenter.x - unitX);
+                const dy = Math.sign(waterTornadoCenter.y - unitY);
+                let pullX = 0;
+                let pullY = 0;
+                if (Math.abs(waterTornadoCenter.x - unitX) >= Math.abs(waterTornadoCenter.y - unitY) && dx !== 0) {
+                  pullX = dx;
+                } else if (dy !== 0) {
+                  pullY = dy;
+                }
+
+                const targetX = unitX + pullX;
+                const targetY = unitY + pullY;
+                const inB =
+                  targetX >= 0 &&
+                  targetX < (gridRef.current?.[0]?.length || 10) &&
+                  targetY >= 0 &&
+                  targetY < (gridRef.current?.length || 8);
+                const isWalkable = inB && gridRef.current?.[targetY]?.[targetX]?.isWalkable;
+                const isOccupied = inB && prev.some((o) => !o.isDead && o.id !== u.id && o.x === targetX && o.y === targetY);
+
+                if (inB && isWalkable && !isOccupied && (pullX !== 0 || pullY !== 0)) {
+                  unitX = targetX;
+                  unitY = targetY;
+                  addFloatingNumber(unitX, unitY, '🌪️ Sugado pelo Vórtice!', 'status', '#0284C7');
+                }
+
+                if (unitX === waterTornadoCenter.x && unitY === waterTornadoCenter.y) {
+                  const leviathanBoss = prev.find((m) => m.monsterTypeId === 'leviata_vazio' && !m.isDead);
+                  const centerDmg = Math.max(1, Math.round((leviathanBoss?.mag || 69) * 2.20));
+                  currentHp = Math.max(0, currentHp - centerDmg);
+                  isDead = currentHp === 0;
+                  if (isDead) anyPlayerDiedFromDoT = true;
+                  addFloatingNumber(unitX, unitY, `-${centerDmg} Centro do Vórtice (220%)!`, 'magical', '#0284C7');
+                  soundManager.playMagicSpell();
+                }
+              }
+            }
+            // Mecânica Fase Secreta 110 (Verme Cósmico): Ponteiros de Cronos
+            // Avaliada no FINAL DO TURNO DO BOSS:
+            // Se o boss empurrou os heróis para fora dos ponteiros (ou se eles terminaram fora deles),
+            // os heróis fora da zona segura são atordoados e congelados no tempo no mesmo turno, perdendo a ação no turno do jogador!
+            // REGRA: O stun do ponteiro NÃO pode ocorrer 2 turnos seguidos no mesmo herói.
+            if (currentLevel?.id === 110 && !isDailyMode && !isTrainingMode && !u.isSummoned && !isDead) {
+              const isSafe = Boolean(
+                bossTurnGrid?.[unitY]?.[unitX]?.isClockHandZone ??
+                  isTileInClockHands(unitX, unitY, aiTurnNumber, gridRef.current?.[0]?.length || 10, gridRef.current?.length || 8)
+              );
+              const alreadyStunned = updatedEffects.some((e) => e.type === 'stun' && e.duration > 0);
+              const wasStunnedByClockHandLastTurn =
+                u.lastClockHandStunTurn !== undefined && (aiTurnNumber - u.lastClockHandStunTurn <= 1);
+
+              if (!isSafe && !alreadyStunned) {
+                if (wasStunnedByClockHandLastTurn) {
+                  // Imunidade de turno consecutivo exclusiva para o stun dos ponteiros
+                  addFloatingNumber(unitX, unitY, '🛡️ Resistência Temporal (Imune ao Ponteiro)!', 'status', '#38BDF8');
+                } else {
+                  addFloatingNumber(unitX, unitY, '⏳ Fora dos Ponteiros! Congelado!', 'status', '#FACC15');
+                  soundManager.playMagicSpell();
+                  const stunEffect: StatusEffect = {
+                    type: 'stun',
+                    duration: 1,
+                    value: 1,
+                    appliedTurn: aiTurnNumber,
+                  };
+                  updatedEffects.push(stunEffect);
+                  nextLastClockHandStunTurn = aiTurnNumber;
+                }
+              } else if (isSafe && !alreadyStunned) {
+                addFloatingNumber(unitX, unitY, '🛡️ Seguro nos Ponteiros!', 'status', '#10B981');
+              }
+            }
+          }
+
+          const isCocooned = updatedEffects.some((e) => e.type === 'dark_cocoon' && e.duration > 0);
+          const isStunned = updatedEffects.some((e) => e.type === 'stun' && e.duration > 0);
+          if (isCocooned && !isDead) {
+            addFloatingNumber(unitX, unitY, '🕸️ Preso no Casulo de Escuridão!', 'status', '#581C87');
+          }
+          if (isStunned && !isDead && currentLevel?.id !== 110) {
+            addFloatingNumber(unitX, unitY, '⏳ Congelado no Tempo (Atordoado)!', 'status', '#FACC15');
+          }
+
+          return {
+            ...u,
+            x: unitX,
+            y: unitY,
+            currentHp,
+            isDead,
+            statusEffects: updatedEffects,
+            lastClockHandStunTurn: nextLastClockHandStunTurn,
+            hasMoved: u.isPowderBarrel || isCocooned || isStunned ? true : false,
+            hasAttacked: u.isPowderBarrel || isCocooned || isStunned ? true : false,
+            nefalimExtraAttackUsed: false,
+            nefalimSkillUsedThisTurn: false,
+          };
+        } else {
+          // Enemy units: AI turn has ended, decrement status effects & cooldowns
+          const updatedEffects = (u.statusEffects || [])
+            .map((e) => {
+              if (
+                e.type === 'excess_heal' ||
+                e.type === 'excess_shield' ||
+                e.type === 'immune_physical' ||
+                e.type === 'immune_magical' ||
+                e.type === 'shield'
+              ) {
+                if (e.appliedTurn === undefined || e.appliedTurn === aiTurnNumber) {
+                  return { ...e, appliedTurn: aiTurnNumber };
+                }
+                return { ...e, duration: e.duration - 1 };
+              }
+              return { ...e, duration: e.duration - 1 };
+            })
+            .filter((e) => e.duration > 0);
+
+          return {
+            ...u,
+            statusEffects: updatedEffects,
+            skills: u.skills.map((s) => {
+              if (s.requiredSkillUses && s.requiredSkillUses > 0) return s;
+              if (s.lastUsedTurn === aiTurnNumber) return s;
+              const hasLivingSummon = prev.some(
+                (sum) => sum.faction === 'player' && !sum.isDead && sum.isSummoned && sum.summonedByUnitId === u.id && sum.summonedBySkillId === s.id
+              );
+              if (hasLivingSummon) {
+                return {
+                  ...s,
+                  currentCooldown: s.cooldownMax,
+                  lastUsedTurn: aiTurnNumber,
+                };
+              }
+              return {
+                ...s,
+                currentCooldown: Math.max(0, s.currentCooldown - 1),
+              };
+            }),
+          };
+        }
+      });
+    });
+
+    if (anyPlayerDiedFromDoT) {
+      setTimeout(() => {
+        setUnits((latest) => {
+          const alive = latest.filter((u) => u.faction === 'player' && !u.isDead && !u.isSummoned);
+          if (alive.length === 0) handleDefeat();
+          return latest;
+        });
+      }, 500);
+    }
+
+    // Lineage: Celestial HP Regeneration at turn start
+    setUnits((latest) =>
+      latest.map((u) => {
+        if (u.faction === 'player' && !u.isDead && u.lineageHpRegenPercent && u.lineageHpRegenPercent > 0) {
+          if (u.currentHp < u.maxHp) {
+            const regenAmt = Math.max(1, Math.round(u.maxHp * (u.lineageHpRegenPercent / 100)));
+            const nextHp = Math.min(u.maxHp, u.currentHp + regenAmt);
+            const diff = nextHp - u.currentHp;
+            if (diff > 0) {
+              addFloatingNumber(u.x, u.y, `+${diff} (Celestial)`, 'healing', '#FFD700');
+              return { ...u, currentHp: nextHp };
+            }
+          }
+        }
+        return u;
+      })
+    );
+
+    setPhase('player_turn');
+    soundManager.playTurnStart(true);
+  }, [units, grid, progress.combatSpeed, handleDefeat, currentLevel, isDailyMode, isTrainingMode]);
+
+  const handleEndPlayerTurn = useCallback(() => {
+    if (isAnimatingAction) return;
+
+    setSelectedUnitId(null);
+    setSelectedAction('none');
+    setActiveSkill(null);
+    soundManager.playTurnStart(false);
+
+    const currentTurn = turnNumberRef.current;
+
+    // SEGREDO DA DANÇARINA DO TEMPO (FASE 1):
+    // Se o jogador passar 5 turnos seguidos na Fase 1 sem se mover, atacar ou realizar qualquer outra ação,
+    // após o 5º turno cria uma ruptura no tempo e invoca um Portal Vermelho no centro da fase!
+    if (
+      currentLevel?.id === 1 &&
+      !isDailyMode &&
+      !isTrainingMode &&
+      !hasPlayerActedInStage1Ref.current &&
+      !timePortalSpawnedRef.current &&
+      currentTurn >= 5
+    ) {
+      timePortalSpawnedRef.current = true;
+      const centerCandidates = [
+        { x: 4, y: 3 },
+        { x: 5, y: 3 },
+        { x: 4, y: 4 },
+        { x: 5, y: 4 },
+        { x: 3, y: 3 },
+        { x: 6, y: 3 },
+        { x: 4, y: 2 },
+        { x: 5, y: 2 },
+      ];
+      const portalPt =
+        centerCandidates.find((pt) => !units.some((u) => !u.isDead && u.x === pt.x && u.y === pt.y)) || { x: 4, y: 3 };
+
+      setGrid((prevGrid) => {
+        const nextGrid = prevGrid.map((row, ry) =>
+          row.map((cell, rx) =>
+            rx === portalPt.x && ry === portalPt.y
+              ? {
+                  ...cell,
+                  obstacle: 'time_portal' as const,
+                  isWalkable: true,
+                  blocksVision: false,
+                }
+              : cell
+          )
+        );
+        gridRef.current = nextGrid;
+        return nextGrid;
+      });
+
+      soundManager.playUpgrade();
+      soundManager.playMagicSpell();
+      addFloatingNumber(portalPt.x, portalPt.y, '🌀 Uma ruptura no tempo foi criada!', 'status', '#EF4444');
+
+      setIsTimeRiftBannerActive(true);
+      if (timeRiftBannerTimerRef.current) clearTimeout(timeRiftBannerTimerRef.current);
+      timeRiftBannerTimerRef.current = setTimeout(() => {
+        setIsTimeRiftBannerActive(false);
+      }, 6500);
+    }
+
+    // Kernel Panic (BSOD — Fase Secreta 210): verifica se há Zona Nula ativa ao fim do turno do jogador
+    const activeKernelGrid = gridRef.current || [];
+    const hasKernelPanicOnBoard = activeKernelGrid.some((row) =>
+      row.some((c) => (c.kernelNullTurns && c.kernelNullTurns > 0) || (c.kernelSafeModeTurns && c.kernelSafeModeTurns > 0))
+    );
+    const kernelNullDamageRatio = kernelPanicTickCountRef.current === 0 ? 0.12 : 0.18;
+    let kernelPanicWillExpire = false;
+
+    if (hasKernelPanicOnBoard) {
+      kernelPanicTickCountRef.current += 1;
+      let anyKernelTurnsRemain = false;
       const nextKernelGrid = activeKernelGrid.map((row) =>
         row.map((cell) => {
           let updated = cell;
