@@ -528,7 +528,7 @@ export const CLASS_DEFINITIONS: Record<string, ClassDefinition> = {
   shinobi_ruptura: {
     className: 'shinobi_ruptura',
     name: 'Shinobi da Ruptura',
-    role: 'Ninjutsu Glitch, Desync & Execução',
+    role: 'Medidor de 0 FPS, Desync & Combos Awakened',
     isSecret: true,
     maxHp: 84,
     atk: 31,
@@ -540,7 +540,7 @@ export const CLASS_DEFINITIONS: Record<string, ClassDefinition> = {
     color: '#EC4899',
     avatarKey: 'shinobi_ruptura',
     baseSkillId: 'kunai_corrompida',
-    description: 'Assassino das sombras que domina a própria falha do código da realidade. Dessincroniza entre posições, silencia habilidades com bugs fatais, executa alvos em cadeia e trava o campo de batalha com a Tela Azul Fatal.',
+    description: 'Assassino das sombras que derruba a própria taxa de quadros do combate! Move-se e usa habilidades para carregar o Medidor de 0 FPS (60 → 30 → 15 → 0 FPS): ganha penetração, ignora escudos e, ao bater 100% (0 FPS), ganha +1 Ação Extra imediata, Esquiva de Frame e libera versões AWAKENED de todas as suas habilidades!',
     statGrowth: { hp: 10, atk: 4, mag: 2, def: 1, res: 2 },
   },
 };

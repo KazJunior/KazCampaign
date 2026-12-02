@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { Unit, SelectedAction, Skill, BattlePhase } from '../types/game';
 import { getAlchemistMixtureSummary } from '../utils/damage';
+import { getShinobiGlitchState } from '../utils/shinobiGlitch';
 import { getUnitAvatar } from './SidePanel';
 import { ClassLineageAvatar } from './ClassLineageAvatar';
 import { getAoELabel } from '../utils/pathfinding';
@@ -478,6 +479,28 @@ export const MobileBattleHUD: React.FC<MobileBattleHUDProps> = ({
               <span className="text-[10px] text-[#A7F3D0] shrink-0">
                 {mixSummary.maxRemainingAttacks} {mixSummary.maxRemainingAttacks === 1 ? 'atq' : 'atqs'}
               </span>
+            </div>
+          );
+        })()}
+
+        {/* Active Shinobi da Ruptura 0 FPS Strip */}
+        {(() => {
+          const glitch = getShinobiGlitchState(selectedUnit);
+          if (!glitch.isShinobi) return null;
+          return (
+            <div
+              className={`px-3 py-1.5 border-b flex items-center justify-between gap-2 text-[11px] font-bold ${
+                glitch.isAwakened
+                  ? 'bg-fuchsia-950/75 border-[#EC4899]/70 text-[#F9A8D4]'
+                  : 'bg-cyan-950/55 border-[#22D3EE]/40 text-[#67E8F9]'
+              }`}
+            >
+              <span className="truncate font-mono">
+                ⚡ {glitch.tierLabel}
+                {glitch.damageBonusPercent > 0 ? ` • +${glitch.damageBonusPercent}% Dano` : ''}
+                {glitch.ignoresShield ? ' • Ignora Escudos' : ''}
+              </span>
+              <span className="text-[10px] font-mono shrink-0">{glitch.meter}%</span>
             </div>
           );
         })()}

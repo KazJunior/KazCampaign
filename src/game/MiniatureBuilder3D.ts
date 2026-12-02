@@ -1201,6 +1201,9 @@ function buildCharacterMesh(unit: Unit): THREE.Group {
     case 'glitch_dead_pixel':
       buildDeadPixelMini(char);
       break;
+    case 'glitch_reboot_terminal':
+      buildRebootTerminalMini(char);
+      break;
     case 'totem_cura':
       buildTotemMini(char, 0x10b981);
       break;
@@ -6551,6 +6554,55 @@ function buildDeadPixelMini(group: THREE.Group) {
   wireB.position.set(0.08, 0.44, -0.06);
   wireB.name = 'glitchPixelFlicker';
   group.add(wireB);
+}
+
+// Terminal de Reinicialização (Counterplay do Kernel Panic BSOD - Núcleo Null-0)
+function buildRebootTerminalMini(group: THREE.Group) {
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.78 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.4, metalness: 0.6 });
+  const screenMat = new THREE.MeshStandardMaterial({
+    color: 0x22d3ee,
+    emissive: 0x06b6d4,
+    emissiveIntensity: 2.1,
+    roughness: 0.2,
+  });
+  const beaconMat = new THREE.MeshStandardMaterial({
+    color: 0x34d399,
+    emissive: 0x10b981,
+    emissiveIntensity: 2.4,
+    roughness: 0.2,
+  });
+
+  // Base metálica
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.46), metalMat);
+  base.position.set(0, 0.07, 0);
+  base.castShadow = true;
+  group.add(base);
+
+  // Coluna principal do servidor
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 0.26), trimMat);
+  chassis.position.set(0, 0.36, -0.03);
+  chassis.castShadow = true;
+  group.add(chassis);
+
+  // Tela frontal holográfica BSOD inclinada
+  const screen = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.05), screenMat);
+  screen.position.set(0, 0.44, 0.12);
+  screen.rotation.x = -0.22;
+  group.add(screen);
+
+  // Anel holográfico de reinicialização no topo
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 8, 22), beaconMat);
+  halo.position.set(0, 0.80, 0);
+  halo.rotation.x = Math.PI / 2;
+  halo.name = 'glitchPixelFlicker';
+  group.add(halo);
+
+  // Cristal/núcleo flutuante de energia verde-ciano
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), beaconMat);
+  core.position.set(0, 0.82, 0);
+  core.name = 'glitchPixelFlicker';
+  group.add(core);
 }
 
 

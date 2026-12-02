@@ -9850,12 +9850,12 @@ export const SKILLS: Record<string, Skill> = {
   },
 
   // =========================================================================
-  // --- CLASSE SECRETA: SHINOBI DA RUPTURA (NINJUTSU GLITCH & DESYNC) ---
+  // --- CLASSE SECRETA: SHINOBI DA RUPTURA (MEDIDOR DE 0 FPS & AWAKENED) ---
   // =========================================================================
   kunai_corrompida: {
     id: 'kunai_corrompida',
     name: 'Kunai Corrompida',
-    description: 'Arremessa uma kunai dessincronizada (alcance 1-3) que causa 135% de dano físico, ignora 15% da armadura e aplica Eletrificado (dano extra por casa movida/empurrada, 1T).',
+    description: 'Arremessa uma kunai dessincronizada (alcance 1-3, +20% Glitch) causando 135% de dano físico (ignora 15% DEF) + Eletrificado (1T). [0 FPS AWAKENED]: Ricocheteia em +2 alvos próximos e aplica Eletrificado (2T) + -20% DEF/RES (2T)!',
     damageType: 'physical',
     category: 'attack',
     power: 1.35,
@@ -9872,14 +9872,14 @@ export const SKILLS: Record<string, Skill> = {
   passo_dessincronizado: {
     id: 'passo_dessincronizado',
     name: 'Passo Dessincronizado',
-    description: 'Salta entre quadros da realidade para qualquer casa livre em até 4 casas, entrando em Invisibilidade (1T) e ganhando +15% de Ataque por 2 turnos.',
+    description: 'Salta entre frames para qualquer casa livre em até 4 casas (+35% Glitch), ganhando Invisibilidade (1T) e +15% ATK (2T). [0 FPS AWAKENED]: Reduz todas as recargas em -1T e aumenta o buff para +30% ATK (2T)!',
     damageType: 'healing',
     category: 'support',
     power: 0,
     rangeMin: 1,
     rangeMax: 4,
     aoeRadius: 0,
-    cooldownMax: 4,
+    cooldownMax: 3,
     currentCooldown: 0,
     targetType: 'empty_tile',
     isTeleport: true,
@@ -9891,7 +9891,7 @@ export const SKILLS: Record<string, Skill> = {
   corte_de_frame: {
     id: 'corte_de_frame',
     name: 'Corte de Frame',
-    description: 'Teleporta instantaneamente ao lado do alvo (alcance 1-3), desfere um corte de 145% de dano físico ignorando 20% da armadura e permite mover-se novamente após atacar!',
+    description: 'Teleporta ao lado do alvo (1-3, +25% Glitch), causa 145% de dano físico (ignora 20% DEF) e libera movimento extra (Canto)! [0 FPS AWAKENED]: Aplica também Silêncio (1T) e Quebra de Defesa (-25% DEF/RES, 2T)!',
     damageType: 'physical',
     category: 'attack',
     power: 1.45,
@@ -9910,7 +9910,7 @@ export const SKILLS: Record<string, Skill> = {
   shuriken_ricochete_glitch: {
     id: 'shuriken_ricochete_glitch',
     name: 'Shuriken em Loop',
-    description: 'Lança uma shuriken presa em loop infinito (alcance 1-4) que ricocheteia em até 3 inimigos próximos (salto 3), causando 140% de dano físico e aplicando Eletrificado (2T).',
+    description: 'Lança uma shuriken em loop (1-4, +25% Glitch) que ricocheteia em até 3 inimigos (salto 3), causando 140% de dano físico + Eletrificado (2T). [0 FPS AWAKENED]: Ricocheteia em até 5 inimigos e aplica Queimadura Digital (2T)!',
     damageType: 'physical',
     category: 'attack',
     power: 1.4,
@@ -9929,7 +9929,7 @@ export const SKILLS: Record<string, Skill> = {
   jutsu_clone_estatico: {
     id: 'jutsu_clone_estatico',
     name: 'Jutsu: Backup de Estado',
-    description: 'Ninjutsu de Substituição Glitch: no 1º uso salva sua posição e HP atuais com um Escudo de 45% do ATK (0 CD); no 2º uso (ou após 2T) substitui de volta ao ponto salvo restaurando HP perdido e purificando debuffs!',
+    description: 'Ninjutsu Glitch (+30% Glitch): no 1º uso salva posição/HP com Escudo de 45% ATK (0 CD); no 2º uso (ou após 2T) retorna restaurando HP e purificando debuffs. [0 FPS AWAKENED]: Escudo dobrado (90% ATK) e +2 MOV (2T)!',
     damageType: 'healing',
     category: 'support',
     power: 0,
@@ -9947,7 +9947,7 @@ export const SKILLS: Record<string, Skill> = {
   lamina_do_bug: {
     id: 'lamina_do_bug',
     name: 'Lâmina do Bug',
-    description: 'Injeta um erro crítico à queima-roupa (alcance 1-2), causando 150% de dano físico que ignora escudos, aplica Silêncio (1T) e reduz a Defesa em -20% (2T).',
+    description: 'Injeta um erro crítico (1-2, +25% Glitch): 150% de dano físico que ignora escudos, aplica Silêncio (1T) e -20% DEF/RES (2T). [0 FPS AWAKENED]: Purga buffs do alvo e detona Escudo ativo causando 60% do valor em Dano Verdadeiro!',
     damageType: 'physical',
     category: 'attack',
     power: 1.5,
@@ -9966,7 +9966,7 @@ export const SKILLS: Record<string, Skill> = {
   corte_em_x_corrompido: {
     id: 'corte_em_x_corrompido',
     name: 'Fenda em X (Glitch)',
-    description: 'Rasga o mapa em X (alcance 1-3, raio 2), causando 145% de dano físico, aplicando Queimadura Digital (2T) e Eletrificado (2T) em todos os inimigos atingidos.',
+    description: 'Rasga o mapa em X (1-3, raio 2, +25% Glitch) causando 145% de dano físico, Queimadura Digital (2T) e Eletrificado (2T). [0 FPS AWAKENED]: Aplica também Lentidão (-1 MOV, 2T) e -20% DEF/RES (2T) em todo o X!',
     damageType: 'physical',
     category: 'attack',
     power: 1.45,
@@ -9986,7 +9986,7 @@ export const SKILLS: Record<string, Skill> = {
   espelhamento_fantasma: {
     id: 'espelhamento_fantasma',
     name: 'Reflexo de Memória',
-    description: 'Dessincroniza o corpo do Shinobi: desvia 100% do próximo ataque inimigo e contra-ataca instantaneamente por 150% do ATK (2T), ganhando +2 de Movimento (2T).',
+    description: 'Dessincroniza o corpo (+30% Glitch): desvia 100% do próximo ataque e contra-ataca por 150% do ATK (2T) + +2 MOV (2T). [0 FPS AWAKENED]: Concede também Invisibilidade (1T) e +20% ATK (2T)!',
     damageType: 'healing',
     category: 'defense',
     power: 0,
@@ -10004,7 +10004,7 @@ export const SKILLS: Record<string, Skill> = {
   vortice_de_dados: {
     id: 'vortice_de_dados',
     name: 'Colapso de Pacotes',
-    description: 'Corrompe uma área em cruz (+) no solo (alcance 1-4, raio 2), causando 140% de dano físico, puxando inimigos para o centro (dispara Eletrificado!) e reduzindo a Defesa (-20%, 2T).',
+    description: 'Corrompe uma cruz (+) no solo (1-4, raio 2, +25% Glitch): 140% dano físico, puxa ao centro e aplica -20% DEF/RES (2T). [0 FPS AWAKENED]: Aplica também Silêncio (1T) e Eletrificado (2T) em todos os puxados!',
     damageType: 'physical',
     category: 'attack',
     power: 1.4,
@@ -10024,7 +10024,7 @@ export const SKILLS: Record<string, Skill> = {
   execucao_404: {
     id: 'execucao_404',
     name: 'Execução 404',
-    description: 'Teleporta-se até o alvo (alcance 1-4) e desfere 155% de dano físico ignorando 20% da armadura. Abater o alvo restaura sua ação, concede Invisibilidade (1T) e reduz todos os cooldowns em 1 turno!',
+    description: 'Teleporta até o alvo (1-4, +25% Glitch) e causa 155% de dano físico (ignora 20% DEF). Ao abater: restaura ação, Invisibilidade (1T) e -1T em recargas! [0 FPS AWAKENED]: +35% Dano abaixo de 50% HP e devolve +50% Glitch ao abater!',
     damageType: 'physical',
     category: 'attack',
     power: 1.55,
@@ -10044,23 +10044,19 @@ export const SKILLS: Record<string, Skill> = {
   },
   tela_azul_fatal: {
     id: 'tela_azul_fatal',
-    name: 'Tela Azul Fatal (Suprema)',
-    description: 'Suprema (carrega após 5 habilidades): Trava a realidade em uma zona 5x5 ao redor do Shinobi, causando 210% de dano físico que ignora escudos e 20% da armadura, aplicando Atordoamento (1T) e Silêncio (1T)!',
-    damageType: 'physical',
-    category: 'attack',
-    power: 2.1,
+    name: 'Overclock 0 FPS (Suprema)',
+    description: 'Suprema (carrega após 5 habilidades): Trava o tabuleiro em 0 FPS! Enche o Medidor de Glitch para 100%, zera recargas comuns e concede +2 Ações Extras consecutivas em modo AWAKENED! Todo dano causado durante o Overclock é acumulado e DETONA ao fim do combo (+35% + 10%/golpe em Dano Verdadeiro + Atordoamento 1T e Silêncio 1T)!',
+    damageType: 'healing',
+    category: 'support',
+    power: 0,
     rangeMin: 0,
     rangeMax: 0,
-    aoeRadius: 2,
-    aoeType: 'square_5x5',
-    ignoresShield: true,
-    defenseIgnoreRatio: 0.2,
+    aoeRadius: 0,
     requiredSkillUses: 5,
     cooldownMax: 5,
     currentCooldown: 5,
     targetType: 'self',
-    statusEffect: { type: 'stun', duration: 1, value: 1 },
-    secondaryStatusEffect: { type: 'silence', duration: 1, value: 1 },
+    grantsExtraTurn: true,
     requiredLevel: 8,
     iconName: 'Crown',
   },
@@ -10068,7 +10064,7 @@ export const SKILLS: Record<string, Skill> = {
   substituicao_dimensional: {
     id: 'substituicao_dimensional',
     name: 'Lâmina Fantasma 0xFF',
-    description: 'Teleporta-se até um inimigo (alcance 1-4), rouba todo o escudo ativo do alvo para si, causa 170% de dano físico ignorando 20% da armadura e permite mover-se novamente!',
+    description: 'Teleporta até um inimigo (1-4, +30% Glitch), rouba todo o escudo ativo, causa 170% de dano físico (ignora 20% DEF) e libera movimento Canto! [0 FPS AWAKENED]: Atordoa (1T) se roubar escudo ou causa +20% Dano extra!',
     damageType: 'physical',
     category: 'attack',
     power: 1.7,
@@ -10087,7 +10083,7 @@ export const SKILLS: Record<string, Skill> = {
   apocalipse_do_codigo: {
     id: 'apocalipse_do_codigo',
     name: 'Sobrecarga do Kernel',
-    description: 'Dispara feixes de código corrompido em cruz longa (+) no solo (alcance 1-4, raio 2), causando 180% de dano físico que ignora escudos e 20% armadura, aplicando Silêncio (1T), Quebra de Defesa (-20%, 2T) e reduzindo cooldowns em 1T ao abater.',
+    description: 'Cruz longa (+) no solo (1-4, raio 2, +30% Glitch): 180% de dano físico (ignora escudos e 20% DEF), Silêncio (1T), -20% DEF/RES (2T) e -1T em recargas ao abater. [0 FPS AWAKENED]: Restaura +40% Glitch por inimigo abatido!',
     damageType: 'physical',
     category: 'attack',
     power: 1.8,
@@ -10350,11 +10346,11 @@ export const SKILLS: Record<string, Skill> = {
   },
   boss_arquiteto_colapso_sistema: {
     id: 'boss_arquiteto_colapso_sistema',
-    name: 'Formatação do Setor (rm -rf /)',
-    description: 'Suprema (50% HP): Corrompe permanentemente as bordas do mapa (-10% HP/turno), ergue 2 novos Pilares Glitch na arena, dispara pulso global de 170% de dano mágico, ergue Escudo Kernel Reforçado (650) com Rollback armado e entra em Overclock (+15% dano permanente)!',
+    name: 'Kernel Panic (BSOD)',
+    description: 'Suprema (50% HP): Tela Azul do Sistema! Dispara pulso de 135% de dano mágico, ergue Escudo Kernel (450), ativa Overclock (+15% dano) e desliga ~75% do tabuleiro em Zona Nula por 2 turnos (bloqueia curas e causa Dano Verdadeiro crescente de 12% → 18% HP Máx ao fim do turno), deixando apenas 3 ilhas de Modo de Segurança. Invoca um Terminal de Reinicialização (350 HP): destruí-lo desliga o BSOD na hora, Atordoa o Núcleo Null-0 (1T) e aplica -25% DEF/RES (2T)!',
     damageType: 'magical',
     category: 'attack',
-    power: 1.7,
+    power: 1.35,
     rangeMin: 0,
     rangeMax: 10,
     aoeRadius: 10,
@@ -10362,7 +10358,7 @@ export const SKILLS: Record<string, Skill> = {
     cooldownMax: 99,
     currentCooldown: 99,
     targetType: 'enemy',
-    casterStatusEffect: { type: 'shield', duration: 2, value: 650 },
+    casterStatusEffect: { type: 'shield', duration: 2, value: 450 },
     iconName: 'Crown',
   },
 

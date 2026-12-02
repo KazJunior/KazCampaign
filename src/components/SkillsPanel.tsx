@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Unit, Skill } from '../types/game';
 import { getAoELabel } from '../utils/pathfinding';
+import { getShinobiGlitchState, getShinobiSkillGlitchGain, SHINOBI_AWAKENED_EFFECTS } from '../utils/shinobiGlitch';
 import {
   Sparkles,
   Wind,
@@ -248,6 +249,10 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
             const isOnCd = skill.currentCooldown > 0 || isChargingUltimate;
             const isSilenced = selectedUnit.statusEffects?.some((e) => e.type === 'silence' && e.duration > 0);
             const disabled = !isAlly || !canAct || isOnCd || isSilenced || isChargingUltimate;
+            const shinobiGlitch = getShinobiGlitchState(selectedUnit);
+            const shinobiSkillAwakened = shinobiGlitch.isShinobi && shinobiGlitch.isAwakened && skill.id !== 'tela_azul_fatal';
+            const shinobiAwakenedTip = shinobiGlitch.isShinobi ? SHINOBI_AWAKENED_EFFECTS[skill.id] : undefined;
+            const shinobiGain = shinobiGlitch.isShinobi && skill.id !== 'tela_azul_fatal' ? getShinobiSkillGlitchGain(skill) : 0;
 
             // Damage type badge color
             let badgeBg = 'bg-[#4C8DFF]/20 text-[#4C8DFF] border-[#4C8DFF]/30';
@@ -311,6 +316,21 @@ export const SkillsPanel: React.FC<SkillsPanelProps> = ({
                             Nv. {skill.level}
                           </span>
                         )}
+                        {shinobiSkillAwakened ? (
+                          <span
+                            className="text-[9px] font-black px-1.5 py-0.2 rounded bg-[#EC4899]/30 text-[#F9A8D4] border border-[#EC4899] animate-pulse shrink-0"
+                            title={shinobiAwakenedTip}
+                          >
+                            ⚡ 0 FPS
+                          </span>
+                        ) : shinobiGain > 0 ? (
+                          <span
+                            className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-[#06B6D4]/20 text-[#67E8F9] border border-[#06B6D4]/50 shrink-0"
+                            title={`Gera +${shinobiGain}% no Medidor de 0 FPS`}
+                          >
+                            +{shinobiGain}%
+                          </span>
+                        ) : null}
                       </div>
                       {isSilenced ? (
                         <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#A855F7]/20 border border-[#A855F7]/40 text-[#A855F7] shrink-0">

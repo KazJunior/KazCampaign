@@ -21,6 +21,8 @@ export interface TileData {
   borderFire?: boolean; // Chamas da borda do mapa invocadas pelo Cavaleiro das Trevas
   isClockHandZone?: boolean; // Zona segura dos ponteiros do relógio na batalha contra o Verme Cósmico (Fase 110)
   clockZoneTurns?: number; // Duração restante da Zona do Relógio (Iota - Dançarina do Tempo)
+  kernelNullTurns?: number; // Turnos restantes da Zona Nula (BSOD / Kernel Panic do Núcleo Null-0): bloqueia curas e causa dano verdadeiro crescente ao fim do turno
+  kernelSafeModeTurns?: number; // Turnos restantes das ilhas de Modo de Segurança (Safe Mode) durante o Kernel Panic (BSOD)
 }
 
 export type UnitFaction = 'player' | 'enemy';
@@ -330,6 +332,10 @@ export interface Unit {
   lineageCentaurCharge?: boolean;
   centaurMovedTilesThisTurn?: number;
   cavalryMomentumTiles?: number; // Casas cavalgadas neste turno pelo Cavaleiro (Ímpeto de Galope: +6%/casa, máx +24%)
+  glitchMeter?: number; // Medidor de 0 FPS do Shinobi da Ruptura (0 a 100%)
+  glitchZeroFpsTriggeredTurn?: number; // Último turno em que o gatilho natural de 0 FPS (100%) concedeu ação extra
+  overclockActionsLeft?: number; // Ações extras restantes durante a Suprema Overclock 0 FPS (Tela Azul)
+  overclockStoredMarks?: { targetId: string; storedDamage: number; hits: number }[]; // Dano acumulado durante o Overclock 0 FPS para detonação sincronizada
   lineageBleedBonusDamagePercent?: number;
   lineageExtraPushDistance?: number;
   lineageEggDropRateMultiplier?: number;

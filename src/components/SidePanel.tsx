@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Unit, SelectedAction } from '../types/game';
 import { getAlchemistMixtureSummary } from '../utils/damage';
+import { getShinobiGlitchState } from '../utils/shinobiGlitch';
 import {ClassLineageAvatar } from './ClassLineageAvatar';
 import {
   Footprints,
@@ -93,6 +94,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   const hasStackOverflow = !!stackOverflowEffect;
   const hasRollbackArmed = Boolean(selectedUnit.rollbackArmed);
   const isDeadPixelUnit = selectedUnit.monsterTypeId === 'dead_pixel';
+  const isRebootTerminalUnit = selectedUnit.monsterTypeId === 'terminal_reinicializacao';
   const slowPenalty = (slowEffect ? (slowEffect.value ?? 1) : 0) + (galeEffect ? (galeEffect.value ?? 1) : 0);
   const buffMovEffect = selectedUnit.statusEffects?.find((e) => e.type === 'buff_mov' && e.duration > 0);
   const movBonus = buffMovEffect ? (buffMovEffect.value ?? 1) : 0;
@@ -110,6 +112,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
   const isImmune = !!immuneEffect;
   const alchemistSummary = getAlchemistMixtureSummary(selectedUnit);
   const hasAlchemistMixtures = alchemistSummary.count > 0;
+  const shinobiGlitch = getShinobiGlitchState(selectedUnit);
   const isBossMonster = Boolean(selectedUnit.isBoss || selectedUnit.isMiniBoss);
   const isStunImmuneConsecutive =
     isBossMonster &&
@@ -226,8 +229,76 @@ export const SidePanel: React.FC<SidePanelProps> = ({
           </div>
         </div>
 
+        {/* Medidor de 0 FPS (Shinobi da Ruptura) */}
+        {shinobiGlitch.isShinobi && (
+          <div
+            className={`bg-[#10131C] p-3 rounded-xl border space-y-2 ${
+              shinobiGlitch.isAwakened
+                ? 'border-[#EC4899] shadow-[0_0_18px_rgba(236,72,153,0.35)]'
+                : shinobiGlitch.tier >= 2
+                  ? 'border-[#22D3EE]/70'
+                  : 'border-[#343B50]'
+            }`}
+          >
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="flex items-center gap-1.5 text-[#22D3EE]">
+                <Zap size={14} className={shinobiGlitch.isAwakened ? 'text-[#EC4899] animate-pulse' : 'text-[#22D3EE]'} />
+                Medidor de 0 FPS
+              </span>
+              <span
+                className={`font-mono text-[11px] font-black px-1.5 py-0.5 rounded border ${
+                  shinobiGlitch.isAwakened
+                    ? 'bg-[#EC4899]/25 border-[#EC4899] text-[#F9A8D4] animate-pulse'
+                    : shinobiGlitch.tier >= 2
+                      ? 'bg-[#06B6D4]/20 border-[#22D3EE]/60 text-[#67E8F9]'
+                      : shinobiGlitch.tier >= 1
+                        ? 'bg-[#38BDF8]/15 border-[#38BDF8]/50 text-[#7DD3FC]'
+                        : 'bg-[#1B2030] border-[#343B50] text-[#94A3B8]'
+                }`}
+              >
+                {shinobiGlitch.shortLabel} • {shinobiGlitch.meter}%
+              </span>
+            </div>
+            <div className="relative w-full bg-[#1B2030] h-2.5 rounded-full overflow-hidden border border-[#343B50]">
+              <div
+                className={`h-full transition-all duration-300 rounded-full ${
+                  shinobiGlitch.isAwakened
+                    ? 'bg-gradient-to-r from-[#22D3EE] via-[#EC4899] to-[#F472B6]'
+                    : 'bg-gradient-to-r from-[#0284C7] via-[#06B6D4] to-[#22D3EE]'
+                }`}
+                style={{ width: `${shinobiGlitch.meter}%` }}
+              />
+              <div className="absolute top-0 bottom-0 left-[40%] w-px bg-white/30" title="30 FPS (40%)" />
+              <div className="absolute top-0 bottom-0 left-[70%] w-px bg-white/35" title="15 FPS (70%)" />
+            </div>
+            <div className="flex flex-wrap gap-1 text-[10px]">
+              <span className="text-[#BAE6FD] font-semibold w-full">{shinobiGlitch.tierLabel}</span>
+              {shinobiGlitch.damageBonusPercent > 0 && (
+                <span className="px-1.5 py-0.5 rounded bg-[#EC4899]/20 border border-[#EC4899]/40 text-[#F9A8D4] font-bold">
+                  +{shinobiGlitch.damageBonusPercent}% Dano
+                </span>
+              )}
+              {shinobiGlitch.defenseIgnoreRatio > 0 && (
+                <span className="px-1.5 py-0.5 rounded bg-[#06B6D4]/20 border border-[#06B6D4]/40 text-[#67E8F9] font-bold">
+                  -{Math.round(shinobiGlitch.defenseIgnoreRatio * 100)}% DEF/RES
+                </span>
+              )}
+              {shinobiGlitch.ignoresShield && (
+                <span className="px-1.5 py-0.5 rounded bg-[#A855F7]/20 border border-[#A855F7]/40 text-[#D8B4FE] font-bold">
+                  🛡️⚡ Ignora Escudos
+                </span>
+              )}
+              {shinobiGlitch.isAwakened && (
+                <span className="px-1.5 py-0.5 rounded bg-[#EC4899]/30 border border-[#EC4899] text-white font-black">
+                  ⚡ Próxima Skill AWAKENED!
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Status Effects List */}
-        {(selectedUnit.isUntargetable || hasAlchemistMixtures || isPoisoned || isBurned || isStunned || isSlowed || isFreezing || isGaled || isElectrified || hasStackOverflow || hasRollbackArmed || isDeadPixelUnit || activeShield || activeBuffAtk || isStealthed || isDefDebuffed || isAtkDebuffed || isStunImmuneConsecutive || isImmune || !!selectedUnit.timeAnchor) && (
+        {(selectedUnit.isUntargetable || hasAlchemistMixtures || isPoisoned || isBurned || isStunned || isSlowed || isFreezing || isGaled || isElectrified || hasStackOverflow || hasRollbackArmed || isDeadPixelUnit || isRebootTerminalUnit || activeShield || activeBuffAtk || isStealthed || isDefDebuffed || isAtkDebuffed || isStunImmuneConsecutive || isImmune || !!selectedUnit.timeAnchor) && (
           <div className="bg-[#10131C] p-2.5 rounded-xl border border-[#343B50] space-y-1.5">
             <div className="text-[10px] font-bold text-[#D4AD65] uppercase tracking-wider">
               Efeitos de Status Ativos
@@ -355,6 +426,14 @@ export const SidePanel: React.FC<SidePanelProps> = ({
                   title="Detona em área 3x3 (150% MAG + Lentidão) se sobreviver até o próximo turno inimigo!"
                 >
                   👾 Bomba de Memória (Destrua em 1T!)
+                </span>
+              )}
+              {isRebootTerminalUnit && (
+                <span
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#06B6D4]/25 border border-[#22D3EE]/70 text-[#67E8F9] flex items-center gap-1"
+                  title="Destruir este Terminal desliga o Kernel Panic (BSOD) imediatamente, Atordoa o Núcleo Null-0 (1T) e reduz DEF/RES dele em 25% (2T)!"
+                >
+                  🖥️ Terminal de Reinicialização (Destrua p/ desligar BSOD!)
                 </span>
               )}
               {activeShield && (
@@ -730,6 +809,7 @@ export function getUnitAvatar(key: string, size = 16) {
     case 'glitch_error_weaver':
     case 'glitch_static_golem':
     case 'glitch_dead_pixel':
+    case 'glitch_reboot_terminal':
       return <Zap size={size} />;
     case 'astaroth_boss':
     case 'malakor_final_boss':

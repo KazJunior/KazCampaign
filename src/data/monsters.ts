@@ -1554,6 +1554,23 @@ export const MONSTER_DEFINITIONS: Record<string, MonsterDefinition> = {
     skillIds: [],
     description: 'Pixel parasita instável invocado pelo Núcleo Null-0. Se não for destruído antes do próximo turno do inimigo, auto-detona em área 3x3 causando dano mágico e Lentidão (-1 Mov, 2T)!',
   },
+  terminal_reinicializacao: {
+    typeId: 'terminal_reinicializacao',
+    name: 'Terminal de Reinicialização',
+    role: 'tank',
+    act: 1,
+    maxHp: 350,
+    atk: 0,
+    mag: 0,
+    def: 10,
+    res: 10,
+    mov: 0,
+    range: 0,
+    color: '#22D3EE',
+    avatarKey: 'glitch_reboot_terminal',
+    skillIds: [],
+    description: 'Terminal de emergência invocado durante o Kernel Panic (BSOD). Destruí-lo (350 HP) desliga imediatamente a Zona Nula do tabuleiro, Atordoa o Núcleo Null-0 (1T) e reduz sua Defesa e Resistência em 25% (2T)!',
+  },
   kage_corrompido: {
     typeId: 'kage_corrompido',
     name: 'Kage Corrompido (Eco 404)',
@@ -1600,7 +1617,7 @@ export const MONSTER_DEFINITIONS: Record<string, MonsterDefinition> = {
       'null0_vazamento_dead_pixels',
       'null0_stack_overflow',
     ],
-    description: 'BOSS SECRETO FINAL (Fase 210 — 6.000 HP): Troca heróis de lugar com Desync Espacial, arma Rollback (Ctrl+Z) se o Escudo Kernel não for quebrado, gera Dead Pixels explosivos, dispara Stack Overflow em cone e aos 50% de HP formata a arena com rm -rf /! Derrote-o para liberar o Shinobi da Ruptura!',
+    description: 'BOSS SECRETO FINAL (Fase 210 — 6.000 HP): Troca heróis de lugar com Desync Espacial, arma Rollback (Ctrl+Z) se o Escudo Kernel não for quebrado, gera Dead Pixels explosivos, dispara Stack Overflow em cone e aos 50% de HP dispara Kernel Panic (BSOD) com Zona Nula, ilhas de Modo de Segurança e Terminal de Reinicialização! Derrote-o para liberar o Shinobi da Ruptura!',
   },
 
   // =========================================================================
@@ -1812,6 +1829,12 @@ export function createMonsterUnit(
     mag = 0;
     unitDef = 15;
     res = 15;
+  } else if (typeId === 'terminal_reinicializacao') {
+    maxHp = 350;
+    atk = 0;
+    mag = 0;
+    unitDef = 10;
+    res = 10;
   } else if (STAGE_20_PLUS_BOSS_HP[typeId]) {
     // Bosses a partir da Fase 20 e Chefes do Tempo: Vida progressiva / predefinida
     maxHp = STAGE_20_PLUS_BOSS_HP[typeId];
@@ -1974,7 +1997,7 @@ export function createMonsterUnit(
     def: unitDef,
     res,
     // Aumento do alcance de movimentação a partir da Fase 10 (+1 MOV tanto para bosses quanto monstros normais, máximo de 4 casas)
-    mov: (typeId === 'cristal_da_luz' || typeId === 'cristal_das_trevas') ? 0 : Math.min(4, def.mov + (!isDailyDungeon && levelOffset >= 9 ? 1 : 0)),
+    mov: (typeId === 'cristal_da_luz' || typeId === 'cristal_das_trevas' || typeId === 'terminal_reinicializacao') ? 0 : Math.min(4, def.mov + (!isDailyDungeon && levelOffset >= 9 ? 1 : 0)),
     range: def.range,
     x,
     y,

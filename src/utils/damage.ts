@@ -1,6 +1,7 @@
 import type { AlchemistMixture, DamagePreview, DamageType, Skill, StatusEffect, Unit } from '../types/game';
 import { evaluateOmnimagoReaction } from './elementalReactions';
 import { getCavalryMomentumPercent } from './cavalry';
+import { getShinobiGlitchState } from './shinobiGlitch';
 
 export const ALCHEMIST_MIXTURE_DEFAULT_ATTACKS = 2;
 
@@ -221,6 +222,20 @@ export function calculateBaseDamage(
       attackStat = Math.round(attackStat * (1 + cavalryMomentumPct / 100));
     }
 
+    const shinobiGlitch = getShinobiGlitchState(attacker);
+    if (shinobiGlitch.damageBonusPercent > 0) {
+      attackStat = Math.round(attackStat * (1 + shinobiGlitch.damageBonusPercent / 100));
+    }
+    if (shinobiGlitch.isAwakened && skill.id === 'execucao_404' && target.maxHp > 0 && target.currentHp / target.maxHp <= 0.5) {
+      attackStat = Math.round(attackStat * 1.35);
+    }
+    if (shinobiGlitch.isAwakened && skill.id === 'substituicao_dimensional') {
+      const targetHasShield = target.statusEffects?.some((e) => e.type === 'shield' && e.value > 0);
+      if (!targetHasShield) {
+        attackStat = Math.round(attackStat * 1.20);
+      }
+    }
+
     const isTargetBleeding = target.statusEffects?.some(
       (e) => (e.type === 'burn' || e.type === 'bleed') && e.duration > 0
     );
@@ -243,8 +258,12 @@ export function calculateBaseDamage(
       targetDef = Math.round(targetDef * (1 - (freezingDebuff.value || 20) / 100));
     }
 
-    if (skill.defenseIgnoreRatio) {
-      const effectiveRatio = Math.min(0.35, skill.defenseIgnoreRatio);
+    const effectiveIgnoreRatio = Math.max(
+      skill.defenseIgnoreRatio || 0,
+      shinobiGlitch.defenseIgnoreRatio || 0
+    );
+    if (effectiveIgnoreRatio > 0) {
+      const effectiveRatio = Math.min(0.35, effectiveIgnoreRatio);
       targetDef = Math.round(targetDef * (1 - effectiveRatio));
     } else if (attacker.lineageIgnoreDefenseExclusive && attacker.lineageIgnoreDefenseExclusive > 0) {
       targetDef = Math.round(targetDef * (1 - attacker.lineageIgnoreDefenseExclusive / 100));
@@ -304,6 +323,11 @@ export function calculateBaseDamage(
     attackStat = Math.round(attackStat * (1 + cavalryMomentumBasicPct / 100));
   }
 
+  const shinobiBasicGlitch = getShinobiGlitchState(attacker);
+  if (shinobiBasicGlitch.damageBonusPercent > 0) {
+    attackStat = Math.round(attackStat * (1 + shinobiBasicGlitch.damageBonusPercent / 100));
+  }
+
   const isTargetBleeding = target.statusEffects?.some(
     (e) => (e.type === 'burn' || e.type === 'bleed') && e.duration > 0
   );
@@ -320,7 +344,9 @@ export function calculateBaseDamage(
   if (freezingDebuff) {
     targetDef = Math.round(targetDef * (1 - (freezingDebuff.value || 20) / 100));
   }
-  if (attacker.lineageIgnoreDefenseExclusive && attacker.lineageIgnoreDefenseExclusive > 0) {
+  if (shinobiBasicGlitch.defenseIgnoreRatio > 0) {
+    targetDef = Math.round(targetDef * (1 - Math.min(0.35, shinobiBasicGlitch.defenseIgnoreRatio)));
+  } else if (attacker.lineageIgnoreDefenseExclusive && attacker.lineageIgnoreDefenseExclusive > 0) {
     targetDef = Math.round(targetDef * (1 - attacker.lineageIgnoreDefenseExclusive / 100));
   }
 

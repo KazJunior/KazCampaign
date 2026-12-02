@@ -20,6 +20,7 @@ export function decideMonsterAction(
   if (monster.isDead) return null;
   if (monster.monsterTypeId?.startsWith('boneco_')) return null;
   if (monster.monsterTypeId?.startsWith('cristal_')) return null;
+  if (monster.monsterTypeId === 'terminal_reinicializacao') return null;
   if (monster.statusEffects?.some((e) => e.type === 'stun' && e.duration > 0)) return null;
 
   const allAlivePlayers = allUnits.filter((u) => u.faction === 'player' && !u.isDead && !u.isUntargetable);

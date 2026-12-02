@@ -4,6 +4,7 @@ import { Swords, HeartPulse, AlertTriangle, Wand2, Skull } from 'lucide-react';
 import { getAoELabel } from '../utils/pathfinding';
 import { evaluateOmnimagoReaction } from '../utils/elementalReactions';
 import { getAlchemistMixtureSummary } from '../utils/damage';
+import { getShinobiGlitchState, getShinobiSkillGlitchGain, SHINOBI_AWAKENED_EFFECTS } from '../utils/shinobiGlitch';
 
 interface ActionPreviewModalProps {
   preview: DamagePreview;
@@ -54,6 +55,16 @@ export const ActionPreviewModal: React.FC<ActionPreviewModalProps> = ({
   const stackOverflowEffect = preview.skill
     ? preview.attacker.statusEffects?.find((e) => e.type === 'stack_overflow' && e.duration > 0)
     : undefined;
+  const shinobiGlitch = getShinobiGlitchState(preview.attacker);
+  const shinobiAwakenedDesc = preview.skill ? SHINOBI_AWAKENED_EFFECTS[preview.skill.id] : undefined;
+  const shinobiGainPreview = shinobiGlitch.isShinobi && preview.skill?.id !== 'tela_azul_fatal'
+    ? getShinobiSkillGlitchGain(preview.skill)
+    : 0;
+  const willHitZeroFps =
+    shinobiGlitch.isShinobi &&
+    !shinobiGlitch.isAwakened &&
+    shinobiGlitch.meter < 100 &&
+    shinobiGlitch.meter + shinobiGainPreview >= 100;
 
   return (
     <div className="fixed bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1B2030] border-2 border-[#D4AD65] p-3 sm:p-4 rounded-2xl shadow-2xl text-[#F3F4F8] max-w-md w-[calc(100%-1rem)] sm:w-full select-none max-h-[85vh] overflow-y-auto">
@@ -320,6 +331,54 @@ export const ActionPreviewModal: React.FC<ActionPreviewModalProps> = ({
             <p className="text-[10px] text-[#A7F3D0]/80">
               Acumula no frasco e dura pelos próximos 2 Ataques Normais.
             </p>
+          </div>
+        )}
+
+        {shinobiGlitch.isShinobi && (
+          <div
+            className={`p-2.5 rounded-xl border space-y-1 text-xs ${
+              shinobiGlitch.isAwakened
+                ? 'bg-fuchsia-950/45 border-[#EC4899]/80'
+                : 'bg-cyan-950/35 border-[#22D3EE]/50'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className={`font-black uppercase tracking-wider text-[10px] font-mono ${shinobiGlitch.isAwakened ? 'text-[#F9A8D4]' : 'text-[#67E8F9]'}`}>
+                ⚡ {shinobiGlitch.tierLabel}
+              </span>
+              {!shinobiGlitch.isAwakened && shinobiGainPreview > 0 && (
+                <span className="font-mono text-[10px] font-bold text-[#22D3EE]">
+                  +{shinobiGainPreview}% → {Math.min(100, shinobiGlitch.meter + shinobiGainPreview)}%
+                </span>
+              )}
+            </div>
+            {shinobiGlitch.isAwakened && preview.skill && shinobiAwakenedDesc && (
+              <p className="text-[11px] text-[#FCE7F3] font-semibold">
+                ⚡ <span className="font-black text-[#EC4899]">[0 FPS AWAKENED]:</span> {shinobiAwakenedDesc}
+              </p>
+            )}
+            {willHitZeroFps && (
+              <p className="text-[11px] text-[#F9A8D4] font-black animate-pulse">
+                ⚡ Esta ação atingirá 100% (0 FPS): +1 Ação Extra imediata + Esquiva de Frame!
+              </p>
+            )}
+            {shinobiGlitch.damageBonusPercent > 0 && (
+              <div className="flex flex-wrap gap-1 text-[10px]">
+                <span className="px-1.5 py-0.5 rounded bg-[#EC4899]/20 border border-[#EC4899]/40 text-[#F9A8D4] font-bold">
+                  +{shinobiGlitch.damageBonusPercent}% Dano
+                </span>
+                {shinobiGlitch.defenseIgnoreRatio > 0 && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#06B6D4]/20 border border-[#06B6D4]/40 text-[#67E8F9] font-bold">
+                    -{Math.round(shinobiGlitch.defenseIgnoreRatio * 100)}% DEF/RES
+                  </span>
+                )}
+                {shinobiGlitch.ignoresShield && (
+                  <span className="px-1.5 py-0.5 rounded bg-[#A855F7]/20 border border-[#A855F7]/40 text-[#D8B4FE] font-bold">
+                    🛡️⚡ Ignora Escudos
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
 

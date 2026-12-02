@@ -1928,7 +1928,7 @@ export const SECRET_GLITCH_LEVELS: LevelConfig[] = [
     environment: 'abyss',
     width: 10,
     height: 8,
-    description: 'O Núcleo Null-0, Arquiteto da Falha, manifesta-se no coração da dimensão corrompida! Aos 50% de vida ele dispara o ERRO FATAL: Colapso do Sistema. Abata-o para desbloquear a classe oculta Shinobi da Ruptura!',
+    description: 'O Núcleo Null-0, Arquiteto da Falha, manifesta-se no coração da dimensão corrompida! Aos 50% de vida ele dispara o Kernel Panic (BSOD), desligando o tabuleiro fora das ilhas de Modo de Segurança até que o Terminal de Reinicialização seja destruído. Abata-o para desbloquear a classe oculta Shinobi da Ruptura!',
     objectives: [
       'Derrote o BOSS SECRETO Núcleo Null-0, Arquiteto da Falha!',
       'Desbloqueie a classe oculta Shinobi da Ruptura!',

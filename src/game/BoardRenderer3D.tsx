@@ -584,6 +584,58 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
           fireMesh.name = 'pulseRing';
           group.add(fireMesh);
         }
+        // Zona Nula do Kernel Panic (BSOD) — Fase Secreta 210 (Núcleo Null-0)
+        if (tile.kernelNullTurns && tile.kernelNullTurns > 0) {
+          addTileHighlight(x, y, 0x0b1e66, 0.80, 0x3b82f6, true, 0.052);
+          const nullCrossA = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.54, 0.06),
+            new THREE.MeshBasicMaterial({
+              color: 0x60a5fa,
+              transparent: true,
+              opacity: 0.42,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          nullCrossA.rotation.x = -Math.PI / 2;
+          nullCrossA.rotation.z = Math.PI / 4;
+          nullCrossA.position.set(x + 0.5, 0.054, y + 0.5);
+          nullCrossA.name = 'pulseRing';
+          group.add(nullCrossA);
+
+          const nullCrossB = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.54, 0.06),
+            new THREE.MeshBasicMaterial({
+              color: 0x60a5fa,
+              transparent: true,
+              opacity: 0.42,
+              side: THREE.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          nullCrossB.rotation.x = -Math.PI / 2;
+          nullCrossB.rotation.z = -Math.PI / 4;
+          nullCrossB.position.set(x + 0.5, 0.054, y + 0.5);
+          nullCrossB.name = 'pulseRing';
+          group.add(nullCrossB);
+        }
+        // Ilha de Modo de Segurança (Safe Mode) — Fase Secreta 210 (Núcleo Null-0)
+        if (tile.kernelSafeModeTurns && tile.kernelSafeModeTurns > 0) {
+          addTileHighlight(x, y, 0x065f46, 0.62, 0x34d399, true, 0.052);
+          const safeRingGeo = new THREE.RingGeometry(0.22, 0.38, 20);
+          safeRingGeo.rotateX(-Math.PI / 2);
+          const safeRingMat = new THREE.MeshBasicMaterial({
+            color: 0x10b981,
+            transparent: true,
+            opacity: 0.78,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          });
+          const safeRingMesh = new THREE.Mesh(safeRingGeo, safeRingMat);
+          safeRingMesh.position.set(x + 0.5, 0.055, y + 0.5);
+          safeRingMesh.name = 'pulseRing';
+          group.add(safeRingMesh);
+        }
         // Portal da Ruptura no Tempo (Fase 1 Secreta)
         if (tile.obstacle === 'time_portal') {
           addTileHighlight(x, y, 0xdc2626, 0.75, 0xfbbf24, true, 0.056);
