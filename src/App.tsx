@@ -12001,7 +12001,7 @@ export function App() {
           }
 
           // Kernel Panic (BSOD): terminar o turno na Zona Nula causa Dano Verdadeiro crescente (12% → 18% HP Máx)
-          let nextIsDead = u.isDead;
+          let nextIsDead: boolean = u.isDead;
           let nextUsedPhoenix = u.hasUsedPhoenixRevive;
           if (hasKernelPanicOnBoard && !nextIsDead && !u.isUntargetable) {
             const standingKernelTile = activeKernelGrid[nextY]?.[nextX];
