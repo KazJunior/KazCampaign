@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useImperativeHandle, forwardRef } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { BattlePhase, FloatingNumber, Point, Skill, TileData, Unit } from '../types/game';
 import { AnimationEngine } from './AnimationEngine';
 import { resolveSkillVFX } from './vfx/skillVFXRegistry';
@@ -15,6 +16,10 @@ import {
 } from './MiniatureBuilder3D';
 import {
   apply3DModelToMiniature,
+  apply3DModelToTile,
+  apply3DModelToObstacle,
+  apply3DModelToBoardCorners,
+  preloadEnvironmentModels,
   preloadUnitModels,
 } from './ModelLoader3D';
 import { ZoomIn, ZoomOut, RotateCcw, Box, Layers } from 'lucide-react';
@@ -173,25 +178,34 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.86;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Lighting
+    // Studio PBR Environment Map for realistic metallic reflections & tabletop depth
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.30;
+    pmremGenerator.dispose();
+
+    // 3-Point Tabletop RPG Lighting (Balanced Warm Key + Deep Shadows + Subtle Rim)
     const initialCenterX = gridWidth / 2;
     const initialCenterZ = gridHeight / 2;
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambientLight);
-
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.55);
+    const hemiLight = new THREE.HemisphereLight(0xcbd5e1, 0x1c1917, 0.40);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfffaed, 1.35);
-    dirLight.position.set(initialCenterX + 10, 18, initialCenterZ + 12);
+    const dirLight = new THREE.DirectionalLight(0xffeacc, 1.25);
+    dirLight.position.set(initialCenterX + 9, 17, initialCenterZ + 11);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.bias = -0.0004;
+    dirLight.shadow.normalBias = 0.02;
     dirLight.shadow.camera.near = 0.5;
     dirLight.shadow.camera.far = 50;
     const d = 16;
@@ -201,8 +215,13 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
     dirLight.shadow.camera.bottom = -d;
     scene.add(dirLight);
 
-    const accentLight = new THREE.PointLight(0xd4ad65, 0.65, 25);
-    accentLight.position.set(initialCenterX, 7, initialCenterZ);
+    // Subtle cool rim light from behind to separate miniature silhouettes from the board
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.42);
+    rimLight.position.set(initialCenterX - 10, 9, initialCenterZ - 12);
+    scene.add(rimLight);
+
+    const accentLight = new THREE.PointLight(0xd97706, 0.45, 24);
+    accentLight.position.set(initialCenterX, 6.5, initialCenterZ);
     scene.add(accentLight);
 
     // Ambient floating atmospheric particles
@@ -316,6 +335,7 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
       if (renderer.domElement && renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
       }
+      envRT.dispose();
       renderer.dispose();
     };
   }, [gridWidth, gridHeight, applyCameraTransform]);
@@ -341,11 +361,18 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
       if (child instanceof THREE.Mesh) child.geometry.dispose();
     }
 
-    // Add Tabletop Floating Diorama Perimeter Base
+    let cancelled = false;
+    const isCancelled = () => cancelled;
+
+    // Preload Blender GLB environment assets for the current board
+    preloadEnvironmentModels(grid);
+
+    // Add Tabletop Floating Diorama Perimeter Base + Blender sculpted corners
     const diorama = createDioramaPerimeter(gridWidth, gridHeight);
     group.add(diorama);
+    apply3DModelToBoardCorners(diorama, gridWidth, gridHeight, isCancelled);
 
-    // Build each rich tile & 3D obstacle
+    // Build each rich tile & 3D obstacle (upgrading to Blender GLB models seamlessly)
     for (let y = 0; y < gridHeight; y++) {
       for (let x = 0; x < gridWidth; x++) {
         const tile = grid[y][x];
@@ -354,12 +381,14 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
         const tileMesh = createRichTile(tile, x, y);
         tileMesh.position.set(x + 0.5, 0, y + 0.5);
         group.add(tileMesh);
+        apply3DModelToTile(tileMesh, tile.terrain, x, y, isCancelled);
 
         // 2. High-Detail Low-Poly Stylized Obstacle
         if (tile.obstacle !== 'none') {
           const obsMesh = createRichObstacle(tile.obstacle, x, y);
           obsMesh.position.set(x + 0.5, 0, y + 0.5);
           group.add(obsMesh);
+          apply3DModelToObstacle(obsMesh, tile.obstacle, x, y, isCancelled);
         }
       }
     }
@@ -427,6 +456,10 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
       group.add(hitMesh);
       stage5GlitchHitRef.current = hitMesh;
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [grid, gridWidth, gridHeight, levelId]);
 
   // Rebuild Highlights
@@ -928,7 +961,7 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
           child.userData?.isHpBar ||
           child.userData?.isAura
         ) {
-          child.raycast = () => {};
+          child.raycast = () => { };
           return;
         }
         child.userData = { ...child.userData, unitId: unit.id, unitX: unit.x, unitY: unit.y };
@@ -1066,8 +1099,8 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
           className.includes('curandeiro') || className.includes('cleric')
             ? 0x56e59a
             : className.includes('mage') || className.includes('mago')
-            ? 0xb58aff
-            : 0x06b6d4;
+              ? 0xb58aff
+              : 0x06b6d4;
         await engine.playMagicAttackAnimation(
           attackerObj,
           attackerUnit.x,
@@ -1147,7 +1180,7 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       const targetPoint = new THREE.Vector3();
       const groundHit = raycaster.ray.intersectPlane(plane, targetPoint);
-      
+
 
       let groundTile: { x: number; y: number } | null = null;
       if (groundHit) {
@@ -1422,9 +1455,8 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
         <button
           type="button"
           onClick={() => setCameraMode('isometric')}
-          className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-            cameraMode === 'isometric' ? 'bg-[#4C8DFF] text-white shadow' : 'text-[#A7B0C4] hover:text-white'
-          }`}
+          className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${cameraMode === 'isometric' ? 'bg-[#4C8DFF] text-white shadow' : 'text-[#A7B0C4] hover:text-white'
+            }`}
           title="Visão 3D Tática (45°)"
         >
           <Box size={14} />
@@ -1434,9 +1466,8 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
         <button
           type="button"
           onClick={() => setCameraMode('topdown')}
-          className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-            cameraMode === 'topdown' ? 'bg-[#4C8DFF] text-white shadow' : 'text-[#A7B0C4] hover:text-white'
-          }`}
+          className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${cameraMode === 'topdown' ? 'bg-[#4C8DFF] text-white shadow' : 'text-[#A7B0C4] hover:text-white'
+            }`}
           title="Visão Superior (90°)"
         >
           <Layers size={14} />
@@ -1569,7 +1600,7 @@ function createUnitHpBar(unit: Unit): THREE.Group {
     const fill = new THREE.Mesh(fillGeo, fillMat);
     fill.name = 'hpBarFill';
     fill.userData = { isHpBar: true };
-    fill.raycast = () => {};
+    fill.raycast = () => { };
     fill.position.set(-0.39 + hpWidth / 2, 0, 0.004);
     hpGroup.add(fill);
   }
@@ -1589,14 +1620,14 @@ function createUnitHpBar(unit: Unit): THREE.Group {
     const shieldBar = new THREE.Mesh(shieldGeo, shieldMat);
     shieldBar.name = 'hpBarShield';
     shieldBar.userData = { isHpBar: true };
-    shieldBar.raycast = () => {};
+    shieldBar.raycast = () => { };
     shieldBar.position.set(-0.34 + shieldWidth / 2, -0.02, 0.006);
     hpGroup.add(shieldBar);
   }
 
   // Ensure all descendants never intercept raycasting or click detection
   hpGroup.traverse((child) => {
-    child.raycast = () => {};
+    child.raycast = () => { };
     child.userData = { ...child.userData, isHpBar: true };
   });
 
@@ -1823,7 +1854,7 @@ function createStatusAuras(unit: Unit): THREE.Group {
   }
 
   auraGroup.traverse((child) => {
-    child.raycast = () => {};
+    child.raycast = () => { };
     child.userData = { ...child.userData, isAura: true };
   });
 
