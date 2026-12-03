@@ -16,7 +16,8 @@ import {
 export function createOrganicMiniatureModel(
   unit: Unit,
   createHpBar: (unit: Unit) => THREE.Group,
-  createAuras: (unit: Unit) => THREE.Group
+  createAuras: (unit: Unit) => THREE.Group,
+  forceProcedural = false
 ): THREE.Group {
   const group = new THREE.Group();
 
@@ -25,7 +26,7 @@ export function createOrganicMiniatureModel(
 
   // 2. Character / Monster Miniature Mesh (3D GLB Model with procedural fallback)
   const hasCustomSkin = Boolean(unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default'));
-  const cachedModel = hasCustomSkin ? null : getCachedUnitModel(unit.avatarKey);
+  const cachedModel = hasCustomSkin || forceProcedural ? null : getCachedUnitModel(unit.avatarKey);
   const charMesh = cachedModel || buildCharacterMesh(unit);
   charMesh.name = 'miniatureChar';
   applyLineageBodyScale(charMesh, unit);

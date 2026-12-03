@@ -250,7 +250,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
   }
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
-  const modelUrl = `/models/${avatarKey}.glb?v=10`;
+  const modelUrl = `/models/${avatarKey}.glb?v=15`;
 
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
@@ -444,7 +444,7 @@ export async function loadEnvModel(envKey: string): Promise<THREE.Group | null> 
     return loaded ? cloneEnvModel(loaded) : null;
   }
 
-  const url = `/models/env/${envKey}.glb?v=4`;
+  const url = `/models/env/${envKey}.glb?v=5`;
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
       url,
