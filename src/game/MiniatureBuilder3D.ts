@@ -1355,7 +1355,8 @@ function buildCharacterMesh(unit: Unit): THREE.Group {
     case 'temporal_hound':
       buildTemporalHoundMini(char);
       break;
-    case 'cronos_cultist':
+    case 'cronos_cultist':
+
       buildCronosCultistMini(char);
       break;
     case 'chronos_drake':

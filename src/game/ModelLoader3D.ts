@@ -345,7 +345,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=33`;
+  const modelUrl = `/models/${avatarKey}.glb?v=34`;
 
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
