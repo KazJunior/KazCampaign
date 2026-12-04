@@ -173,6 +173,19 @@ export const AVAILABLE_GLB_MODELS = new Set<string>([
   'war_bear',
 ]);
 
+function sanitizeClonedMaterial(mat: THREE.Material): THREE.Material {
+  const cloned = mat.clone();
+  // Guard against FBX->glTF alpha inversion (alphaMode MASK with opacity 0)
+  // which otherwise causes Three.js to discard 100% of fragments.
+  if (cloned.opacity <= 0.05 && cloned.alphaTest > 0) {
+    cloned.opacity = 1;
+    cloned.alphaTest = 0;
+    cloned.transparent = false;
+    cloned.needsUpdate = true;
+  }
+  return cloned;
+}
+
 /**
  * Deep clones a model hierarchy and duplicates its materials so
  * transparency / status effect shaders do not bleed across different units.
@@ -184,9 +197,9 @@ function deepCloneModel(source: THREE.Group): THREE.Group {
       child.castShadow = true;
       child.receiveShadow = true;
       if (Array.isArray(child.material)) {
-        child.material = child.material.map((m) => m.clone());
+        child.material = child.material.map((m) => sanitizeClonedMaterial(m));
       } else if (child.material) {
-        child.material = child.material.clone();
+        child.material = sanitizeClonedMaterial(child.material);
       }
     }
   });
@@ -250,7 +263,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
   }
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
-  const modelUrl = `/models/${avatarKey}.glb?v=15`;
+  const modelUrl = `/models/${avatarKey}.glb?v=16`;
 
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
