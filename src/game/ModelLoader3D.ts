@@ -266,7 +266,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=24`;
+  const modelUrl = `/models/${avatarKey}.glb?v=28`;
 
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
@@ -460,7 +460,7 @@ export async function loadEnvModel(envKey: string): Promise<THREE.Group | null> 
     return loaded ? cloneEnvModel(loaded) : null;
   }
 
-  const url = `/models/env/${envKey}.glb?v=5`;
+  const url = `/models/env/${envKey}.glb?v=6`;
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
       url,
@@ -582,7 +582,7 @@ export function apply3DModelToObstacle(
     if (isCancelled?.()) return;
     clearGroupChildren(obsGroup);
 
-    // Strictly fit every obstacle inside a single 1x1 tile (max footprint 0.80, anchored at y=0.04)
+    // Fit every obstacle cleanly inside a single 1x1 tile with strong visual presence (anchored at y=0.04)
     model.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);
     const size = new THREE.Vector3();
@@ -591,7 +591,9 @@ export function apply3DModelToObstacle(
     box.getCenter(center);
     const maxHoriz = Math.max(size.x, size.z, 0.001);
     const maxH = Math.max(size.y, 0.001);
-    const fitScale = Math.min(0.80 / maxHoriz, 1.15 / maxH, 1.0);
+    const targetHoriz = obstacle === 'wall' ? 0.96 : 0.88;
+    const targetMaxH = obstacle === 'wall' ? 1.15 : 1.28;
+    const fitScale = Math.min(targetHoriz / maxHoriz, targetMaxH / maxH);
     model.scale.multiplyScalar(fitScale);
     model.updateMatrixWorld(true);
     const fittedBox = new THREE.Box3().setFromObject(model);
