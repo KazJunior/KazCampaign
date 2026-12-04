@@ -207,9 +207,10 @@ function deepCloneModel(source: THREE.Group): THREE.Group {
 }
 
 /**
- * Normalizes model bounds to fit properly on the miniature pedestal.
+ * Normalizes model bounds to fit properly on the miniature pedestal
+ * without overflowing its tile footprint (critical for wide/long creatures like spiders & salamanders).
  */
-function normalizeModel(modelGroup: THREE.Group, targetHeight = 0.72): THREE.Group {
+function normalizeModel(modelGroup: THREE.Group, targetHeight = 0.72, maxFootprint = 0.92): THREE.Group {
   // Ensure matrices are up to date
   modelGroup.updateMatrixWorld(true);
 
@@ -220,9 +221,10 @@ function normalizeModel(modelGroup: THREE.Group, targetHeight = 0.72): THREE.Gro
   const center = new THREE.Vector3();
   box.getCenter(center);
 
-  // Scale model so height matches target tabletop miniature scale
+  // Scale model to fit both target height AND horizontal tile footprint
   const currentHeight = size.y > 0.001 ? size.y : 1;
-  const scale = targetHeight / currentHeight;
+  const currentHoriz = Math.max(size.x, size.z, 0.001);
+  const scale = Math.min(targetHeight / currentHeight, maxFootprint / currentHoriz);
   modelGroup.scale.setScalar(scale);
 
   // Re-compute bounding box after scale to anchor feet right on top of pedestal (y = 0.075)
@@ -263,7 +265,8 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
   }
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
-  const modelUrl = `/models/${avatarKey}.glb?v=16`;
+  const maxFootprint = isBoss ? 1.65 : 0.92;
+  const modelUrl = `/models/${avatarKey}.glb?v=24`;
 
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
@@ -276,7 +279,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
           return;
         }
 
-        const normalized = normalizeModel(root, targetHeight);
+        const normalized = normalizeModel(root, targetHeight, maxFootprint);
         modelCache.set(avatarKey, normalized);
         resolve(normalized);
       },
