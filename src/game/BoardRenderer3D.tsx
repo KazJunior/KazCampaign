@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { BattlePhase, FloatingNumber, Point, Skill, TileData, Unit } from '../types/game';
 import { AnimationEngine } from './AnimationEngine';
+import { getUnitGlbAnimator } from './GlbAnimationController';
 import { resolveSkillVFX } from './vfx/skillVFXRegistry';
 import {
   createRichTile,
@@ -246,19 +247,36 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
 
     // Render Loop
     let animFrameId: number;
+    let lastFrameMs = performance.now();
     const animate = () => {
       animFrameId = requestAnimationFrame(animate);
+      const nowMs = performance.now();
+      const deltaSec = (nowMs - lastFrameMs) / 1000;
+      lastFrameMs = nowMs;
       const time = Date.now() * 0.003;
 
       // Update animation engine (tweens + particles)
       animEngine.update();
 
+      // Update Blender GLB skeletal/keyframe AnimationMixers for all units
+      unitsGroup.children.forEach((unitObj) => {
+        const glbAnim = getUnitGlbAnimator(unitObj);
+        if (glbAnim) {
+          glbAnim.update(deltaSec);
+        }
+      });
+
       // Animate environment assets (wind sway, shrine crystals, torches, water, motes)
       updateEnvironmentAnimations(scene, time);
 
-      // Idle breathing for units NOT currently being animated
+      // Idle breathing for units NOT currently being animated (skipped if model has a Blender Idle clip)
       if (!animEngine.isAnimating) {
         unitsGroup.children.forEach((unitObj, idx) => {
+          const glbAnim = getUnitGlbAnimator(unitObj);
+          if (glbAnim?.hasClip('idle')) {
+            unitObj.position.y = 0;
+            return;
+          }
           const floatY = Math.sin(time * 2 + idx) * 0.02;
           unitObj.position.y = floatY;
         });
@@ -916,7 +934,10 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
     const group = unitsGroupRef.current;
     if (!group) return;
     while (group.children.length > 0) {
-      group.children.pop();
+      const removed = group.children.pop();
+      if (removed) {
+        getUnitGlbAnimator(removed)?.dispose();
+      }
     }
     const newMap = new Map<string, THREE.Group>();
 
@@ -1061,7 +1082,8 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
           targetAnimX,
           targetAnimY,
           aoeRad,
-          damageType
+          damageType,
+          { id: skill.id, name: skill.name }
         );
 
         // When an AoE attack strikes, trigger flinch / hit reaction on all units caught in the blast area

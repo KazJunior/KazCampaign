@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getUnitGlbAnimator } from './GlbAnimationController';
 import { VFXSequencer } from './vfx/VFXSequencer';
 import type { VFXSequence } from './vfx/vfxTypes';
 
@@ -131,8 +132,24 @@ export class AnimationEngine {
     targetX: number,
     targetY: number,
     aoeRadius: number = 0,
-    damageType: 'physical' | 'magical' | 'healing' = 'magical'
+    damageType: 'physical' | 'magical' | 'healing' = 'magical',
+    skillMeta?: { id?: string; name?: string }
   ): Promise<void> {
+    // Trigger per-skill Blender clip (e.g. "skill_golpe_poderoso"), falling back to generic "Skill" -> "Attack"
+    const glbAnim = getUnitGlbAnimator(attackerObj);
+    if (glbAnim) {
+      const dx = targetX - attackerX;
+      const dz = targetY - attackerY;
+      if (dx !== 0 || dz !== 0) {
+        attackerObj.rotation.y = Math.atan2(dx, dz);
+      }
+      glbAnim.playSkill(skillMeta?.id, skillMeta?.name, {
+        loop: false,
+        fadeDuration: 0.08,
+        returnToIdle: true,
+      });
+    }
+
     return this.vfxSequencer.playSequence(
       sequence,
       attackerObj,
@@ -147,7 +164,7 @@ export class AnimationEngine {
   }
 
   // ==========================================
-  // 1. MOVEMENT ANIMATION (Smooth parabolic hop)
+  // 1. MOVEMENT ANIMATION (Blender Walk/Run clip or procedural parabolic hop)
   // ==========================================
   playMoveAnimation(
     unitObj: THREE.Object3D,
@@ -165,6 +182,12 @@ export class AnimationEngine {
         unitObj.rotation.y = Math.atan2(dx, dz);
       }
 
+      const glbAnim = getUnitGlbAnimator(unitObj);
+      const hasMoveClip = Boolean(glbAnim?.hasClip('move'));
+      if (hasMoveClip) {
+        glbAnim!.play('move', { loop: true, fadeDuration: 0.1 });
+      }
+
       const task: AnimationTask = {
         id: `move_${this.idCounter++}`,
         type: 'move',
@@ -172,17 +195,30 @@ export class AnimationEngine {
         duration,
         isComplete: false,
         onUpdate: (progress) => {
-          const t = easeInOutCubic(progress);
+          const t = hasMoveClip ? progress : easeInOutCubic(progress);
           const x = startPos.x + (endPos.x - startPos.x) * t;
           const z = startPos.z + (endPos.z - startPos.z) * t;
-          const hopHeight = Math.sin(progress * Math.PI) * 0.38;
-          unitObj.position.set(x, hopHeight, z);
-          // Subtle forward tilt during hop
-          unitObj.rotation.x = Math.sin(progress * Math.PI) * 0.12;
+          if (hasMoveClip) {
+            // Keep grounded so the Blender Walk/Run animation drives the legs naturally
+            unitObj.position.set(x, 0, z);
+            unitObj.rotation.x = 0;
+          } else {
+            const hopHeight = Math.sin(progress * Math.PI) * 0.38;
+            unitObj.position.set(x, hopHeight, z);
+            // Subtle forward tilt during hop
+            unitObj.rotation.x = Math.sin(progress * Math.PI) * 0.12;
+          }
         },
         onComplete: () => {
           unitObj.position.set(endPos.x, 0, endPos.z);
           unitObj.rotation.x = 0;
+          if (hasMoveClip && glbAnim) {
+            if (glbAnim.hasClip('idle')) {
+              glbAnim.play('idle', { loop: true, fadeDuration: 0.15 });
+            } else {
+              glbAnim.stop();
+            }
+          }
           this.spawnDustParticles(endPos.x, 0.05, endPos.z, 5);
           resolve();
         },
@@ -208,7 +244,18 @@ export class AnimationEngine {
 
       attackerObj.rotation.y = Math.atan2(direction.x, direction.z);
 
-      const lungeDist = 0.52;
+      const glbAnim = getUnitGlbAnimator(attackerObj);
+      const hasAttackClip = Boolean(glbAnim?.hasClip('attack'));
+      let effectiveDuration = duration;
+      if (hasAttackClip && glbAnim) {
+        const clipMs = glbAnim.getClipDurationMs('attack');
+        if (clipMs) {
+          effectiveDuration = Math.min(Math.max(clipMs, 380), 1100);
+        }
+        glbAnim.play('attack', { loop: false, fadeDuration: 0.08, returnToIdle: true });
+      }
+
+      const lungeDist = hasAttackClip ? 0.24 : 0.52;
       const lungePos = new THREE.Vector3(
         startPos.x + direction.x * lungeDist,
         0,
@@ -226,18 +273,18 @@ export class AnimationEngine {
         id: `phys_atk_${this.idCounter++}`,
         type: 'attack',
         startTime: Date.now(),
-        duration,
+        duration: effectiveDuration,
         isComplete: false,
         onUpdate: (progress) => {
           if (progress < 0.42) {
             // Forward lunge + anticipation
             const t = easeOutBack(progress / 0.42);
             attackerObj.position.lerpVectors(startPos, lungePos, t);
-            attackerObj.rotation.x = Math.sin((progress / 0.42) * Math.PI) * 0.28;
+            attackerObj.rotation.x = hasAttackClip ? 0 : Math.sin((progress / 0.42) * Math.PI) * 0.28;
           } else if (progress < 0.60) {
             // Impact frame
             attackerObj.position.copy(lungePos);
-            attackerObj.rotation.x = 0.1;
+            attackerObj.rotation.x = hasAttackClip ? 0 : 0.1;
             if (!slashArc.visible) {
               slashArc.visible = true;
               this.spawnSlashParticles(targetPos.x, 0.5, targetPos.z, 0xff2a55);
@@ -290,6 +337,9 @@ export class AnimationEngine {
 
       attackerObj.rotation.y = Math.atan2(direction.x, direction.z);
 
+      const glbAnim = getUnitGlbAnimator(attackerObj);
+      const hasAttackClip = Boolean(glbAnim?.play('attack', { loop: false, fadeDuration: 0.08, returnToIdle: true }));
+
       // Create Arrow meshes
       const arrowCount = isVolley ? 3 : 1;
       const arrows: THREE.Group[] = [];
@@ -312,11 +362,13 @@ export class AnimationEngine {
         duration,
         isComplete: false,
         onUpdate: (progress) => {
-          // Attacker recoil
-          if (progress < 0.2) {
-            attackerObj.position.y = Math.sin((progress / 0.2) * Math.PI) * 0.08;
-          } else {
-            attackerObj.position.y = 0;
+          // Attacker recoil (skipped if Blender attack clip is playing)
+          if (!hasAttackClip) {
+            if (progress < 0.2) {
+              attackerObj.position.y = Math.sin((progress / 0.2) * Math.PI) * 0.08;
+            } else {
+              attackerObj.position.y = 0;
+            }
           }
 
           arrows.forEach((arrow, i) => {
@@ -966,6 +1018,9 @@ export class AnimationEngine {
 
       attackerObj.rotation.y = Math.atan2(dir.x, dir.z);
 
+      const glbAnim = getUnitGlbAnimator(attackerObj);
+      glbAnim?.play('skill', { loop: false, fadeDuration: 0.08, returnToIdle: true });
+
       const orbGeo = new THREE.SphereGeometry(0.15, 8, 8);
       const orbMat = new THREE.MeshStandardMaterial({
         color,
@@ -1034,7 +1089,9 @@ export class AnimationEngine {
       }
       const origX = targetObj.position.x;
       const origZ = targetObj.position.z;
-      const intensity = damageType === 'physical' ? 0.14 : 0.09;
+      const glbAnim = getUnitGlbAnimator(targetObj);
+      const hasHitClip = Boolean(glbAnim?.play('hit', { loop: false, fadeDuration: 0.06, returnToIdle: true }));
+      const intensity = (damageType === 'physical' ? 0.14 : 0.09) * (hasHitClip ? 0.35 : 1);
 
       const task: AnimationTask = {
         id: `hit_${this.idCounter++}`,
@@ -1106,31 +1163,47 @@ export class AnimationEngine {
         return;
       }
       const startY = unitObj.position.y;
+      const glbAnim = getUnitGlbAnimator(unitObj);
+      const hasDeathClip = Boolean(glbAnim?.hasClip('death'));
+      let effectiveDuration = duration;
+      if (hasDeathClip && glbAnim) {
+        const clipMs = glbAnim.getClipDurationMs('death');
+        if (clipMs) {
+          effectiveDuration = Math.min(Math.max(clipMs, 500), 1800);
+        }
+        glbAnim.play('death', { loop: false, fadeDuration: 0.08, clampWhenFinished: true, returnToIdle: false });
+      }
 
       const task: AnimationTask = {
         id: `death_${this.idCounter++}`,
         type: 'death',
         startTime: Date.now(),
-        duration,
+        duration: effectiveDuration,
         isComplete: false,
         onUpdate: (progress) => {
           const t = easeInOutCubic(progress);
-          if (unitObj.scale && typeof unitObj.scale.setScalar === 'function') {
-            unitObj.scale.setScalar(Math.max(0.01, 1 - t * 0.9));
+          if (!hasDeathClip) {
+            if (unitObj.scale && typeof unitObj.scale.setScalar === 'function') {
+              unitObj.scale.setScalar(Math.max(0.01, 1 - t * 0.9));
+            }
+            if (unitObj.position) {
+              unitObj.position.y = startY - t * 0.45;
+            }
+            if (unitObj.rotation) {
+              unitObj.rotation.z = t * 0.4;
+            }
           }
-          if (unitObj.position) {
-            unitObj.position.y = startY - t * 0.45;
-          }
-          if (unitObj.rotation) {
-            unitObj.rotation.z = t * 0.4;
-          }
+
+          const fadeOpacity = hasDeathClip
+            ? progress < 0.7 ? 1 : 1 - (progress - 0.7) / 0.3
+            : 1 - t;
 
           if (typeof unitObj.traverse === 'function') {
             unitObj.traverse((child) => {
               if (child instanceof THREE.Mesh) {
                 if (child.material instanceof THREE.MeshStandardMaterial || child.material instanceof THREE.MeshBasicMaterial) {
                   child.material.transparent = true;
-                  child.material.opacity = 1 - t;
+                  child.material.opacity = Math.max(0, fadeOpacity);
                 }
               }
             });

@@ -1,13 +1,20 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { ObstacleType, TerrainType, TileData, Unit } from '../types/game';
+import { GlbAnimationController, getUnitGlbAnimator } from './GlbAnimationController';
 
 // Singleton loader instance
 const gltfLoader = new GLTFLoader();
 
-// In-memory cache for parsed GLTF root groups
-const modelCache = new Map<string, THREE.Group>();
-const pendingLoads = new Map<string, Promise<THREE.Group | null>>();
+interface CachedGlbModel {
+  scene: THREE.Group;
+  animations: THREE.AnimationClip[];
+}
+
+// In-memory cache for parsed GLTF root groups + embedded Blender animation clips
+const modelCache = new Map<string, CachedGlbModel>();
+const pendingLoads = new Map<string, Promise<CachedGlbModel | null>>();
 const missingModels = new Set<string>();
 
 // Environment (board tiles, obstacles, diorama props) cache
@@ -266,11 +273,11 @@ function sanitizeClonedMaterial(mat: THREE.Material): THREE.Material {
 }
 
 /**
- * Deep clones a model hierarchy and duplicates its materials so
- * transparency / status effect shaders do not bleed across different units.
+ * Deep clones a model hierarchy (preserving SkinnedMesh skeletons via SkeletonUtils.clone)
+ * and duplicates its materials so transparency / status effect shaders do not bleed across units.
  */
-function deepCloneModel(source: THREE.Group): THREE.Group {
-  const cloned = source.clone(true);
+function deepCloneModel(cached: CachedGlbModel): THREE.Group {
+  const cloned = SkeletonUtils.clone(cached.scene) as THREE.Group;
   cloned.traverse((child) => {
     if (child instanceof THREE.Mesh) {
       child.castShadow = true;
@@ -282,6 +289,9 @@ function deepCloneModel(source: THREE.Group): THREE.Group {
       }
     }
   });
+  if (cached.animations.length > 0) {
+    cloned.userData.animations = cached.animations;
+  }
   return cloned;
 }
 
@@ -345,9 +355,9 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=34`;
+  const modelUrl = `/models/${avatarKey}.glb?v=37`;
 
-  const loadPromise = new Promise<THREE.Group | null>((resolve) => {
+  const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
       modelUrl,
       (gltf) => {
@@ -359,8 +369,12 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
         }
 
         const normalized = normalizeModel(root, targetHeight, maxFootprint);
-        modelCache.set(avatarKey, normalized);
-        resolve(normalized);
+        const entry: CachedGlbModel = {
+          scene: normalized,
+          animations: gltf.animations ?? [],
+        };
+        modelCache.set(avatarKey, entry);
+        resolve(entry);
       },
       undefined,
       () => {
@@ -405,8 +419,8 @@ export async function loadSkinModel(skinId: string): Promise<THREE.Group | null>
     return loaded ? deepCloneModel(loaded) : null;
   }
 
-  const modelUrl = `/models/skins/${skinId}.glb?v=7`;
-  const loadPromise = new Promise<THREE.Group | null>((resolve) => {
+  const modelUrl = `/models/skins/${skinId}.glb?v=8`;
+  const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
       modelUrl,
       (gltf) => {
@@ -418,8 +432,12 @@ export async function loadSkinModel(skinId: string): Promise<THREE.Group | null>
         }
         // Slightly taller allowance so crowns/halos don't shrink the hero body
         const normalized = normalizeModel(root, 1.12, 0.96);
-        modelCache.set(cacheKey, normalized);
-        resolve(normalized);
+        const entry: CachedGlbModel = {
+          scene: normalized,
+          animations: gltf.animations ?? [],
+        };
+        modelCache.set(cacheKey, entry);
+        resolve(entry);
       },
       undefined,
       () => {
@@ -514,6 +532,12 @@ export function apply3DModelToMiniature(
  * Swaps the 'miniatureChar' child in the unit figure group with the new 3D model.
  */
 function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit: Unit, isSkinGlb = false): void {
+  const prevAnimator = getUnitGlbAnimator(unitFigure);
+  if (prevAnimator) {
+    prevAnimator.dispose();
+    delete unitFigure.userData.glbAnimController;
+  }
+
   const existingChar = unitFigure.getObjectByName('miniatureChar');
   if (existingChar) {
     unitFigure.remove(existingChar);
@@ -595,6 +619,17 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
   newModel.traverse((child) => {
     child.userData = { ...child.userData, unitId: unit.id, unitX: unit.x, unitY: unit.y };
   });
+
+  // Attach Blender AnimationMixer controller if the .glb contains animation clips
+  const clips = newModel.userData.animations as THREE.AnimationClip[] | undefined;
+  if (clips && clips.length > 0) {
+    const controller = new GlbAnimationController(newModel, clips);
+    newModel.userData.glbAnimController = controller;
+    unitFigure.userData.glbAnimController = controller;
+    if (controller.hasClip('idle')) {
+      controller.play('idle', { loop: true, fadeDuration: 0 });
+    }
+  }
 
   unitFigure.add(newModel);
 }
