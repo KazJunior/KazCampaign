@@ -173,6 +173,85 @@ export const AVAILABLE_GLB_MODELS = new Set<string>([
   'war_bear',
 ]);
 
+/**
+ * Whitelist of dedicated hero skin .glb models present in /public/models/skins.
+ */
+export const AVAILABLE_SKIN_GLB_MODELS = new Set<string>([
+  'guerreiro_obsidiana',
+  'guerreiro_imperial',
+  'arqueiro_silvestre',
+  'arqueiro_estelar',
+  'mago_cinzas',
+  'mago_primordial',
+  'curandeiro_aurora',
+  'curandeiro_celeste',
+  'assassino_fantasma',
+  'assassino_eclipse',
+  'cavaleiro_arcano_astral',
+  'cavaleiro_arcano_vazio',
+  'necromante_lamentos',
+  'necromante_crepusculo',
+  'druida_primavera',
+  'druida_lobo',
+  'mago_runico_astral',
+  'mago_runico_prateado',
+  'berserker_vulcao',
+  'berserker_gladiador',
+  'carrasco_samurai',
+  'carrasco_prateado',
+  'paladino_solar',
+  'paladino_platina',
+  'lanceiro_dragao',
+  'lanceiro_relampago',
+  'bardo_lua',
+  'bardo_maestro',
+  'mago_gelo_principe',
+  'mago_gelo_cosmico',
+  'sniper_tatico',
+  'sniper_cosmico',
+  'mago_eletrico_plasma',
+  'mago_eletrico_dourado',
+  'omnimago_celestial',
+  'omnimago_avatar',
+  'mago_vento_tufoes',
+  'mago_vento_celestial',
+  'cartomante_arcana',
+  'cartomante_celestial',
+  'ceifador_esmeralda',
+  'ceifador_apocalipse',
+  'invocador_xama',
+  'invocador_soberano',
+  'alquimista_toxicologista',
+  'alquimista_filosofal',
+  'dancarina_tempo_noiva',
+  'xama_tempestade',
+  'xama_ancestral',
+  'artifice_voltaico',
+  'artifice_aegis',
+  'cavaleiro_carmesim',
+  'cavaleiro_campeao',
+  'canhoneiro_corsario',
+  'canhoneiro_imperial',
+  'shinobi_ruptura_neon',
+  'shinobi_ruptura_null',
+]);
+
+/**
+ * Returns the dedicated skin GLB key for a player unit if it has a non-default skin
+ * with an available .glb file in /public/models/skins/.
+ */
+export function getSkinModelKey(unit: Unit): string | null {
+  if (
+    unit.faction === 'player' &&
+    unit.skinId &&
+    !unit.skinId.endsWith('_default') &&
+    AVAILABLE_SKIN_GLB_MODELS.has(unit.skinId)
+  ) {
+    return unit.skinId;
+  }
+  return null;
+}
+
 function sanitizeClonedMaterial(mat: THREE.Material): THREE.Material {
   const cloned = mat.clone();
   // Guard against FBX->glTF alpha inversion (alphaMode MASK with opacity 0)
@@ -266,7 +345,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
 
   const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=28`;
+  const modelUrl = `/models/${avatarKey}.glb?v=33`;
 
   const loadPromise = new Promise<THREE.Group | null>((resolve) => {
     gltfLoader.load(
@@ -308,29 +387,107 @@ export function getCachedUnitModel(avatarKey: string): THREE.Group | null {
 }
 
 /**
- * Pre-fetches .glb models for a list of units to avoid pop-in on battle start.
+ * Asynchronously loads a dedicated hero skin .glb model from /models/skins/{skinId}.glb.
+ */
+export async function loadSkinModel(skinId: string): Promise<THREE.Group | null> {
+  const cacheKey = `skin:${skinId}`;
+  if (!AVAILABLE_SKIN_GLB_MODELS.has(skinId) || missingModels.has(cacheKey)) {
+    return null;
+  }
+
+  const cached = modelCache.get(cacheKey);
+  if (cached) {
+    return deepCloneModel(cached);
+  }
+
+  if (pendingLoads.has(cacheKey)) {
+    const loaded = await pendingLoads.get(cacheKey)!;
+    return loaded ? deepCloneModel(loaded) : null;
+  }
+
+  const modelUrl = `/models/skins/${skinId}.glb?v=7`;
+  const loadPromise = new Promise<THREE.Group | null>((resolve) => {
+    gltfLoader.load(
+      modelUrl,
+      (gltf) => {
+        const root = gltf.scene || gltf.scenes[0];
+        if (!root) {
+          missingModels.add(cacheKey);
+          resolve(null);
+          return;
+        }
+        // Slightly taller allowance so crowns/halos don't shrink the hero body
+        const normalized = normalizeModel(root, 1.12, 0.96);
+        modelCache.set(cacheKey, normalized);
+        resolve(normalized);
+      },
+      undefined,
+      () => {
+        missingModels.add(cacheKey);
+        resolve(null);
+      }
+    );
+  });
+
+  pendingLoads.set(cacheKey, loadPromise);
+  const result = await loadPromise;
+  pendingLoads.delete(cacheKey);
+
+  return result ? deepCloneModel(result) : null;
+}
+
+/**
+ * Synchronously checks if a hero skin model is already in memory cache.
+ */
+export function getCachedSkinModel(skinId: string): THREE.Group | null {
+  const cached = modelCache.get(`skin:${skinId}`);
+  return cached ? deepCloneModel(cached) : null;
+}
+
+/**
+ * Pre-fetches .glb models (including equipped hero skin models) to avoid pop-in on battle start.
  */
 export async function preloadUnitModels(units: Unit[]): Promise<void> {
   const keys = Array.from(new Set(units.map((u) => u.avatarKey))).filter((k) => AVAILABLE_GLB_MODELS.has(k));
-  await Promise.all(
-    keys.map((key) => {
+  const skinKeys = Array.from(
+    new Set(units.map((u) => getSkinModelKey(u)).filter((k): k is string => Boolean(k)))
+  );
+  await Promise.all([
+    ...keys.map((key) => {
       const isBoss = units.some((u) => u.avatarKey === key && (u.isBoss || u.isMiniBoss));
       return loadUnitModel(key, isBoss);
-    })
-  );
+    }),
+    ...skinKeys.map((skinId) => loadSkinModel(skinId)),
+  ]);
 }
 
 /**
  * Attaches or upgrades a unit figure with its dedicated 3D .glb model.
- * If the model exists, it smoothly replaces the procedural 'miniatureChar' mesh.
+ * If the unit has a custom skin with a dedicated skin .glb, loads that skin model.
  */
 export function apply3DModelToMiniature(
   unitFigure: THREE.Group,
   unit: Unit,
   onModelApplied?: () => void
 ): void {
-  // Se o jogador equipou uma skin customizada (épica ou lendária),
-  // preservamos a miniatura procedural que exibe as cores, armaduras e adornos 3D da skin!
+  const skinKey = getSkinModelKey(unit);
+  if (skinKey) {
+    const cachedSkin = getCachedSkinModel(skinKey);
+    if (cachedSkin) {
+      swapMiniatureChar(unitFigure, cachedSkin, unit, true);
+      onModelApplied?.();
+      return;
+    }
+
+    loadSkinModel(skinKey).then((loadedSkin) => {
+      if (!loadedSkin) return;
+      swapMiniatureChar(unitFigure, loadedSkin, unit, true);
+      onModelApplied?.();
+    });
+    return;
+  }
+
+  // Fallback apenas se existir uma skin customizada futura ainda sem arquivo .glb
   if (unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default')) {
     return;
   }
@@ -356,7 +513,7 @@ export function apply3DModelToMiniature(
 /**
  * Swaps the 'miniatureChar' child in the unit figure group with the new 3D model.
  */
-function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit: Unit): void {
+function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit: Unit, isSkinGlb = false): void {
   const existingChar = unitFigure.getObjectByName('miniatureChar');
   if (existingChar) {
     unitFigure.remove(existingChar);
@@ -367,6 +524,21 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
         else c.material?.dispose();
       }
     });
+  }
+
+  // Dedicated skin GLBs already include sculpted 3D accessories; remove procedural overlay if present
+  if (isSkinGlb) {
+    const proceduralSkinGroup = unitFigure.getObjectByName('skinVisualGroup');
+    if (proceduralSkinGroup) {
+      unitFigure.remove(proceduralSkinGroup);
+      proceduralSkinGroup.traverse((c) => {
+        if (c instanceof THREE.Mesh) {
+          c.geometry.dispose();
+          if (Array.isArray(c.material)) c.material.forEach((m) => m.dispose());
+          else c.material?.dispose();
+        }
+      });
+    }
   }
 
   newModel.name = 'miniatureChar';

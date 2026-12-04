@@ -87,54 +87,131 @@ def sculpt_sniper():
 
 def sculpt_shinobi_ruptura():
     clear_scene()
-    m_obs  = make_mat("cyber_obs", 0x11131F, roughness=0.36, metallic=0.72)
-    m_tit  = make_mat("titanium",  0x475569, roughness=0.28, metallic=0.86)
-    m_suit = make_mat("suit_ind",  0x1E1B4B, roughness=0.58, metallic=0.16)
-    m_mag  = make_mat("neon_mag",  0xEC4899, roughness=0.08, emission_hex=0xF43F5E, emission_strength=3.2)
-    m_cyn  = make_mat("neon_cyn",  0x22D3EE, roughness=0.08, emission_hex=0x06B6D4, emission_strength=3.2)
+    m_skin  = make_mat("skin",       0xF2C6A0, roughness=0.58, metallic=0.0)
+    m_eye   = make_mat("eye_dark",   0x111118, roughness=0.14)
+    m_cloth = make_mat("obs_cloth",  0x141521, roughness=0.68, metallic=0.08)
+    m_suit  = make_mat("suit_ind",   0x23204A, roughness=0.60, metallic=0.12)
+    m_wrap  = make_mat("wrap_dark",  0x2D3348, roughness=0.65, metallic=0.10)
+    m_steel = make_mat("steel_blade",0xCBD5E1, roughness=0.22, metallic=0.90)
+    m_mag   = make_mat("neon_mag",   0xEC4899, roughness=0.08, emission_hex=0xF43F5E, emission_strength=3.2)
+    m_cyn   = make_mat("neon_cyn",   0x22D3EE, roughness=0.08, emission_hex=0x06B6D4, emission_strength=3.2)
 
-    for sx in (-1, 1):
-        lx = sx * 0.108
-        add_sphere(f"boot_{sx}", r=0.066, loc=(lx, -0.025, 0.050), scale=(0.92, 1.28, 0.74), mat=m_obs)
-        add_loft(f"shin_{sx}", [ring_ellipse((lx, 0, 0.06), 0.058, 0.062, 12), ring_ellipse((lx, 0, 0.24), 0.064, 0.066, 12)], mat=m_suit)
-        add_crystal(f"knee_{sx}", (lx, -0.068, 0.16), scale=(0.026, 0.016, 0.032), mat=m_mag if sx < 0 else m_cyn)
+    # 1. Ninja Tabi Boots & Wrapped Shinobi Leg Bindings (Kyahan)
+    for sx, ly in ((-1, -0.025), (1, 0.025)):
+        lx = sx * 0.102
+        add_sphere(f"tabi_{sx}", r=0.062, loc=(lx, ly - 0.025, 0.046), scale=(0.88, 1.28, 0.72), mat=m_cloth)
+        add_loft(f"shin_{sx}", [
+            ring_ellipse((lx, ly, 0.055), 0.052, 0.056, 12),
+            ring_ellipse((lx, ly * 0.5, 0.235), 0.060, 0.062, 12),
+        ], mat=m_suit)
+        # Cross-wrapped shinobi leg bandages
+        for rz in (0.09, 0.135, 0.18):
+            add_loft(f"leg_wrap_{sx}_{int(rz*100)}", [
+                ring_ellipse((lx, ly * 0.75, rz - 0.011), 0.058, 0.061, 12),
+                ring_ellipse((lx, ly * 0.75, rz + 0.011), 0.058, 0.061, 12),
+            ], mat=m_wrap, cap_start=False, cap_end=False)
 
-    add_loft("armor", [
-        ring_ellipse((0, 0, 0.19), 0.198, 0.180, 16),
-        ring_ellipse((0, 0, 0.34), 0.212, 0.192, 16),
-        ring_ellipse((0, 0, 0.47), 0.220, 0.195, 16),
-        ring_ellipse((0, 0, 0.52), 0.165, 0.150, 16),
-    ], mat=m_obs)
-    # Crossed X-Rift Core on chest (Magenta + Cyan!)
-    add_box("xr_1", (0.14, 0.03, 0.024), (0, -0.205, 0.39), rot=(0, 0.78, 0), bevel=0.004, mat=m_mag)
-    add_box("xr_2", (0.14, 0.03, 0.024), (0, -0.205, 0.39), rot=(0, -0.78, 0), bevel=0.004, mat=m_cyn)
-    for sx in (-1, 1):
-        add_sphere(f"pauld_{sx}", r=0.100, loc=(sx * 0.220, 0, 0.48), scale=(1.1, 1.0, 0.78), mat=m_obs)
-        add_crystal(f"pspk_{sx}", (sx * 0.27, 0, 0.54), scale=(0.024, 0.022, 0.070), rot=(0, sx * 0.55, 0), mat=m_cyn if sx > 0 else m_mag)
+    # 2. Classic Shinobi Shozoku (Fitted Ninja Tunic + Crossed V-Collar + Waist Obi + Hip Pouch)
+    add_loft("tunic", [
+        ring_ellipse((0, 0, 0.19), 0.192, 0.172, 16),
+        ring_ellipse((0, 0, 0.34), 0.198, 0.176, 16),
+        ring_ellipse((0, 0, 0.47), 0.202, 0.178, 16),
+        ring_ellipse((0, 0, 0.52), 0.155, 0.140, 16),
+    ], mat=m_cloth)
+    # Crossed shinobi kimono lapels on chest
+    add_tube("collar_R", [(-0.095, -0.150, 0.50), (0.065, -0.188, 0.30)], [0.022, 0.020], mat=m_suit, n=8)
+    add_tube("collar_L", [( 0.095, -0.150, 0.50), (-0.055, -0.184, 0.31)], [0.022, 0.020], mat=m_suit, n=8)
+    # Cloth ninja waist obi sash + kunai/scroll hip pouch + 4-point shuriken
+    add_loft("obi", [
+        ring_ellipse((0, 0, 0.255), 0.205, 0.185, 16),
+        ring_ellipse((0, 0, 0.315), 0.205, 0.185, 16),
+    ], mat=m_suit)
+    add_box("pouch_R", (0.065, 0.055, 0.085), (-0.195, -0.02, 0.275), bevel=0.012, mat=m_wrap)
+    # 4-point steel Shuriken clipped at right hip
+    add_box("shuriken_1", (0.095, 0.014, 0.026), (0.205, -0.04, 0.280), rot=(0.2, 0.4, 0.0), bevel=0.003, mat=m_steel, smooth=False)
+    add_box("shuriken_2", (0.026, 0.014, 0.095), (0.205, -0.04, 0.280), rot=(0.2, 0.4, 0.0), bevel=0.003, mat=m_steel, smooth=False)
 
-    # Billowing Cyber-Glitch Scarf & Floating 0-FPS Chromatic Pixel Shards
-    add_ribbon("g_scarf", [(0, 0.16, 0.50), (0.12, 0.34, 0.48), (0.24, 0.50, 0.38)], [0.13, 0.10, 0.03], 0.022, mat=m_mag, side_vec=(0, 0, 1))
-    for i, (px, py, pz, m) in enumerate([(-0.36, 0.14, 0.88, m_cyn), (0.38, 0.12, 0.78, m_mag), (0.30, 0.24, 0.54, m_cyn)]):
-        add_box(f"gpix_{i}", (0.062, 0.062, 0.062), (px, py, pz), rot=(0.4 * i, 0.5, 0.3), bevel=0.005, mat=m, smooth=False)
+    # Diagonal Ninjato Scabbard strapped across his back (+Y)
+    add_tube("back_saya", [(-0.18, 0.205, 0.56), (0.16, 0.205, 0.20)], [0.024, 0.020], mat=m_wrap, n=8)
+    add_tube("back_hilt", [(-0.18, 0.205, 0.56), (-0.26, 0.215, 0.65)], [0.018, 0.018], mat=m_cloth, n=8)
+    add_box("back_tsuba", (0.058, 0.016, 0.058), (-0.185, 0.206, 0.565), rot=(0.1, 0.78, 0), bevel=0.004, mat=m_steel)
 
-    # Dual Neon Glitch Blades (Magenta Right + Cyan Left!)
-    r_hand = Vector((-0.285, -0.155, 0.375))
-    l_hand = Vector(( 0.285, -0.175, 0.405))
-    add_tube("arm_R", [(-0.185, 0, 0.46), (-0.255, -0.075, 0.41), (-0.278, -0.135, 0.38)], [0.062, 0.056, 0.052], mat=m_obs, n=12)
-    add_sphere("gaunt_R", r=0.054, loc=r_hand, mat=m_tit)
-    add_tube("arm_L", [( 0.185, 0, 0.46), ( 0.255, -0.085, 0.43), ( 0.278, -0.155, 0.408)], [0.062, 0.056, 0.052], mat=m_obs, n=12)
-    add_sphere("gaunt_L", r=0.054, loc=l_hand, mat=m_tit)
+    # Flowing Ninja Neck Scarf (with magenta/cyan glitch accents)
+    add_loft("scarf_neck", [
+        ring_ellipse((0, 0, 0.495), 0.168, 0.155, 16),
+        ring_ellipse((0, 0, 0.560), 0.174, 0.160, 16),
+    ], mat=m_suit)
+    add_ribbon(
+        "g_scarf",
+        [(0, 0.155, 0.52), (0.11, 0.31, 0.49), (0.22, 0.44, 0.42)],
+        [0.105, 0.088, 0.032], 0.018, mat=m_mag, side_vec=(0, 0, 1)
+    )
 
-    add_tube("gbl_R", [r_hand, r_hand + Vector((-0.26, -0.34, -0.16))], [0.028, 0.006], mat=m_mag, n=6, smooth=False)
-    add_tube("gbl_L", [l_hand, l_hand + Vector(( 0.24, -0.34,  0.22))], [0.028, 0.006], mat=m_cyn, n=6, smooth=False)
+    # 3. Agile Shinobi Arms + Forearm Wraps + Classic Kunai (Right) & Glitch Ninjato Tanto (Left)
+    r_hand = Vector((-0.280, -0.170, 0.380))
+    l_hand = Vector(( 0.280, -0.155, 0.415))
+    add_tube("arm_R", [(-0.180, 0, 0.455), (-0.248, -0.085, 0.410), (-0.274, -0.150, 0.382)], [0.056, 0.050, 0.044], mat=m_cloth, n=12)
+    add_sphere("hand_R", r=0.046, loc=r_hand, mat=m_wrap)
+    add_tube("arm_L", [( 0.180, 0, 0.455), ( 0.248, -0.075, 0.432), ( 0.274, -0.135, 0.416)], [0.056, 0.050, 0.044], mat=m_cloth, n=12)
+    add_sphere("hand_L", r=0.046, loc=l_hand, mat=m_wrap)
 
-    # Cyber-Shinobi Chibi Helmet with Blazing Neon Magenta Visor & Swept Cyan V-Crest!
-    add_sphere("chelm", r=0.228, loc=(0, 0, 0.700), scale=(1.04, 1.00, 0.94), segs=20, rings=14, mat=m_obs)
-    add_box("cvisor", (0.28, 0.08, 0.062), (0, -0.208, 0.715), bevel=0.012, mat=m_mag, smooth=False)
-    add_box("cjaw", (0.24, 0.09, 0.085), (0, -0.190, 0.615), bevel=0.018, mat=m_tit)
-    for sx in (-1, 1):
-        add_ribbon(f"vcrest_{sx}", [(0, -0.22, 0.80), (sx * 0.16, -0.20, 0.90), (sx * 0.24, -0.14, 1.02)], [0.042, 0.034, 0.010], 0.018, mat=m_cyn, side_vec=(0, 1, 0), smooth=False)
-    add_ring("ghalo", (0, 0.20, 0.82), 0.28, 0.016, segs=8, mat=m_mag, smooth=False)
+    # Right Hand: Classic Ninja Kunai (diamond blade + grip + finger ring + cyan glitch edge)
+    k_dir = Vector((-0.45, -0.82, -0.18)).normalized()
+    add_tube("kunai_grip", [r_hand - k_dir * 0.07, r_hand + k_dir * 0.06], [0.014, 0.014], mat=m_wrap, n=8)
+    add_ring("kunai_ring", r_hand - k_dir * 0.095, 0.026, 0.008, segs=12, mat=m_steel)
+    add_tube("kunai_blade", [r_hand + k_dir * 0.06, r_hand + k_dir * 0.12, r_hand + k_dir * 0.30], [0.012, 0.032, 0.003], mat=m_steel, n=4, smooth=False)
+    add_tube("kunai_glitch_edge", [r_hand + k_dir * 0.08 + Vector((-0.012, 0, 0.008)), r_hand + k_dir * 0.14 + Vector((-0.016, 0, 0.010)), r_hand + k_dir * 0.31 + Vector((-0.006, 0, 0.004))], [0.006, 0.012, 0.003], mat=m_cyn, n=4, smooth=False)
+
+    # Left Hand: Sleek Shinobi Tanto / Short Ninjato Blade (with magenta glitch edge)
+    t_dir = Vector((0.35, -0.78, 0.50)).normalized()
+    add_tube("tanto_grip", [l_hand - t_dir * 0.08, l_hand + t_dir * 0.06], [0.016, 0.016], mat=m_wrap, n=8)
+    add_box("tanto_tsuba", (0.052, 0.014, 0.052), l_hand + t_dir * 0.068, rot=(0.55, 0.35, 0), bevel=0.003, mat=m_steel)
+    add_tube("tanto_blade", [l_hand + t_dir * 0.075, l_hand + t_dir * 0.46], [0.022, 0.004], mat=m_steel, n=4, smooth=False)
+    add_tube("tanto_glitch_edge", [l_hand + t_dir * 0.085 + Vector((0.012, 0, 0)), l_hand + t_dir * 0.45 + Vector((0.006, 0, 0))], [0.010, 0.003], mat=m_mag, n=4, smooth=False)
+
+    # 4. Classic Ninja Cowl (Fukumen) + Mask + Eye Slit + Metal Headband (Hitai-ate) & Flowing Tails
+    # Inner face (visible through the classic ninja eye-slit!)
+    add_sphere("head", r=0.208, loc=(0, 0, 0.692), scale=(1.01, 0.98, 0.93), segs=22, rings=16, mat=m_skin)
+    # Sharp focused ninja eyes with chromatic glitch glow (Cyan Right, Magenta Left!)
+    for sx, m_iris in ((-1, m_cyn), (1, m_mag)):
+        add_sphere(f"eye_{sx}", r=0.032, loc=(sx * 0.075, -0.194, 0.706), scale=(1.05, 0.50, 0.95), mat=m_eye)
+        add_sphere(f"g_iris_{sx}", r=0.018, loc=(sx * 0.075, -0.206, 0.704), scale=(1.0, 0.45, 0.85), mat=m_iris)
+    # Lower face ninja cloth mask (covers nose/mouth up to under the eyes)
+    add_loft("ninja_mask", [
+        ring_ellipse((0, -0.006, 0.545), 0.196, 0.192, 18),
+        ring_ellipse((0, -0.012, 0.672), 0.214, 0.208, 18),
+    ], mat=m_cloth)
+    # Upper ninja hood/cowl covering dome & sides, leaving the eye-slit cleanly open!
+    add_sphere("ninja_cowl", r=0.222, loc=(0, 0.028, 0.745), scale=(1.03, 0.99, 0.88), segs=20, rings=14, mat=m_cloth)
+    # Classic Shinobi Headband (Hachimaki) wrapping the forehead + Steel Forehead Plate with Glitch Slash
+    add_loft("headband", [
+        ring_ellipse((0, 0.004, 0.752), 0.224, 0.218, 20),
+        ring_ellipse((0, 0.004, 0.798), 0.220, 0.214, 20),
+    ], mat=m_suit, cap_start=False, cap_end=False)
+    add_box("headband_plate", (0.145, 0.028, 0.048), (0, -0.216, 0.775), bevel=0.006, mat=m_steel)
+    # Glowing glitch crack emblem on the forehead plate
+    add_box("hb_glitch_1", (0.068, 0.014, 0.010), (-0.012, -0.230, 0.782), rot=(0, 0.18, 0), bevel=0.002, mat=m_cyn, smooth=False)
+    add_box("hb_glitch_2", (0.068, 0.014, 0.010), ( 0.012, -0.230, 0.768), rot=(0, 0.18, 0), bevel=0.002, mat=m_mag, smooth=False)
+    # Two fluttering headband tails streaming behind the head (+Y)
+    add_ribbon("hb_tail_1", [(0.02, 0.22, 0.775), (0.14, 0.34, 0.76), (0.25, 0.45, 0.70)], [0.044, 0.036, 0.014], 0.010, mat=m_suit, side_vec=(0, 0, 1))
+    add_ribbon("hb_tail_2", [(-0.02, 0.22, 0.765), (-0.12, 0.34, 0.72), (-0.21, 0.43, 0.64)], [0.040, 0.032, 0.012], 0.010, mat=m_suit, side_vec=(0, 0, 1))
+
+    # 5. Signature "GLITCH" Visual Details (Pixel Cubes + Horizontal Scanline Tear Bars)
+    glitch_boxes = [
+        # Pixel cubes breaking off the scarf & headband tails
+        ("gpx_0", (0.048, 0.048, 0.048), ( 0.28, 0.47, 0.40), (0.0, 0.0, 0.1), m_mag),
+        ("gpx_1", (0.036, 0.036, 0.036), ( 0.32, 0.40, 0.49), (0.0, 0.0, 0.0), m_cyn),
+        ("gpx_2", (0.040, 0.040, 0.040), (-0.27, 0.44, 0.63), (0.0, 0.0, 0.0), m_cyn),
+        ("gpx_3", (0.034, 0.034, 0.034), ( 0.30, 0.46, 0.72), (0.0, 0.0, 0.0), m_mag),
+        # Chromatic horizontal "scanline tear" glitch bars floating near shoulders & waist
+        ("gslice_0", (0.140, 0.018, 0.018), (-0.27, 0.04, 0.56), (0.0, 0.0, 0.0), m_cyn),
+        ("gslice_1", (0.110, 0.016, 0.016), (-0.29, 0.06, 0.52), (0.0, 0.0, 0.0), m_mag),
+        ("gslice_2", (0.130, 0.018, 0.018), ( 0.28, 0.04, 0.62), (0.0, 0.0, 0.0), m_mag),
+        ("gslice_3", (0.095, 0.016, 0.016), ( 0.26, 0.07, 0.58), (0.0, 0.0, 0.0), m_cyn),
+        ("gslice_4", (0.105, 0.016, 0.016), (-0.25, 0.08, 0.24), (0.0, 0.0, 0.0), m_cyn),
+    ]
+    for gname, gsize, gloc, grot, gmat in glitch_boxes:
+        add_box(gname, gsize, gloc, rot=grot, bevel=0.002, mat=gmat, smooth=False)
 
     finalize_and_preview("shinobi_ruptura", target_h=1.08, rim_color=(1.0, 0.20, 0.65))
 
@@ -335,6 +412,16 @@ def sculpt_invocador():
 
 
 if __name__ == "__main__":
-    for fn in (sculpt_sniper, sculpt_shinobi_ruptura, sculpt_bard, sculpt_cartomante, sculpt_invocador):
+    only = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else None
+    batch = [
+        ("sniper", sculpt_sniper),
+        ("shinobi_ruptura", sculpt_shinobi_ruptura),
+        ("bard", sculpt_bard),
+        ("cartomante", sculpt_cartomante),
+        ("invocador", sculpt_invocador),
+    ]
+    for key, fn in batch:
+        if only and key not in only:
+            continue
         fn()
 

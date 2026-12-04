@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Unit } from '../types/game';
-import { getCachedUnitModel } from './ModelLoader3D';
+import { getCachedSkinModel, getCachedUnitModel, getSkinModelKey } from './ModelLoader3D';
 import { NORMAL_MONSTER_BUILDERS } from './NormalMonsterBuilders';
 import {
   applySkinThemeToMiniature,
@@ -26,11 +26,16 @@ export function createOrganicMiniatureModel(
 
   // 2. Character / Monster Miniature Mesh (3D GLB Model with procedural fallback)
   const hasCustomSkin = Boolean(unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default'));
-  const cachedModel = hasCustomSkin || forceProcedural ? null : getCachedUnitModel(unit.avatarKey);
-  const charMesh = cachedModel || buildCharacterMesh(unit);
+  const skinGlbKey = getSkinModelKey(unit);
+  const cachedSkinModel = !forceProcedural && skinGlbKey ? getCachedSkinModel(skinGlbKey) : null;
+  const cachedBaseModel = !forceProcedural && !hasCustomSkin ? getCachedUnitModel(unit.avatarKey) : null;
+  const usingSkinGlb = Boolean(cachedSkinModel);
+  const charMesh = cachedSkinModel || cachedBaseModel || buildCharacterMesh(unit);
   charMesh.name = 'miniatureChar';
   applyLineageBodyScale(charMesh, unit);
-  applySkinThemeToMiniature(charMesh, unit);
+  if (!usingSkinGlb) {
+    applySkinThemeToMiniature(charMesh, unit);
+  }
   group.add(charMesh);
 
   // 2b. 3D Lineage Visual Features (Wings, Horns, Halos, Ears, Tusks, Tails, Runes)
@@ -38,8 +43,8 @@ export function createOrganicMiniatureModel(
     group.add(createLineageVisualFeatures3D(unit));
   }
 
-  // 2c. 3D Skin Visual Features (Capes, Wings, Halos, Spikes, Orbiting Orbs, Relics)
-  if (unit.faction === 'player' && unit.skinId) {
+  // 2c. 3D Skin Visual Features (only for procedural fallback; skin GLBs have sculpted 3D accessories baked in)
+  if (unit.faction === 'player' && unit.skinId && !usingSkinGlb) {
     const skinVisuals = createSkinVisualFeatures3D(unit);
     if (skinVisuals) group.add(skinVisuals);
   }

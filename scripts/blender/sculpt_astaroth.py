@@ -1,620 +1,365 @@
 """
-Custom High-Craft Faceted Low-Poly Sculpt v2: Astaroth, Soberano do Abismo (astaroth_boss.glb)
-Refined directly against the user's reference concept art via Blender visual verification:
-- Chunky 3D sculpted dark obsidian-indigo faceted plate armor (NOT flat thin fins!)
-- Low-tucked horned abyssal knight helm with sleek glowing violet V-visor slits & saturated curved horns
-- Massive bulky 3D layered winged pauldrons with beveled angular ridges & shoulder flanges
-- Sculpted 3D faceted cuirass with inset electric-purple chest diamond & glowing belt chevron
-- Muscular faceted armored arms, elbow guards, articulated gauntlets (clawed left hand, sword-gripping right)
-- Powerful wide-stance armored thighs, sharp knee-guards, flared calf greaves & spiked sabatons
-- Massive dark-steel & electric-purple Abyssal Greatsword with beveled fuller & glowing crystal tip
-- Sweeping tattered dark-outer / royal-purple-inner cape billowing asymmetrically behind
-- Single joined flat-shaded GLB (~70-95 KB, <2k tris).
+Redesigned Imposing Boss Sculpt: Astaroth, Soberano do Abismo (astaroth_boss.glb)
+Built 100% from scratch in Blender 5.3 with a commanding Demon-King Sovereign silhouette:
+- Towering obsidian-indigo & burnished sovereign-gold faceted plate armor
+- Exposed pulsing Abyssal Singularity Chest Core caged by dark-gold ribs
+- Royal 5-spire Sovereign Crown + 4 sweeping demonic horns + blazing crimson-violet tri-eyes
+- Colossal 4-winged Demon-Lord wings (2 towering upper wings + 2 lower blade-wings) with glowing abyssal membranes
+- Two floating armored "Braços Cardinais" (spectral abyssal claws) emerging from rifts behind his shoulders
+- Right hand: Colossal Split-Blade "Lâmina do Cataclismo" greatsword with gold crossguard & blazing energy core
+- Left hand: Commanding sovereign grasp channeling a floating Abyssal Singularity Orb
+- Sweeping royal crimson-lined obsidian war-mantle & grounded obsidian rift vortex base
 """
 import math
 import os
+import sys
 import bpy
 import bmesh
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Matrix
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_GLB = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "public", "models", "astaroth_boss.glb"))
-PREVIEW_PNG = r"C:\Users\Aluno\.gemini\antigravity\brain\e6cdfd24-1096-4c35-9d5e-1452eaa61e2a\scratch\preview_astaroth.png"
+sys.path.insert(0, SCRIPT_DIR)
+from chibi_sculpt_utils import (
+    MODELS_DIR,
+    clear_scene,
+    make_mat,
+    link_bm,
+    add_sphere,
+    add_box,
+    add_loft,
+    ring_ellipse,
+    add_tube,
+    add_crystal,
+    add_ring,
+    add_ribbon,
+)
+
+OUT_GLB = os.path.join(MODELS_DIR, "astaroth_boss.glb")
+PREVIEW_DIR = r"C:\Users\Aluno\.gemini\antigravity\brain\3151d50f-6b9a-4e8f-86c9-08df17789699\scratch"
 
 
-def s2l(c):
-    return ((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92
-
-
-def make_mat(name, hex_col, roughness=0.46, metallic=0.28, emission_hex=None, emission_strength=0.0):
-    m = bpy.data.materials.new(name=name)
-    m.use_nodes = True
-    bsdf = m.node_tree.nodes.get("Principled BSDF")
-    r = ((hex_col >> 16) & 0xFF) / 255.0
-    g = ((hex_col >> 8) & 0xFF) / 255.0
-    b = (hex_col & 0xFF) / 255.0
-    bsdf.inputs["Base Color"].default_value = (s2l(r), s2l(g), s2l(b), 1.0)
-    bsdf.inputs["Roughness"].default_value = roughness
-    bsdf.inputs["Metallic"].default_value = metallic
-    if emission_hex is not None and emission_strength > 0.0:
-        er = ((emission_hex >> 16) & 0xFF) / 255.0
-        eg = ((emission_hex >> 8) & 0xFF) / 255.0
-        eb = (emission_hex & 0xFF) / 255.0
-        bsdf.inputs["Emission Color"].default_value = (s2l(er), s2l(eg), s2l(eb), 1.0)
-        bsdf.inputs["Emission Strength"].default_value = emission_strength
-    return m
-
-
-def link_flat(name, bm, mats, mat_idx_default=0):
-    bmesh.ops.triangulate(bm, faces=list(bm.faces))
-    bm.normal_update()
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = bpy.data.objects.new(name, mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    for mm in mats:
-        obj.data.materials.append(mm)
-    for p in obj.data.polygons:
-        p.use_smooth = False
-        if p.material_index >= len(mats):
-            p.material_index = mat_idx_default
-    return obj
-
-
-def add_loft(name, rings_pts, mats, mat_per_ring=None, cap_start=True, cap_end=True):
+def add_cone(name, r1, r2, height, loc, rot=(0, 0, 0), segs=6, mat=None, smooth=False):
     bm = bmesh.new()
-    rings = [[bm.verts.new(Vector(p)) for p in ring] for ring in rings_pts]
-    n_s = len(rings[0])
-    for i in range(len(rings) - 1):
-        ra, rb = rings[i], rings[i + 1]
-        mi = mat_per_ring[i] if mat_per_ring else 0
-        for s in range(n_s):
-            sn = (s + 1) % n_s
-            f = bm.faces.new((ra[s], ra[sn], rb[sn], rb[s]))
-            f.material_index = mi
-    if cap_start:
-        c0 = sum((v.co for v in rings[0]), Vector()) / n_s
-        v0 = bm.verts.new(c0)
-        mi0 = mat_per_ring[0] if mat_per_ring else 0
-        for s in range(n_s):
-            sn = (s + 1) % n_s
-            f = bm.faces.new((rings[0][sn], rings[0][s], v0))
-            f.material_index = mi0
-    if cap_end:
-        c1 = sum((v.co for v in rings[-1]), Vector()) / n_s
-        v1 = bm.verts.new(c1)
-        mi1 = mat_per_ring[-1] if mat_per_ring else 0
-        for s in range(n_s):
-            sn = (s + 1) % n_s
-            f = bm.faces.new((rings[-1][s], rings[-1][sn], v1))
-            f.material_index = mi1
-    return link_flat(name, bm, mats)
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r1, radius2=r2, depth=height)
+    R = Euler(rot, "XYZ").to_matrix().to_4x4()
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(loc)) @ R, verts=bm.verts)
+    return link_bm(name, bm, mat, smooth=smooth)
 
 
-def ellipse_ring(center, rx, ry, n=8, rot_x=0.0, rot_y=0.0, rot_z=0.0, front_peak=1.0, diamond=False):
-    c = Vector(center)
-    R = Euler((rot_x, rot_y, rot_z), "XYZ").to_matrix()
-    pts = []
-    for k in range(n):
-        ang = (2.0 * math.pi * k) / n
-        x = math.cos(ang) * rx
-        y = math.sin(ang) * ry
-        if y < -ry * 0.65:
-            y *= front_peak
-        if diamond and k % 2 == 1:
-            x *= 0.90
-            y *= 0.90
-        pts.append(c + R @ Vector((x, y, 0.0)))
-    return pts
+def add_curved_horn(name, pts, rads, mat):
+    return add_tube(name, pts, rads, mat=mat, n=8, smooth=False)
 
 
-def add_limb_tube(name, joints, radii_xy, mats, n=6, mat_per_seg=None):
-    rings = []
-    P = [Vector(j) for j in joints]
-    for i, p in enumerate(P):
-        if i == 0:
-            d = (P[1] - P[0]).normalized()
-        elif i == len(P) - 1:
-            d = (P[-1] - P[-2]).normalized()
-        else:
-            d = ((P[i + 1] - P[i]).normalized() + (P[i] - P[i - 1]).normalized()).normalized()
-        ref = Vector((0, -1, 0)) if abs(d.y) < 0.85 else Vector((1, 0, 0))
-        side = d.cross(ref).normalized()
-        fwd = side.cross(d).normalized()
-        rx, ry = radii_xy[i]
-        ring = []
-        for k in range(n):
-            a = 2.0 * math.pi * k / n
-            ring.append(p + side * (math.cos(a) * rx) + fwd * (math.sin(a) * ry))
-        rings.append(ring)
-    return add_loft(name, rings, mats, mat_per_ring=mat_per_seg)
+def add_claw_hand(name, wrist, forward_dir, scale, mat_armor, mat_claw, mat_glow):
+    """Sculpts a menacing 4-fingered armored demonic claw."""
+    w = Vector(wrist)
+    f = Vector(forward_dir).normalized()
+    up = Vector((0, 0, 1))
+    rt = f.cross(up)
+    if rt.length < 1e-4:
+        rt = Vector((1, 0, 0))
+    else:
+        rt.normalize()
+    up = rt.cross(f).normalized()
 
+    # Armored palm
+    add_sphere(f"{name}_palm", r=0.075 * scale, loc=w + f * (0.06 * scale), scale=(1.1, 1.0, 0.72), segs=10, rings=8, mat=mat_armor, smooth=False)
+    add_crystal(f"{name}_core", w + f * (0.06 * scale) - up * (0.03 * scale), scale=(0.028 * scale, 0.028 * scale, 0.036 * scale), mat=mat_glow)
 
-def add_diamond_gem(name, center, right_v, fwd_v, up_v, w, d, h, mats, mi=0):
-    c = Vector(center)
-    rv = Vector(right_v).normalized()
-    fv = Vector(fwd_v).normalized()
-    uv = Vector(up_v).normalized()
-    bm = bmesh.new()
-    v_top = bm.verts.new(c + uv * h)
-    v_bot = bm.verts.new(c - uv * h)
-    v_r = bm.verts.new(c + rv * w)
-    v_l = bm.verts.new(c - rv * w)
-    v_f = bm.verts.new(c + fv * d)
-    v_b = bm.verts.new(c - fv * (d * 0.65))
-    for tri in [
-        (v_top, v_f, v_r), (v_top, v_l, v_f), (v_top, v_r, v_b), (v_top, v_b, v_l),
-        (v_bot, v_r, v_f), (v_bot, v_f, v_l), (v_bot, v_b, v_r), (v_bot, v_l, v_b),
-    ]:
-        bm.faces.new(tri).material_index = mi
-    return link_flat(name, bm, mats)
+    # 3 long curved claws + thumb
+    for i, ang in enumerate((-0.42, 0.0, 0.42)):
+        side_v = rt * math.sin(ang) + f * math.cos(ang)
+        p0 = w + f * (0.09 * scale) + rt * (ang * 0.11 * scale)
+        p1 = p0 + side_v * (0.11 * scale) + up * (0.04 * scale)
+        p2 = p1 + side_v * (0.09 * scale) - up * (0.06 * scale)
+        add_tube(f"{name}_claw_{i}", [p0, p1, p2], [0.020 * scale, 0.015 * scale, 0.004 * scale], mat=mat_claw, n=6, smooth=False)
 
-
-def add_plate_shard(name, base_l, base_r, tip, thickness_dir, thick=0.03, mats=None, mi=0, mid_bulge=0.02):
-    bl, br, tp = Vector(base_l), Vector(base_r), Vector(tip)
-    td = Vector(thickness_dir).normalized()
-    mid_b = (bl + br) * 0.5
-    mid_c = mid_b.lerp(tp, 0.48) + td * mid_bulge
-    bm = bmesh.new()
-    f_l = bm.verts.new(bl + td * (thick * 0.5))
-    f_r = bm.verts.new(br + td * (thick * 0.5))
-    f_m = bm.verts.new(mid_c + td * (thick * 0.72))
-    b_l = bm.verts.new(bl - td * (thick * 0.5))
-    b_r = bm.verts.new(br - td * (thick * 0.5))
-    b_m = bm.verts.new(mid_c - td * (thick * 0.45))
-    v_t = bm.verts.new(tp)
-
-    for fc in [
-        (f_l, f_r, f_m), (f_l, f_m, v_t), (f_m, f_r, v_t),
-        (b_r, b_l, b_m), (b_m, b_l, v_t), (b_r, b_m, v_t),
-        (b_l, f_l, v_t), (f_r, b_r, v_t), (f_l, b_l, b_r, f_r),
-    ]:
-        bm.faces.new(fc).material_index = mi
-    return link_flat(name, bm, mats)
-
-
-def add_curved_horn(name, pts, widths, thicknesses, up_hint, mats, base_mi=5, glow_mi=6):
-    bm = bmesh.new()
-    P = [Vector(p) for p in pts]
-    u_ref = Vector(up_hint).normalized()
-    rings = []
-    for i in range(len(P) - 1):
-        d = (P[i + 1] - P[i]).normalized()
-        side = d.cross(u_ref)
-        if side.length < 1e-4:
-            side = d.cross(Vector((0, 1, 0)))
-        side.normalize()
-        up = side.cross(d).normalized()
-        w, th = widths[i], thicknesses[i]
-        rings.append([
-            bm.verts.new(P[i] + up * w),
-            bm.verts.new(P[i] + side * th),
-            bm.verts.new(P[i] - up * (w * 0.78)),
-            bm.verts.new(P[i] - side * th),
-        ])
-    tip = bm.verts.new(P[-1])
-    for i in range(len(rings) - 1):
-        ra, rb = rings[i], rings[i + 1]
-        for s in range(4):
-            sn = (s + 1) % 4
-            f = bm.faces.new((ra[s], ra[sn], rb[sn], rb[s]))
-            f.material_index = glow_mi if (i >= len(rings) - 2 or s == 0) else base_mi
-    for s in range(4):
-        sn = (s + 1) % 4
-        bm.faces.new((rings[-1][s], rings[-1][sn], tip)).material_index = glow_mi
-    return link_flat(name, bm, mats)
-
-
-def add_hull(name, verts, faces, mats, mi=0):
-    bm = bmesh.new()
-    bv = [bm.verts.new(Vector(v)) for v in verts]
-    for f in faces:
-        bm.faces.new([bv[k] for k in f]).material_index = mi
-    return link_flat(name, bm, mats)
+    # Opposing thumb claw
+    t0 = w + f * (0.05 * scale) - rt * (0.07 * scale) - up * (0.02 * scale)
+    t1 = t0 + (f * 0.7 - rt * 0.6) * (0.09 * scale) - up * (0.02 * scale)
+    t2 = t1 + (f * 0.5 + rt * 0.4) * (0.06 * scale)
+    add_tube(f"{name}_thumb", [t0, t1, t2], [0.018 * scale, 0.013 * scale, 0.004 * scale], mat=mat_claw, n=6, smooth=False)
 
 
 def build_astaroth():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    clear_scene()
 
-    # Rich Saturated Reference Palette (deep obsidian-slate facets + vivid royal electric purple!)
-    m_armor = make_mat("ast_armor", 0x2c2440, roughness=0.44, metallic=0.30)
-    m_armor_d = make_mat("ast_armor_d", 0x191329, roughness=0.54, metallic=0.26)
-    m_armor_hi = make_mat("ast_armor_hi", 0x453c61, roughness=0.38, metallic=0.38)
-    m_cape_out = make_mat("ast_cape_out", 0x1d1333, roughness=0.68, metallic=0.06)
-    m_cape_in = make_mat("ast_cape_in", 0x5c18a8, roughness=0.50, metallic=0.06, emission_hex=0x52129c, emission_strength=0.22)
-    m_glow = make_mat("ast_glow", 0x7614f2, roughness=0.20, metallic=0.12, emission_hex=0x7f14ff, emission_strength=0.62)
-    m_glow_hi = make_mat("ast_glow_hi", 0x9c1eff, roughness=0.14, metallic=0.08, emission_hex=0xa822ff, emission_strength=1.08)
-    mats = [m_armor, m_armor_d, m_armor_hi, m_cape_out, m_cape_in, m_glow, m_glow_hi]
-
-    # =========================================================================
-    # 1. SCULPTED V-TAPERED CUIRASS, HIGH GORGET & ARMORED WAIST
-    # =========================================================================
-    torso_rings = [
-        ellipse_ring((0, 0.00, 0.72), 0.155, 0.118, n=8, diamond=True),
-        ellipse_ring((0, -0.01, 0.85), 0.135, 0.112, n=8, front_peak=1.18, diamond=True),  # tight waist
-        ellipse_ring((0, -0.02, 1.00), 0.205, 0.148, n=8, front_peak=1.22, diamond=True),  # sculpted abs/rib
-        ellipse_ring((0, -0.03, 1.18), 0.268, 0.172, n=8, front_peak=1.24, diamond=True),  # heroic broad chest
-        ellipse_ring((0, -0.01, 1.30), 0.225, 0.148, n=8, front_peak=1.12, diamond=True),  # collar
-        ellipse_ring((0,  0.00, 1.35), 0.115, 0.105, n=8),                                 # short strong neck
-    ]
-    add_loft("torso", torso_rings, mats, mat_per_ring=[1, 0, 2, 0, 1])
-
-    # Chunky 3D Sculpted Pectoral Armor Plates framing the glowing chest gem!
-    for sx in (-1, 1):
-        pec_v = [
-            (sx * 0.02, -0.17, 1.24), (sx * 0.24, -0.09, 1.25),
-            (sx * 0.21, -0.11, 1.05), (sx * 0.02, -0.19, 1.00),
-            (sx * 0.14, -0.21, 1.15),  # crisp raised 3D chest facet peak!
-            (sx * 0.02, -0.10, 1.24), (sx * 0.24, -0.02, 1.25),
-            (sx * 0.21, -0.03, 1.05), (sx * 0.02, -0.10, 1.00),
-        ]
-        pec_f = [
-            (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4),
-            (0, 5, 6, 1), (1, 6, 7, 2), (2, 7, 8, 3), (3, 8, 5, 0),
-        ]
-        if sx < 0:
-            pec_f = [tuple(reversed(f)) for f in pec_f]
-        add_hull(f"pec_{sx}", pec_v, pec_f, mats, 0)
-
-    # High Menacing Armored Gorget Collar wrapping around the base of the helm!
-    gorget_rings = [
-        ellipse_ring((0, 0.01, 1.25), 0.180, 0.155, n=8),
-        ellipse_ring((0, 0.02, 1.38), 0.165, 0.145, n=8),
-    ]
-    add_loft("gorget_base", gorget_rings, mats, mat_per_ring=[1], cap_end=False)
-    for sx in (-1, 1):
-        add_plate_shard(
-            f"gorget_wing_{sx}",
-            (sx * 0.08, -0.04, 1.28), (sx * 0.18, 0.10, 1.28),
-            (sx * 0.19, 0.07, 1.44), (sx * 0.55, -0.55, 0.3), 0.045, mats, 0, 0.02,
-        )
-
-    # Inset Glowing Royal-Purple Chest Diamond (proudly protruding from pectoral center!)
-    add_diamond_gem("chest_gem", (0.0, -0.228, 1.135), (1, 0, 0), (0, -1, 0), (0, 0, 1), 0.048, 0.036, 0.090, mats, 6)
-
-    # Heavy Faceted Belt + Glowing Purple Diamond Buckle
-    belt_rings = [
-        ellipse_ring((0, -0.01, 0.80), 0.165, 0.132, n=8, front_peak=1.15),
-        ellipse_ring((0, -0.015, 0.87), 0.162, 0.130, n=8, front_peak=1.15),
-    ]
-    add_loft("belt", belt_rings, mats, mat_per_ring=[2])
-    add_diamond_gem("belt_gem", (0.0, -0.158, 0.835), (1, 0, 0), (0, -1, 0), (0, 0, 1), 0.052, 0.036, 0.074, mats, 6)
-    for sx in (-1, 1):
-        add_plate_shard(
-            f"belt_wing_{sx}",
-            (sx * 0.035, -0.145, 0.855), (sx * 0.125, -0.115, 0.875),
-            (sx * 0.085, -0.150, 0.805), (sx * 0.25, -1, 0), 0.024, mats, 5, 0.012,
-        )
-
-    # Layered Sharp Angular Hip Tassets & Central Armored Loin-Banner!
-    add_plate_shard("loin_banner", (-0.078, -0.135, 0.81), (0.078, -0.135, 0.81), (0.0, -0.155, 0.38), (0, -1, 0.1), 0.030, mats, 1, 0.02)
-    for sx in (-1, 1):
-        add_plate_shard(
-            f"tasset_u_{sx}",
-            (sx * 0.07, -0.13, 0.82), (sx * 0.21, 0.00, 0.80),
-            (sx * 0.25, -0.13, 0.56), (sx * 0.65, -0.75, 0.1), 0.036, mats, 0, 0.026,
-        )
-        add_plate_shard(
-            f"tasset_l_{sx}",
-            (sx * 0.13, -0.08, 0.72), (sx * 0.23, 0.09, 0.72),
-            (sx * 0.34, -0.04, 0.45), (sx * 0.85, -0.40, 0.1), 0.034, mats, 2, 0.024,
-        )
-        add_plate_shard(
-            f"tasset_f_{sx}",
-            (sx * 0.055, -0.14, 0.78), (sx * 0.16, -0.10, 0.74),
-            (sx * 0.13, -0.17, 0.50), (sx * 0.3, -0.95, 0.1), 0.030, mats, 2, 0.020,
-        )
+    # Rich Sovereign Boss Palette: Obsidian Plate + Burnished Royal Gold + Crimson-Plum Mantle + Blazing Violet/Crimson Abyss
+    m_obs     = make_mat("ast_obsidian", 0x131022, roughness=0.34, metallic=0.74)
+    m_plate   = make_mat("ast_plate",    0x241D3D, roughness=0.38, metallic=0.68)
+    m_gold    = make_mat("ast_gold",     0xD99B26, roughness=0.24, metallic=0.92)
+    m_gold_dk = make_mat("ast_gold_dk",  0x8C5E14, roughness=0.32, metallic=0.86)
+    m_cloak   = make_mat("ast_cloak",    0x1B0C29, roughness=0.68, metallic=0.10)
+    m_lining  = make_mat("ast_crimson",  0x7F1D3A, roughness=0.55, metallic=0.14)
+    m_horn    = make_mat("ast_horn",     0x1E162B, roughness=0.40, metallic=0.35)
+    m_violet  = make_mat("ast_violet",   0xA855F7, roughness=0.10, metallic=0.10, emission_hex=0x9333EA, emission_strength=3.4)
+    m_magenta = make_mat("ast_magenta",  0xFB7185, roughness=0.08, metallic=0.08, emission_hex=0xF43F5E, emission_strength=3.8)
+    m_rift    = make_mat("ast_rift",     0x6D28D9, roughness=0.16, metallic=0.12, emission_hex=0x7C3AED, emission_strength=2.2)
 
     # =========================================================================
-    # 2. LOW-TUCKED HORNED KNIGHT HELM & SLEEK GLOWING V-VISOR SLITS!
+    # 1. ABYSSAL RIFT BASE & POWERFUL ARMORED LEGS (WIDE SOVEREIGN STANCE)
     # =========================================================================
-    # Tucked slightly lower (1.31..1.62) for fierce broad-shouldered sovereign proportions!
-    helm_rings = [
-        ellipse_ring((0, -0.015, 1.31), 0.095, 0.112, n=8, front_peak=1.18, diamond=True),
-        ellipse_ring((0, -0.025, 1.41), 0.112, 0.128, n=8, front_peak=1.20, diamond=True),
-        ellipse_ring((0, -0.015, 1.50), 0.108, 0.122, n=8, front_peak=1.14, diamond=True),
-        ellipse_ring((0,  0.005, 1.58), 0.072, 0.086, n=8, diamond=True),
-        ellipse_ring((0,  0.020, 1.64), 0.020, 0.028, n=8),
-    ]
-    add_loft("helmet", helm_rings, mats, mat_per_ring=[1, 0, 2, 0])
-
-    # Angular Forehead/Crown Fin & Subtle Dark-Violet Brow Diamond
-    add_plate_shard("helm_crest", (0, -0.12, 1.49), (0, 0.09, 1.54), (0, 0.01, 1.68), (1, 0, 0), 0.028, mats, 2, 0.012)
-    add_diamond_gem("helm_gem", (0, -0.136, 1.485), (1, 0, 0), (0, -1, 0), (0, 0, 1), 0.018, 0.016, 0.028, mats, 5)
-
-    # Iconic Sleek Vertical-V Knight Visor Glowing Eyes (curving sharply down beside nasal ridge!)
-    for sx in (-1, 1):
-        # Upper slanted eye slit
-        add_plate_shard(
-            f"visor_top_{sx}",
-            (sx * 0.018, -0.142, 1.425), (sx * 0.072, -0.112, 1.456),
-            (sx * 0.032, -0.138, 1.372), (sx * 0.25, -0.96, 0.0), 0.014, mats, 6, 0.006,
+    # Cracked obsidian vortex ring at feet (low profile so it anchors him imposingly)
+    add_loft("rift_base", [
+        ring_ellipse((0, 0, 0.00), 0.56, 0.52, 16, wave_amp=0.08, wave_freq=6),
+        ring_ellipse((0, 0, 0.06), 0.44, 0.40, 16, wave_amp=0.06, wave_freq=6),
+    ], mat=m_obs, smooth=False)
+    for k in range(6):
+        a = k * math.pi / 3.0 + 0.25
+        add_crystal(
+            f"base_shard_{k}",
+            (math.cos(a) * 0.46, math.sin(a) * 0.42, 0.09),
+            scale=(0.036, 0.036, 0.11 + (k % 2) * 0.05),
+            rot=(math.sin(a) * 0.22, -math.cos(a) * 0.22, a),
+            mat=m_violet if k % 2 == 0 else m_obs,
         )
 
-    # Bold Saturated Curved Glowing Purple Twin Crown Horns (\  / thicker & fiercely curved!)
+    for sx in (-1, 1):
+        lx = sx * 0.195
+        # Spiked Sabaton armored boots
+        add_box(f"sabaton_{sx}", (0.145, 0.24, 0.11), (lx, -0.055, 0.075), bevel=0.018, mat=m_obs, smooth=False)
+        add_cone(f"toe_spike_{sx}", 0.032, 0.0, 0.10, (lx, -0.20, 0.065), rot=(math.pi * 0.52, 0, 0), segs=5, mat=m_gold)
+        # Flared faceted greaves + gold shin ridge
+        add_loft(f"greave_{sx}", [
+            ring_ellipse((lx, -0.01, 0.11), 0.088, 0.096, 10),
+            ring_ellipse((lx * 1.04, 0.0, 0.34), 0.108, 0.115, 10),
+        ], mat=m_plate, smooth=False)
+        add_box(f"shin_ridge_{sx}", (0.036, 0.045, 0.24), (lx, -0.102, 0.24), bevel=0.008, mat=m_gold, smooth=False)
+        # Sharp horned knee-guard
+        add_crystal(f"knee_{sx}", (lx, -0.118, 0.38), scale=(0.058, 0.042, 0.095), mat=m_gold)
+        # Heavy armored thighs
+        add_loft(f"thigh_{sx}", [
+            ring_ellipse((lx * 1.02, 0.0, 0.36), 0.102, 0.106, 10),
+            ring_ellipse((lx * 0.88, 0.0, 0.58), 0.116, 0.118, 10),
+        ], mat=m_obs, smooth=False)
+
+    # =========================================================================
+    # 2. SOVEREIGN CUIRASS, PULSING ABYSSAL CORE & ROYAL TASSETS
+    # =========================================================================
+    # Waist + Royal Tasset Armor Skirt + Front Crimson-Gold Tabard
+    add_loft("waist", [
+        ring_ellipse((0, 0, 0.54), 0.215, 0.185, 12),
+        ring_ellipse((0, 0, 0.68), 0.235, 0.198, 12),
+    ], mat=m_obs, smooth=False)
+    add_box("belt_buckle", (0.14, 0.065, 0.11), (0, -0.205, 0.62), bevel=0.014, mat=m_gold, smooth=False)
+    add_crystal("belt_gem", (0, -0.242, 0.62), scale=(0.032, 0.022, 0.048), mat=m_magenta)
+    # Front sovereign banner tabard
+    add_ribbon("front_tabard", [(0, -0.20, 0.58), (0, -0.22, 0.38), (0, -0.23, 0.18)], [0.16, 0.19, 0.12], 0.022, mat=m_lining, smooth=False)
+    add_ribbon("front_tabard_trim", [(0, -0.212, 0.56), (0, -0.232, 0.38), (0, -0.242, 0.21)], [0.04, 0.04, 0.02], 0.012, mat=m_gold, smooth=False)
+    # Armored side tasset plates with gold trim
+    for sx in (-1, 1):
+        add_box(f"tasset_{sx}", (0.12, 0.22, 0.24), (sx * 0.26, 0.0, 0.48), rot=(0, sx * -0.22, 0), bevel=0.016, mat=m_plate, smooth=False)
+        add_box(f"tasset_tr_{sx}", (0.128, 0.228, 0.032), (sx * 0.275, 0.0, 0.38), rot=(0, sx * -0.22, 0), bevel=0.006, mat=m_gold, smooth=False)
+
+    # Broad V-Tapered Sovereign Torso / Cuirass
+    add_loft("cuirass", [
+        ring_ellipse((0, 0, 0.66), 0.228, 0.192, 12),
+        ring_ellipse((0, 0, 0.88), 0.310, 0.235, 12),
+        ring_ellipse((0, 0, 1.06), 0.345, 0.245, 12),
+        ring_ellipse((0, 0, 1.15), 0.245, 0.190, 12),
+    ], mat=m_obs, smooth=False)
+
+    # Exposed Pulsing Abyssal Singularity Core in chest + Gold Ribcage Frame!
+    add_sphere("chest_core", r=0.088, loc=(0, -0.222, 0.92), scale=(1.0, 0.65, 1.15), segs=12, rings=10, mat=m_magenta, smooth=False)
+    add_ring("chest_core_ring", (0, -0.238, 0.92), 0.112, 0.018, segs=12, mat=m_gold)
+    for sx in (-1, 1):
+        for rz, ang in ((0.84, 0.22), (0.94, 0.0), (1.03, -0.22)):
+            add_box(f"rib_{sx}_{int(rz*100)}", (0.14, 0.042, 0.026), (sx * 0.16, -0.215, rz), rot=(0, sx * ang, sx * 0.25), bevel=0.006, mat=m_gold, smooth=False)
+
+    # High Cathedral Armored Collar framing his head
+    add_loft("gorget", [
+        ring_ellipse((0, 0.02, 1.10), 0.235, 0.205, 12),
+        ring_ellipse((0, 0.06, 1.26), 0.275, 0.225, 12),
+    ], mat=m_plate, cap_end=False, smooth=False)
+    for sx in (-1, 1):
+        add_cone(f"collar_spire_{sx}", 0.040, 0.0, 0.22, (sx * 0.22, 0.10, 1.32), rot=(-0.22, sx * 0.28, 0), segs=5, mat=m_gold)
+
+    # =========================================================================
+    # 3. TOWERING CATHEDRAL PAULDRONS (MULTI-TIERED OBSIDIAN & GOLD)
+    # =========================================================================
+    for sx in (-1, 1):
+        px = sx * 0.38
+        # Lower pauldron tier
+        add_box(f"pauld_lo_{sx}", (0.24, 0.26, 0.16), (px, 0.0, 1.04), rot=(0, sx * -0.24, 0), bevel=0.022, mat=m_plate, smooth=False)
+        # Upper spiked cathedral tier
+        add_box(f"pauld_hi_{sx}", (0.26, 0.24, 0.15), (px * 1.04, 0.0, 1.15), rot=(0, sx * -0.35, 0), bevel=0.022, mat=m_obs, smooth=False)
+        add_box(f"pauld_gold_{sx}", (0.275, 0.255, 0.036), (px * 1.05, 0.0, 1.18), rot=(0, sx * -0.35, 0), bevel=0.008, mat=m_gold, smooth=False)
+        # Towering outer pauldron spikes + violet rift crystal
+        add_cone(f"pauld_spk1_{sx}", 0.048, 0.0, 0.28, (sx * 0.50, 0.0, 1.26), rot=(0, sx * 0.42, 0), segs=5, mat=m_gold)
+        add_cone(f"pauld_spk2_{sx}", 0.038, 0.0, 0.20, (sx * 0.44, 0.08, 1.24), rot=(-0.25, sx * 0.30, 0), segs=5, mat=m_obs)
+        add_crystal(f"pauld_gem_{sx}", (sx * 0.41, -0.12, 1.12), scale=(0.035, 0.026, 0.065), mat=m_violet)
+
+    # =========================================================================
+    # 4. CROWNED SOVEREIGN DEMON-KING HELM & 4 SWEEPING HORNS
+    # =========================================================================
+    # Faceted angular abyssal helm
+    add_sphere("helm_head", r=0.165, loc=(0, -0.01, 1.26), scale=(0.94, 1.06, 1.12), segs=12, rings=10, mat=m_obs, smooth=False)
+    add_box("helm_jaw", (0.18, 0.18, 0.12), (0, -0.055, 1.17), bevel=0.022, mat=m_plate, smooth=False)
+    add_box("helm_crest", (0.045, 0.24, 0.10), (0, 0.01, 1.41), bevel=0.010, mat=m_gold, smooth=False)
+    # Blazing Crimson-Violet Tri-Slit Demonic Eyes
+    for sx in (-1, 1):
+        add_box(f"eye_slit_{sx}", (0.068, 0.028, 0.022), (sx * 0.060, -0.168, 1.265), rot=(0, sx * -0.25, 0), bevel=0.004, mat=m_magenta, smooth=False)
+    add_crystal("third_eye", (0, -0.172, 1.325), scale=(0.018, 0.016, 0.034), mat=m_violet)
+
+    # Royal 5-Spire Sovereign Crown of the Abyss!
+    add_loft("crown_band", [
+        ring_ellipse((0, -0.01, 1.355), 0.175, 0.185, 14),
+        ring_ellipse((0, -0.01, 1.395), 0.182, 0.192, 14),
+    ], mat=m_gold, cap_start=False, cap_end=False, smooth=False)
+    for k, (ang, h_sp) in enumerate([(-0.95, 0.15), (-0.48, 0.19), (0.0, 0.26), (0.48, 0.19), (0.95, 0.15)]):
+        cx = math.sin(ang) * 0.175
+        cy = -math.cos(ang) * 0.185 - 0.01
+        add_cone(f"crown_spire_{k}", 0.026, 0.0, h_sp, (cx, cy, 1.39 + h_sp * 0.45), rot=(-0.18 * math.cos(ang), 0.18 * math.sin(ang), 0), segs=4, mat=m_gold)
+
+    # 4 Colossal Sweeping Sovereign Horns (2 huge outer curved horns + 2 inner upward horns)
     for sx in (-1, 1):
         add_curved_horn(
-            f"helm_horn_{sx}",
+            f"horn_outer_{sx}",
             [
-                (sx * 0.082, -0.02, 1.49),
-                (sx * 0.165, -0.02, 1.56),
-                (sx * 0.175, -0.005, 1.67),
-                (sx * 0.125,  0.010, 1.77),
+                (sx * 0.14, 0.01, 1.34),
+                (sx * 0.28, 0.05, 1.44),
+                (sx * 0.39, 0.02, 1.59),
+                (sx * 0.34, -0.08, 1.76),
             ],
-            [0.044, 0.035, 0.022],
-            [0.030, 0.022, 0.012],
-            (0, -1, 0),
-            mats, base_mi=5, glow_mi=6,
+            [0.052, 0.042, 0.028, 0.008],
+            mat=m_horn,
+        )
+        # Gold horn rings
+        add_ring(f"horn_ring_{sx}", (sx * 0.28, 0.05, 1.44), 0.046, 0.010, segs=10, rot=(0.4, sx * 0.6, 0), mat=m_gold)
+        # Secondary inner jagged horns
+        add_curved_horn(
+            f"horn_inner_{sx}",
+            [
+                (sx * 0.10, 0.05, 1.38),
+                (sx * 0.17, 0.11, 1.52),
+                (sx * 0.15, 0.14, 1.66),
+            ],
+            [0.032, 0.022, 0.006],
+            mat=m_violet,
         )
 
     # =========================================================================
-    # 3. MASSIVE BULKY 3D SCULPTED WINGED PAULDRONS (Solid Armored Volumes!)
+    # 5. COLOSSAL 4-WINGED DEMON-LORD WINGS (IMPOSING BOSS SILHOUETTE!)
     # =========================================================================
     for sx in (-1, 1):
-        # Solid sculpted 3D armored shoulder dome wrapping over the deltoid!
-        p_rings = [
-            ellipse_ring((sx * 0.25, 0.00, 1.12), 0.125, 0.138, n=6, rot_y=sx * -0.25),
-            ellipse_ring((sx * 0.30, 0.00, 1.24), 0.155, 0.155, n=6, rot_y=sx * -0.35),
-            ellipse_ring((sx * 0.35, 0.01, 1.33), 0.110, 0.120, n=6, rot_y=sx * -0.45),
+        # Upper Towering Wing Spar (Obsidian + Gold joints)
+        w0 = (sx * 0.14, 0.21, 1.05)
+        w1 = (sx * 0.48, 0.34, 1.48)
+        w2 = (sx * 0.88, 0.30, 1.64)
+        w3 = (sx * 1.06, 0.16, 1.36)
+        add_tube(f"wing_spar_up_{sx}", [w0, w1, w2, w3], [0.042, 0.036, 0.026, 0.010], mat=m_obs, n=6, smooth=False)
+        add_sphere(f"wing_joint_{sx}", r=0.050, loc=w1, segs=8, rings=6, mat=m_gold, smooth=False)
+        add_cone(f"wing_claw_{sx}", 0.032, 0.0, 0.18, (sx * 0.48, 0.32, 1.58), rot=(0.2, sx * 0.25, 0), segs=5, mat=m_gold)
+
+        # Secondary wing fingers & glowing violet-rift membranes
+        fingers = [
+            (w1, (sx * 0.72, 0.32, 1.04)),
+            (w2, (sx * 0.92, 0.24, 1.06)),
+            (w2, (sx * 1.04, 0.16, 1.24)),
         ]
-        add_loft(f"pauldron_dome_{sx}", p_rings, mats, mat_per_ring=[1, 0])
+        for fi, (fa, fb) in enumerate(fingers):
+            add_tube(f"wing_fin_{sx}_{fi}", [fa, fb], [0.020, 0.007], mat=m_obs, n=5, smooth=False)
 
-        # Heavy Beveled Outer Wing Blade flaring sharply sideways!
-        add_plate_shard(
-            f"pauldron_wing_{sx}",
-            (sx * 0.24, -0.14, 1.23), (sx * 0.24, 0.14, 1.23),
-            (sx * 0.54, 0.02, 1.29), (sx * 0.30, -0.10, 0.95), 0.075, mats, 0, 0.052,
+        # Sculpted glowing energy wing membrane ribbons fanning cleanly between spars
+        add_ribbon(
+            f"wing_mem_a_{sx}",
+            [(sx * 0.18, 0.23, 0.98), (sx * 0.50, 0.34, 1.26), (sx * 0.78, 0.30, 1.34)],
+            [0.24, 0.36, 0.22], 0.016, mat=m_rift, smooth=False,
         )
-        # Tall Swept Upper Shoulder Horn/Ridge flanking the helmet!
-        add_plate_shard(
-            f"pauldron_crest_{sx}",
-            (sx * 0.20, -0.11, 1.27), (sx * 0.28, 0.11, 1.27),
-            (sx * 0.35, 0.01, 1.50), (sx * 0.45, -0.25, 0.85), 0.068, mats, 2, 0.040,
+        add_ribbon(
+            f"wing_mem_b_{sx}",
+            [(sx * 0.56, 0.33, 1.38), (sx * 0.82, 0.28, 1.44), (sx * 1.00, 0.18, 1.26)],
+            [0.26, 0.30, 0.12], 0.014, mat=m_violet, smooth=False,
         )
-        # Lower layered shoulder flange hugging the upper arm
-        add_plate_shard(
-            f"pauldron_flange_{sx}",
-            (sx * 0.27, -0.13, 1.15), (sx * 0.27, 0.13, 1.15),
-            (sx * 0.45, 0.00, 1.04), (sx * 0.88, -0.15, 0.42), 0.056, mats, 1, 0.032,
+
+        # Lower Jagged Blade-Wings framing his waist!
+        lw0 = (sx * 0.14, 0.20, 0.78)
+        lw1 = (sx * 0.46, 0.32, 0.66)
+        lw2 = (sx * 0.68, 0.24, 0.42)
+        add_tube(f"wing_spar_lo_{sx}", [lw0, lw1, lw2], [0.030, 0.024, 0.008], mat=m_gold_dk, n=6, smooth=False)
+        add_ribbon(
+            f"wing_mem_lo_{sx}",
+            [(sx * 0.18, 0.22, 0.74), (sx * 0.44, 0.31, 0.60), (sx * 0.64, 0.24, 0.44)],
+            [0.14, 0.20, 0.08], 0.012, mat=m_lining, smooth=False,
         )
-        # Front faceted bevel stud
-        add_diamond_gem(
-            f"pauldron_stud_{sx}",
-            (sx * 0.26, -0.135, 1.23), (1, 0, 0), (0, -1, 0), (0, 0, 1), 0.030, 0.026, 0.032, mats, 2,
+
+    # Sweeping Royal Obsidian & Crimson War-Mantle
+    add_ribbon("cape_outer", [(0, 0.22, 1.08), (0, 0.32, 0.68), (0, 0.40, 0.28), (0, 0.44, 0.08)], [0.42, 0.54, 0.62, 0.52], 0.026, mat=m_cloak, smooth=False)
+    add_ribbon("cape_inner", [(0, 0.205, 1.05), (0, 0.305, 0.68), (0, 0.385, 0.30), (0, 0.425, 0.12)], [0.36, 0.46, 0.54, 0.44], 0.014, mat=m_lining, smooth=False)
+
+    # =========================================================================
+    # 6. ARMS, COLOSSAL "LÂMINA DO CATACLISMO" GREATSWORD & SINGULARITY ORB
+    # =========================================================================
+    # Right Arm (holding Colossal Split-Blade Abyssal Greatsword)
+    r_hand = Vector((-0.44, -0.22, 0.76))
+    add_tube("arm_R", [(-0.32, 0.0, 1.00), (-0.42, -0.08, 0.86), (-0.44, -0.19, 0.77)], [0.095, 0.084, 0.074], mat=m_plate, n=8, smooth=False)
+    add_sphere("gaunt_R", r=0.078, loc=r_hand, segs=10, rings=8, mat=m_gold, smooth=False)
+
+    # Colossal "Lâmina do Cataclismo" (Split Obsidian-Gold Greatsword with Blazing Violet Core!)
+    sd = Vector((-0.24, -0.42, 0.88)).normalized()
+    ref = Vector((1, 0, 0))
+    s_side = sd.cross(ref).normalized()
+    s_fwd = s_side.cross(sd).normalized()
+    # Long two-handed hilt & spiked pommel
+    add_tube("sw_hilt", [r_hand - sd * 0.28, r_hand + sd * 0.16], [0.028, 0.032], mat=m_obs, n=8, smooth=False)
+    add_crystal("sw_pommel", r_hand - sd * 0.32, scale=(0.048, 0.048, 0.072), mat=m_gold)
+    # Massive horned sovereign crossguard
+    add_tube("sw_guard", [r_hand + sd * 0.18 - s_side * 0.26, r_hand + sd * 0.18 + s_side * 0.26], [0.034, 0.034], mat=m_gold, n=8, smooth=False)
+    add_crystal("sw_guard_core", r_hand + sd * 0.19, scale=(0.055, 0.055, 0.068), mat=m_magenta)
+    # Split-prong twin obsidian outer blades flanking a blazing violet energy core!
+    for side_s in (-1, 1):
+        p_base = r_hand + sd * 0.22 + s_side * (side_s * 0.068)
+        p_mid  = r_hand + sd * 0.92 + s_side * (side_s * 0.056)
+        p_tip  = r_hand + sd * 1.38 + s_side * (side_s * 0.012)
+        add_tube(f"sw_prong_{side_s}", [p_base, p_mid, p_tip], [0.042, 0.034, 0.008], mat=m_obs, n=4, smooth=False)
+    # Blazing energy core blade running between the split obsidian prongs
+    add_tube("sw_core_blade", [r_hand + sd * 0.22, r_hand + sd * 0.98, r_hand + sd * 1.48], [0.048, 0.038, 0.006], mat=m_violet, n=4, smooth=False)
+
+    # Left Arm (raised sovereign command pose channeling an Abyssal Singularity Orb!)
+    l_hand = Vector((0.46, -0.26, 0.94))
+    add_tube("arm_L", [(0.32, 0.0, 1.00), (0.42, -0.10, 0.94), (0.45, -0.22, 0.94)], [0.095, 0.084, 0.074], mat=m_plate, n=8, smooth=False)
+    add_claw_hand("hand_L", l_hand, (0.2, -0.9, 0.25), scale=1.05, mat_armor=m_gold, mat_claw=m_obs, mat_glow=m_magenta)
+    # Floating Abyssal Singularity Orb above his left claw
+    orb_c = l_hand + Vector((0.06, -0.16, 0.16))
+    add_sphere("singularity_orb", r=0.095, loc=orb_c, segs=14, rings=10, mat=m_magenta, smooth=False)
+    add_ring("singularity_ring", orb_c, 0.145, 0.014, segs=16, rot=(0.65, 0.45, 0.0), mat=m_violet)
+
+    # =========================================================================
+    # 7. SIGNATURE BOSS FEATURE: FLOATING "BRAÇOS CARDINAIS" (ABYSSAL CLAWS!)
+    # =========================================================================
+    for sx in (-1, 1):
+        rift_loc = (sx * 0.56, -0.06, 0.72)
+        add_ring(f"cardinal_rift_{sx}", rift_loc, 0.13, 0.016, segs=12, rot=(0.2, sx * 0.75, 0), mat=m_violet)
+        add_claw_hand(
+            f"cardinal_claw_{sx}",
+            (sx * 0.60, -0.14, 0.72),
+            (sx * 0.35, -0.92, -0.08),
+            scale=1.25,
+            mat_armor=m_obs,
+            mat_claw=m_gold,
+            mat_glow=m_magenta,
         )
 
     # =========================================================================
-    # 4. MUSCULAR FACETED LEGS, BULKY KNEE GUARDS, ANKLE CUFFS & SABATONS
-    # =========================================================================
-    leg_specs = [
-        ("R", -1, [
-            (-0.12, -0.01, 0.74), (-0.18, -0.04, 0.58), (-0.22, -0.06, 0.46),
-            (-0.26, -0.02, 0.28), (-0.29,  0.00, 0.14), (-0.31, -0.03, 0.04),
-        ]),
-        ("L",  1, [
-            ( 0.12,  0.01, 0.74), ( 0.18, -0.01, 0.58), ( 0.22, -0.03, 0.46),
-            ( 0.27,  0.01, 0.28), ( 0.30,  0.03, 0.14), ( 0.32,  0.01, 0.04),
-        ]),
-    ]
-    for tag, sx, jts in leg_specs:
-        add_limb_tube(
-            f"leg_{tag}",
-            jts,
-            [
-                (0.128, 0.122), (0.118, 0.118), (0.092, 0.098),
-                (0.105, 0.108), (0.082, 0.086), (0.078, 0.088),
-            ],
-            mats, n=6, mat_per_seg=[0, 2, 1, 0, 1],
-        )
-        # Bulky 3D Sculpted Knee-Guard
-        kn = Vector(jts[2])
-        add_plate_shard(
-            f"knee_{tag}",
-            kn + Vector((sx * -0.085, -0.085, 0.075)), kn + Vector((sx * 0.085, -0.075, 0.075)),
-            kn + Vector((sx * 0.015, -0.155, -0.10)), (sx * 0.25, -0.95, 0.18), 0.056, mats, 2, 0.038,
-        )
-        # Flared Spiky Shin/Ankle Collar Guard
-        ank = Vector(jts[4])
-        for side_ang in (-0.85, 0.85):
-            add_plate_shard(
-                f"ank_sp_{tag}_{side_ang:.1f}",
-                ank + Vector((sx * 0.04 * side_ang, -0.075, -0.01)),
-                ank + Vector((sx * 0.085 * side_ang,  0.055, -0.01)),
-                ank + Vector((sx * 0.14 * side_ang, -0.03,  0.12)),
-                (sx * side_ang, -0.4, 0.4), 0.030, mats, 2, 0.016,
-            )
-        # Broad Armored Sabaton Boot firmly planted on Z = 0
-        ft = Vector(jts[5])
-        fwd_boot = Vector((sx * 0.28, -0.96, 0.0)).normalized()
-        side_boot = Vector((0, 0, 1)).cross(fwd_boot).normalized()
-        boot_rings = [
-            [ft + side_boot * (-0.075) - fwd_boot * 0.085 + Vector((0, 0, -0.04)),
-             ft + side_boot * ( 0.075) - fwd_boot * 0.085 + Vector((0, 0, -0.04)),
-             ft + side_boot * ( 0.068) - fwd_boot * 0.055 + Vector((0, 0,  0.075)),
-             ft + side_boot * (-0.068) - fwd_boot * 0.055 + Vector((0, 0,  0.075))],
-            [ft + side_boot * (-0.088) + fwd_boot * 0.085 + Vector((0, 0, -0.04)),
-             ft + side_boot * ( 0.088) + fwd_boot * 0.085 + Vector((0, 0, -0.04)),
-             ft + side_boot * ( 0.062) + fwd_boot * 0.075 + Vector((0, 0,  0.068)),
-             ft + side_boot * (-0.062) + fwd_boot * 0.075 + Vector((0, 0,  0.068))],
-            [ft + side_boot * (-0.028) + fwd_boot * 0.22 + Vector((0, 0, -0.04)),
-             ft + side_boot * ( 0.028) + fwd_boot * 0.22 + Vector((0, 0, -0.04)),
-             ft + side_boot * ( 0.018) + fwd_boot * 0.19 + Vector((0, 0,  0.018)),
-             ft + side_boot * (-0.018) + fwd_boot * 0.19 + Vector((0, 0,  0.018))],
-        ]
-        add_loft(f"boot_{tag}", boot_rings, mats, mat_per_ring=[0, 2])
-
-    # =========================================================================
-    # 5. SCULPTED ARMORED ARMS, GAUNTLETS & MASSIVE ABYSSAL GREATSWORD
-    # =========================================================================
-    r_hand = Vector((-0.44, -0.15, 0.77))
-    add_limb_tube(
-        "arm_R",
-        [(-0.26, -0.01, 1.18), (-0.33, -0.03, 1.05), (-0.37, -0.04, 0.96), (-0.42, -0.11, 0.84), r_hand],
-        [(0.092, 0.090), (0.084, 0.084), (0.074, 0.074), (0.086, 0.086), (0.068, 0.068)],
-        mats, n=6, mat_per_seg=[1, 0, 2, 0],
-    )
-    # Right Armored Fist Block wrapped cleanly around the greatsword grip
-    add_diamond_gem("fist_R", r_hand, (1, 0, 0), (0, -1, 0), (0, 0, 1), 0.065, 0.068, 0.065, mats, 0)
-
-    l_hand = Vector((0.46, -0.09, 0.77))
-    add_limb_tube(
-        "arm_L",
-        [(0.26, 0.00, 1.18), (0.34, 0.01, 1.05), (0.38, 0.01, 0.96), (0.43, -0.05, 0.84), l_hand],
-        [(0.092, 0.090), (0.084, 0.084), (0.074, 0.074), (0.086, 0.086), (0.066, 0.066)],
-        mats, n=6, mat_per_seg=[1, 0, 2, 0],
-    )
-    # Solid Armored Left Gauntlet Hand + Articulated Curled Clawed Fingers (fully attached!)
-    add_diamond_gem("hand_L", l_hand + Vector((0.00, 0.00, -0.035)), (1, 0, 0), (0, -1, 0), (0, 0, 1), 0.058, 0.064, 0.058, mats, 0)
-    for fi, foff in enumerate((-0.030, 0.0, 0.030)):
-        add_plate_shard(
-            f"lclaw_{fi}",
-            l_hand + Vector((0.025, foff - 0.014, -0.055)),
-            l_hand + Vector((0.025, foff + 0.014, -0.055)),
-            l_hand + Vector((-0.035, foff - 0.008, -0.145)),
-            (1, 0, 0), 0.020, mats, 2, 0.014,
-        )
-    # Left Thumb curling inward
-    add_plate_shard(
-        "lthumb",
-        l_hand + Vector((-0.025, -0.045, -0.035)),
-        l_hand + Vector((-0.005, -0.045, -0.055)),
-        l_hand + Vector((-0.055, -0.055, -0.105)),
-        (0, -1, 0), 0.020, mats, 2, 0.010,
-    )
-
-    # MASSIVE ABYSSAL GREATSWORD held by Right Hand (-X)
-    sw_dir = Vector((-0.78, -0.32, -0.54)).normalized()
-    sw_up = Vector((-0.48, -0.18, 0.86)).normalized()
-    sw_side = sw_dir.cross(sw_up).normalized()
-    sw_up = sw_side.cross(sw_dir).normalized()
-
-    grip_p0 = r_hand - sw_dir * 0.24
-    grip_p1 = r_hand + sw_dir * 0.10
-    add_limb_tube("sword_grip", [grip_p0, grip_p1], [(0.030, 0.030), (0.036, 0.036)], mats, n=6, mat_per_seg=[1])
-    add_diamond_gem("sword_pommel", grip_p0, sw_side, sw_up, sw_dir, 0.048, 0.048, 0.058, mats, 2)
-
-    # Ornate Chunky Crossguard + Glowing Purple Center Gem!
-    cg = grip_p1
-    for su in (-1, 1):
-        add_plate_shard(
-            f"guard_{su}",
-            cg - sw_dir * 0.05 + sw_up * (su * 0.02),
-            cg + sw_dir * 0.06 + sw_up * (su * 0.02),
-            cg - sw_dir * 0.03 + sw_up * (su * 0.23),
-            sw_side, 0.052, mats, 0, 0.022,
-        )
-    add_diamond_gem("guard_gem", cg + sw_dir * 0.02, sw_dir, sw_side, sw_up, 0.042, 0.040, 0.046, mats, 6)
-
-    # Broad Faceted Greatsword Blade with Dark Spine, Recessed Fuller & Blazing Purple Crystal Edge/Tip!
-    bm_sw = bmesh.new()
-    blade_secs = [
-        (0.05, 0.095, 0.092, 0.036),
-        (0.35, 0.102, 0.100, 0.034),
-        (0.70, 0.106, 0.110, 0.030),
-        (0.95, 0.074, 0.088, 0.022),
-    ]
-    sw_rings = []
-    for dist, wt, wb, th in blade_secs:
-        c = cg + sw_dir * dist
-        sw_rings.append([
-            bm_sw.verts.new(c + sw_up * wt),          # 0: top dark spine
-            bm_sw.verts.new(c + sw_side * th),        # 1: front central ridge
-            bm_sw.verts.new(c - sw_up * wb),          # 2: bottom glowing purple edge
-            bm_sw.verts.new(c - sw_side * th),        # 3: back central ridge
-        ])
-    v_tip = bm_sw.verts.new(cg + sw_dir * 1.22 - sw_up * 0.02)
-
-    for i in range(len(sw_rings) - 1):
-        ra, rb = sw_rings[i], sw_rings[i + 1]
-        for s in range(4):
-            sn = (s + 1) % 4
-            f = bm_sw.faces.new((ra[s], ra[sn], rb[sn], rb[s]))
-            if s in (1, 2):
-                f.material_index = 5 if i < 2 else 6
-            else:
-                f.material_index = 1 if i == 0 else (0 if i == 1 else 2)
-    for s in range(4):
-        sn = (s + 1) % 4
-        bm_sw.faces.new((sw_rings[-1][s], sw_rings[-1][sn], v_tip)).material_index = 6
-    link_flat("sword_blade", bm_sw, mats)
-
-    # =========================================================================
-    # 6. SWEEPING TATTERED ABYSSAL CAPE (Dark Outer + Deep Royal-Purple Inner!)
-    # =========================================================================
-    bm_c = bmesh.new()
-    rows_spec = [
-        (1.26, 0.14, -0.24, 0.26, 0.02),
-        (1.00, 0.22, -0.36, 0.45, 0.045),
-        (0.68, 0.30, -0.46, 0.62, 0.055),
-        (0.36, 0.38, -0.50, 0.78, 0.065),
-        (0.16, 0.45, -0.46, 0.88, 0.055),
-    ]
-    hem_dz = [0.00, 0.16, -0.06, 0.15, -0.08, 0.14, -0.06]
-    n_cols = 7
-    front_grid, back_grid = [], []
-    thick_c = 0.028
-    for r_idx, (rz, ry, xmin, xmax, wamp) in enumerate(rows_spec):
-        fg_row, bg_row = [], []
-        for c_idx in range(n_cols):
-            u = c_idx / float(n_cols - 1)
-            x = xmin + (xmax - xmin) * u
-            fold = math.sin(u * math.pi * 2.6 + r_idx * 0.45) * wamp
-            y = ry + fold + 0.06 * ((u - 0.35) ** 2)
-            z = rz + (hem_dz[c_idx] if r_idx == len(rows_spec) - 1 else 0.0)
-            fg_row.append(bm_c.verts.new(Vector((x, y - thick_c * 0.5, z))))
-            bg_row.append(bm_c.verts.new(Vector((x, y + thick_c * 0.5, z))))
-        front_grid.append(fg_row)
-        back_grid.append(bg_row)
-
-    for r in range(len(rows_spec) - 1):
-        for c in range(n_cols - 1):
-            fi = bm_c.faces.new((front_grid[r][c], front_grid[r + 1][c], front_grid[r + 1][c + 1], front_grid[r][c + 1]))
-            fi.material_index = 4
-            fo = bm_c.faces.new((back_grid[r][c], back_grid[r][c + 1], back_grid[r + 1][c + 1], back_grid[r + 1][c]))
-            fo.material_index = 3
-
-    for r in range(len(rows_spec) - 1):
-        bm_c.faces.new((front_grid[r][0], back_grid[r][0], back_grid[r + 1][0], front_grid[r + 1][0])).material_index = 3
-        bm_c.faces.new((front_grid[r][-1], front_grid[r + 1][-1], back_grid[r + 1][-1], back_grid[r][-1])).material_index = 4
-    for c in range(n_cols - 1):
-        bm_c.faces.new((front_grid[-1][c], back_grid[-1][c], back_grid[-1][c + 1], front_grid[-1][c + 1])).material_index = 4
-    link_flat("cape", bm_c, mats)
-
-    # Sharp upper purple mantle collar flare behind left shoulder (+X)
-    add_plate_shard(
-        "cape_flare_L",
-        (0.26, 0.14, 1.24), (0.36, 0.16, 1.05),
-        (0.62, 0.22, 0.88), (0.2, -0.95, 0.2), 0.028, mats, 4, 0.018,
-    )
-
-    # =========================================================================
-    # 7. JOIN INTO SINGLE CLEAN MESH, NORMALIZE & EXPORT COMPACT .GLB
+    # NORMALIZE TO BOSS SCALE (target_h = 1.65) & EXPORT GLB + PREVIEWS
     # =========================================================================
     bpy.context.view_layer.update()
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in meshes:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = meshes[0]
-    bpy.ops.object.join()
-    hero = bpy.context.view_layer.objects.active
-    hero.name = "astaroth_boss"
-
-    bpy.context.view_layer.update()
     mn = Vector((1e9, 1e9, 1e9))
     mx = Vector((-1e9, -1e9, -1e9))
-    for c in hero.bound_box:
-        w = hero.matrix_world @ Vector(c)
-        mn.x, mn.y, mn.z = min(mn.x, w.x), min(mn.y, w.y), min(mn.z, w.z)
-        mx.x, mx.y, mx.z = max(mx.x, w.x), max(mx.y, w.y), max(mx.z, w.z)
+    for o in meshes:
+        for c in o.bound_box:
+            w = o.matrix_world @ Vector(c)
+            mn.x, mn.y, mn.z = min(mn.x, w.x), min(mn.y, w.y), min(mn.z, w.z)
+            mx.x, mx.y, mx.z = max(mx.x, w.x), max(mx.y, w.y), max(mx.z, w.z)
     h = max(0.001, mx.z - mn.z)
-    scale = 1.65 / h
-    hero.location = Vector((0.0, 0.0, -mn.z * scale))
-    hero.scale = hero.scale * scale
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    sc = 1.65 / h
+    cx, cy = (mn.x + mx.x) * 0.5, (mn.y + mx.y) * 0.5
+    for o in meshes:
+        o.location = Vector(((o.location.x - cx) * sc, (o.location.y - cy) * sc, (o.location.z - mn.z) * sc))
+        o.scale = o.scale * sc
+    bpy.context.view_layer.update()
 
-    os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=OUT_GLB,
         export_format="GLB",
@@ -627,27 +372,22 @@ def build_astaroth():
         export_cameras=False,
         export_lights=False,
     )
-    print(f"[ASTAROTH V2 GLB] {os.path.basename(OUT_GLB)} ({os.path.getsize(OUT_GLB):,} bytes)")
+    tri_count = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
+    print(f"[BOSS GLB] astaroth_boss.glb ({os.path.getsize(OUT_GLB):,} bytes, {tri_count:,} tris)")
 
-    # =========================================================================
-    # 8. RENDER EEVEE PREVIEW
-    # =========================================================================
+    # Render front-3/4 and back previews for visual verification
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
-    scene.render.resolution_x = 760
-    scene.render.resolution_y = 600
-    scene.render.filepath = PREVIEW_PNG
-
+    scene.render.resolution_x = 800
+    scene.render.resolution_y = 720
     world = bpy.data.worlds.new("W")
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     if bg:
-        bg.inputs["Color"].default_value = (0.015, 0.018, 0.032, 1.0)
-        bg.inputs["Strength"].default_value = 0.8
-
-    bpy.ops.mesh.primitive_cylinder_add(vertices=36, radius=0.45, depth=0.06, location=(0, 0, -0.03))
-    bpy.context.active_object.data.materials.append(make_mat("ped", 0xdc4a4a, roughness=0.4))
+        bg.inputs["Color"].default_value = (0.015, 0.012, 0.032, 1.0)
+        bg.inputs["Strength"].default_value = 0.85
 
     def add_light(name, ltype, loc, energy, color=(1, 1, 1), rot=(0, 0, 0)):
         ld = bpy.data.lights.new(name=name, type=ltype)
@@ -658,21 +398,24 @@ def build_astaroth():
         lo.rotation_euler = Euler(rot, "XYZ")
         scene.collection.objects.link(lo)
 
-    add_light("key", "AREA", (-1.8, -3.4, 2.8), 180, (0.95, 0.92, 1.0), (0.85, 0.0, -0.45))
-    add_light("rim", "AREA", (2.4, 1.8, 2.6), 140, (0.75, 0.45, 1.0), (1.0, 0.0, 2.3))
-    add_light("fill", "POINT", (2.2, -2.2, 1.4), 70, (0.70, 0.72, 0.95))
+    add_light("key", "AREA", (-2.4, -4.0, 3.6), 340, (1.0, 0.94, 0.90), (0.85, 0.0, -0.48))
+    add_light("rim", "AREA", (2.8, 2.8, 3.2), 280, (0.72, 0.30, 1.0), (1.0, 0.0, 2.3))
+    add_light("fill", "POINT", (2.4, -2.6, 1.6), 120, (0.95, 0.78, 1.0))
 
     cam_d = bpy.data.cameras.new("Cam")
     cam_d.lens = 45
     cam = bpy.data.objects.new("Cam", cam_d)
-    cam.location = Vector((0.45, -3.25, 1.35))
-    direction = Vector((-0.08, 0.0, 0.78)) - cam.location
-    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
     scene.collection.objects.link(cam)
     scene.camera = cam
 
-    bpy.ops.render.render(write_still=True)
-    print(f"[PREVIEW ASTAROTH V2] Rendered {PREVIEW_PNG}")
+    for tag, cam_loc in [
+        ("front34", Vector((0.95, -3.55, 1.35))),
+        ("back",    Vector((0.95,  3.55, 1.45))),
+    ]:
+        cam.location = cam_loc
+        cam.rotation_euler = (Vector((0, 0, 0.80)) - cam_loc).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = os.path.join(PREVIEW_DIR, f"preview_astaroth_{tag}.png")
+        bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

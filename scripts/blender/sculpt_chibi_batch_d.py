@@ -71,18 +71,42 @@ def sculpt_alquimista():
     add_sphere("glove_L", r=0.054, loc=l_hand, mat=m_leath)
     add_sphere("vial_L", r=0.072, loc=l_hand + Vector((0.02, -0.02, 0.06)), mat=m_red)
 
-    # Cheerful Chemist Chibi Head + Aviator Cap + Oversized Brass Goggles on Forehead!
-    add_sphere("head", r=0.220, loc=(0, 0, 0.695), scale=(1.02, 0.98, 0.92), segs=22, rings=16, mat=m_skin)
-    add_sphere("nose", r=0.030, loc=(0, -0.215, 0.668), scale=(1.08, 0.85, 0.80), mat=m_skin)
+    # Bald Chemist Chibi Head + Expressive Mustache + Brass Goggles Strap on Forehead!
+    add_sphere("head", r=0.220, loc=(0, 0, 0.695), scale=(1.02, 0.98, 0.96), segs=24, rings=18, mat=m_skin)
+    add_sphere("nose", r=0.032, loc=(0, -0.215, 0.668), scale=(1.10, 0.88, 0.82), mat=m_skin)
     for sx in (-1, 1):
+        add_sphere(f"ear_{sx}", r=0.044, loc=(sx * 0.218, -0.01, 0.682), scale=(0.58, 0.78, 1.00), mat=m_skin)
         add_sphere(f"eye_{sx}", r=0.032, loc=(sx * 0.078, -0.198, 0.700), scale=(0.90, 0.55, 1.12), mat=m_eye)
         add_sphere(f"catch_{sx}", r=0.011, loc=(sx * 0.070, -0.214, 0.712), mat=m_catch)
-        add_box(f"brow_{sx}", (0.064, 0.022, 0.016), (sx * 0.078, -0.202, 0.746), rot=(0, sx * 0.10, 0), bevel=0.005, mat=m_hair)
-    add_sphere("cap", r=0.236, loc=(0, 0.020, 0.745), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_leath)
-    # Oversized Brass Goggles with Glowing Green Lenses on forehead!
+        add_box(f"brow_{sx}", (0.068, 0.022, 0.018), (sx * 0.078, -0.202, 0.746), rot=(0, sx * 0.10, 0), bevel=0.005, mat=m_hair)
+        # Expressive curved handlebar mustache under the nose!
+        add_tube(
+            f"stache_{sx}",
+            [
+                (sx * 0.010, -0.222, 0.640),
+                (sx * 0.065, -0.224, 0.630),
+                (sx * 0.125, -0.208, 0.634),
+                (sx * 0.162, -0.188, 0.652),
+            ],
+            [0.026, 0.030, 0.022, 0.010],
+            mat=m_hair,
+            n=10,
+        )
+    # Snug horizontal leather goggle strap hugging the bald forehead (keeping the dome cleanly bald!)
+    add_loft(
+        "gog_strap",
+        [
+            ring_ellipse((0, 0.0, 0.785), 0.212, 0.204, n=22),
+            ring_ellipse((0, 0.0, 0.820), 0.200, 0.192, n=22),
+        ],
+        mat=m_leath,
+        cap_start=False,
+        cap_end=False,
+    )
+    # Oversized Brass Goggles with Glowing Green Lenses resting on bald forehead!
     for sx in (-1, 1):
-        add_ring(f"gog_{sx}", (sx * 0.088, -0.212, 0.818), 0.062, 0.018, segs=14, mat=m_brass)
-        add_sphere(f"glens_{sx}", r=0.048, loc=(sx * 0.088, -0.216, 0.818), scale=(1.0, 0.45, 1.0), mat=m_acid)
+        add_ring(f"gog_{sx}", (sx * 0.088, -0.206, 0.812), 0.060, 0.017, segs=14, mat=m_brass)
+        add_sphere(f"glens_{sx}", r=0.046, loc=(sx * 0.088, -0.210, 0.812), scale=(1.0, 0.45, 1.0), mat=m_acid)
 
     finalize_and_preview("alquimista", target_h=1.05, rim_color=(0.75, 1.0, 0.25))
 
@@ -93,58 +117,120 @@ def sculpt_dancarina_tempo():
     m_blush = make_mat("blush",      0xF49797, roughness=0.65)
     m_eye   = make_mat("eye_dark",   0x1C1018, roughness=0.14)
     m_catch = make_mat("eye_catch",  0xFFFFFF, roughness=0.10, emission_hex=0xFFFFFF, emission_strength=1.4)
-    m_hair  = make_mat("hair_blk",   0x181822, roughness=0.48)
-    m_red   = make_mat("scarlet",    0xDC2626, roughness=0.45, metallic=0.14)
-    m_obs   = make_mat("past_obs",   0x18181B, roughness=0.40, metallic=0.45)
-    m_gold  = make_mat("clock_gold", 0xF59E0B, roughness=0.22, metallic=0.92)
+    m_hair  = make_mat("hair_blk",   0x181822, roughness=0.46)
+    m_red   = make_mat("scarlet",    0xDC2626, roughness=0.42, metallic=0.12)
+    m_obs   = make_mat("past_obs",   0x18181B, roughness=0.38, metallic=0.35)
+    m_gold  = make_mat("clock_gold", 0xF59E0B, roughness=0.22, metallic=0.90)
     m_fut   = make_mat("fut_red",    0xFB7185, roughness=0.08, emission_hex=0xEF4444, emission_strength=3.2)
     m_past  = make_mat("past_vio",   0xA78BFA, roughness=0.08, emission_hex=0x7C3AED, emission_strength=3.0)
 
-    for sx, ly in ((-1, -0.025), (1, 0.025)):
-        lx = sx * 0.098
-        add_sphere(f"boot_{sx}", r=0.058, loc=(lx, ly - 0.025, 0.046), scale=(0.90, 1.25, 0.74), mat=m_obs)
-        add_loft(f"leg_{sx}", [ring_ellipse((lx, ly, 0.05), 0.050, 0.054, 12), ring_ellipse((lx, ly * 0.5, 0.24), 0.056, 0.058, 12)], mat=m_obs)
+    # 1. Graceful Dancer Legs & Ballet Pointe Slippers with Ribbon Ankle Wraps
+    # Left leg planted gracefully, right foot poised slightly forward en demi-pointe
+    leg_specs = [
+        (-1, -0.092, -0.040, 0.042, 0.0),   # Right leg stepped slightly forward
+        ( 1,  0.095,  0.032, 0.040, 0.0),   # Left leg supporting
+    ]
+    for sx, lx, ly, sz, _ in leg_specs:
+        # Slender dancer leg (skin/tights)
+        add_loft(f"leg_{sx}", [
+            ring_ellipse((lx, ly, 0.045), 0.038, 0.040, 12),
+            ring_ellipse((lx * 0.96, ly * 0.6, 0.145), 0.046, 0.048, 12),
+            ring_ellipse((lx * 0.92, ly * 0.3, 0.245), 0.052, 0.054, 12),
+        ], mat=m_skin)
+        # Sleek satin ballet pointe slipper
+        add_sphere(f"slipper_{sx}", r=0.052, loc=(lx, ly - 0.028, sz), scale=(0.82, 1.32, 0.62), mat=m_red)
+        # Delicate crossed satin ankle ribbons
+        for rz in (0.068, 0.098, 0.126):
+            add_loft(f"ribbon_wrap_{sx}_{int(rz*100)}", [
+                ring_ellipse((lx, ly * 0.85, rz - 0.008), 0.044, 0.046, 12),
+                ring_ellipse((lx, ly * 0.85, rz + 0.008), 0.044, 0.046, 12),
+            ], mat=m_red, cap_start=False, cap_end=False)
 
-    # Poised Crimson & Obsidian Split Dancer Dress
+    # 2. Fitted Ballet Corset Bodice + Layered Flared Ruffled Tutu Skirt + Back Bow & Silk Ribbons
     add_loft("bodice", [
-        ring_ellipse((0, 0, 0.22), 0.185, 0.168, 16),
-        ring_ellipse((0, 0, 0.36), 0.190, 0.172, 16),
-        ring_ellipse((0, 0, 0.49), 0.155, 0.142, 16),
+        ring_ellipse((0, 0, 0.25), 0.148, 0.132, 16),
+        ring_ellipse((0, 0, 0.35), 0.168, 0.148, 16),
+        ring_ellipse((0, 0, 0.45), 0.162, 0.142, 16),
+        ring_ellipse((0, 0, 0.50), 0.128, 0.118, 16),
     ], mat=m_red)
-    add_ribbon("skirt_L", [(0.14, 0.04, 0.28), (0.26, 0.12, 0.18), (0.34, 0.20, 0.06)], [0.18, 0.24, 0.20], 0.020, mat=m_red, side_vec=(0.4, 1, 0))
-    add_ribbon("skirt_R", [(-0.14, 0.04, 0.28), (-0.24, 0.12, 0.18), (-0.32, 0.20, 0.06)], [0.18, 0.22, 0.18], 0.020, mat=m_obs, side_vec=(-0.4, 1, 0))
-    add_loft("belt", [ring_ellipse((0, 0, 0.26), 0.194, 0.176, 16), ring_ellipse((0, 0, 0.305), 0.194, 0.176, 16)], mat=m_gold)
+    # Corset golden V-embroidery on front chest
+    for sx in (-1, 1):
+        add_tube(f"corset_trim_{sx}", [(0, -0.146, 0.30), (sx * 0.085, -0.132, 0.44)], [0.011, 0.010], mat=m_gold, n=6)
+    add_crystal("corset_gem", (0, -0.156, 0.39), scale=(0.024, 0.014, 0.034), mat=m_fut)
 
-    # Grand Golden Clockwork Time-Wheel Halo behind back (+Y) with clock hands!
-    add_ring("clock_halo", (0, 0.20, 0.76), 0.36, 0.018, segs=20, mat=m_gold)
-    add_box("clock_h1", (0.026, 0.020, 0.28), (0, 0.20, 0.88), rot=(0, 0.35, 0), bevel=0.004, mat=m_gold)
-    add_box("clock_h2", (0.026, 0.020, 0.20), (0.08, 0.20, 0.78), rot=(0, 1.45, 0), bevel=0.004, mat=m_gold)
+    # Full Flared Ruffled Ballet Tutu (Two-tier: scarlet ruffled outer + obsidian ruffled petticoat)
+    add_loft("tutu_outer", [
+        ring_ellipse((0, 0, 0.285), 0.152, 0.136, 24),
+        ring_ellipse((0, 0, 0.240), 0.255, 0.242, 24, wave_amp=0.06, wave_freq=10),
+        ring_ellipse((0, 0, 0.185), 0.315, 0.300, 24, wave_amp=0.09, wave_freq=10),
+    ], mat=m_red, cap_end=False)
+    add_loft("tutu_inner", [
+        ring_ellipse((0, 0, 0.260), 0.148, 0.134, 24),
+        ring_ellipse((0, 0, 0.200), 0.245, 0.232, 24, wave_amp=0.05, wave_freq=10),
+        ring_ellipse((0, 0, 0.148), 0.288, 0.276, 24, wave_amp=0.08, wave_freq=10),
+    ], mat=m_obs, cap_end=False)
 
-    # Graceful Extended Arms wielding Twin Rapiers (Future-Red Right, Past-Violet Left!)
-    r_hand = Vector((-0.30, -0.17, 0.42))
-    l_hand = Vector(( 0.30, -0.14, 0.44))
-    add_tube("arm_R", [(-0.175, 0, 0.46), (-0.25, -0.08, 0.44), (-0.29, -0.15, 0.42)], [0.056, 0.050, 0.046], mat=m_red, n=12)
-    add_sphere("hand_R", r=0.048, loc=r_hand, mat=m_skin)
-    add_tube("arm_L", [( 0.175, 0, 0.46), ( 0.25, -0.06, 0.45), ( 0.29, -0.12, 0.44)], [0.056, 0.050, 0.046], mat=m_obs, n=12)
-    add_sphere("hand_L", r=0.048, loc=l_hand, mat=m_skin)
+    # Golden satin waist sash + sculpted back bow + flowing silk dancer ribbons
+    add_loft("belt", [
+        ring_ellipse((0, 0, 0.268), 0.164, 0.148, 18),
+        ring_ellipse((0, 0, 0.302), 0.164, 0.148, 18),
+    ], mat=m_gold)
+    add_sphere("bow_knot", r=0.032, loc=(0, 0.162, 0.285), mat=m_gold)
+    for sx in (-1, 1):
+        add_sphere(f"bow_loop_{sx}", r=0.048, loc=(sx * 0.058, 0.182, 0.292), scale=(1.35, 0.62, 0.82), rot=(0, sx * -0.25, sx * 0.22), mat=m_red)
+        add_ribbon(
+            f"sash_ribbon_{sx}",
+            [
+                (sx * 0.032, 0.172, 0.275),
+                (sx * 0.110, 0.255, 0.190),
+                (sx * 0.175, 0.320, 0.095),
+            ],
+            [0.044, 0.058, 0.024], 0.012, mat=m_red if sx == 1 else m_obs,
+        )
+
+    # 3. Graceful Ballet Port-de-Bras Arms (Off-shoulder puffs + slender arms + Twin Rapiers)
+    for sx in (-1, 1):
+        add_sphere(f"puff_sleeve_{sx}", r=0.056, loc=(sx * 0.172, -0.005, 0.445), scale=(1.05, 0.95, 0.85), mat=m_red if sx == -1 else m_obs)
+
+    r_hand = Vector((-0.315, -0.175, 0.455))
+    l_hand = Vector(( 0.310, -0.105, 0.565))  # Raised graceful ballet arm!
+    add_tube("arm_R", [(-0.175, 0, 0.445), (-0.255, -0.090, 0.440), (-0.305, -0.160, 0.452)], [0.044, 0.038, 0.034], mat=m_skin, n=12)
+    add_sphere("hand_R", r=0.042, loc=r_hand, mat=m_skin)
+    add_tube("arm_L", [( 0.175, 0, 0.445), ( 0.255, -0.045, 0.495), ( 0.300, -0.095, 0.555)], [0.044, 0.038, 0.034], mat=m_skin, n=12)
+    add_sphere("hand_L", r=0.042, loc=l_hand, mat=m_skin)
+    # Delicate golden wrist bracelets
+    add_sphere("wrist_R", r=0.038, loc=(-0.295, -0.145, 0.450), scale=(1.0, 1.0, 0.65), mat=m_gold)
+    add_sphere("wrist_L", r=0.038, loc=( 0.292, -0.088, 0.542), scale=(1.0, 1.0, 0.65), mat=m_gold)
 
     # Future Crimson Rapier (-X) & Past Violet-Obsidian Rapier (+X)
-    add_sphere("rap_cup_R", r=0.045, loc=r_hand + Vector((-0.02, -0.04, 0.02)), mat=m_gold)
-    add_tube("rap_fut", [r_hand, r_hand + Vector((-0.24, -0.44, 0.30))], [0.018, 0.004], mat=m_fut, n=8)
-    add_sphere("rap_cup_L", r=0.045, loc=l_hand + Vector((0.02, -0.03, 0.02)), mat=m_gold)
-    add_tube("rap_past", [l_hand, l_hand + Vector((0.32, -0.26, 0.38))], [0.018, 0.004], mat=m_past, n=8)
+    add_sphere("rap_cup_R", r=0.042, loc=r_hand + Vector((-0.02, -0.04, 0.02)), mat=m_gold)
+    add_tube("rap_fut", [r_hand, r_hand + Vector((-0.24, -0.44, 0.28))], [0.016, 0.004], mat=m_fut, n=8)
+    add_sphere("rap_cup_L", r=0.042, loc=l_hand + Vector((0.02, -0.03, 0.02)), mat=m_gold)
+    add_tube("rap_past", [l_hand, l_hand + Vector((0.28, -0.24, 0.32))], [0.016, 0.004], mat=m_past, n=8)
 
-    # Graceful Chibi Dancer Head, Flowing Black Ponytail & Golden Tiara!
-    add_sphere("head", r=0.215, loc=(0, 0, 0.690), scale=(1.02, 0.98, 0.92), segs=22, rings=16, mat=m_skin)
-    add_sphere("nose", r=0.024, loc=(0, -0.212, 0.664), scale=(1.05, 0.85, 0.80), mat=m_skin)
+    # 4. Graceful Chibi Dancer Head + High Ballerina Hair Bun + Silk Hair Ribbon (NO rings/halos!)
+    add_sphere("head", r=0.212, loc=(0, 0, 0.688), scale=(1.02, 0.98, 0.93), segs=22, rings=16, mat=m_skin)
+    add_sphere("nose", r=0.022, loc=(0, -0.210, 0.664), scale=(1.05, 0.85, 0.80), mat=m_skin)
     for sx in (-1, 1):
-        add_sphere(f"eye_{sx}", r=0.032, loc=(sx * 0.076, -0.194, 0.698), scale=(0.90, 0.55, 1.12), mat=m_eye)
-        add_sphere(f"catch_{sx}", r=0.011, loc=(sx * 0.068, -0.210, 0.710), mat=m_catch)
-        add_sphere(f"blush_{sx}", r=0.026, loc=(sx * 0.112, -0.184, 0.658), scale=(1.15, 0.35, 0.65), mat=m_blush)
-    add_sphere("hair_cap", r=0.228, loc=(0, 0.022, 0.730), scale=(1.03, 0.99, 0.88), segs=18, rings=12, mat=m_hair)
-    add_tube("ponytail", [(0, 0.16, 0.78), (0.12, 0.32, 0.66), (0.20, 0.42, 0.46)], [0.082, 0.068, 0.018], mat=m_hair, n=10)
-    add_ring("tiara", (0, 0, 0.835), 0.230, 0.018, segs=16, rot=(0, 0, 0), mat=m_gold)
-    add_crystal("tiara_gem", (0, -0.235, 0.865), scale=(0.032, 0.018, 0.048), mat=m_fut)
+        add_sphere(f"ear_{sx}", r=0.036, loc=(sx * 0.208, -0.01, 0.678), scale=(0.55, 0.78, 1.0), mat=m_skin)
+        add_sphere(f"eye_{sx}", r=0.032, loc=(sx * 0.075, -0.192, 0.696), scale=(0.90, 0.55, 1.12), mat=m_eye)
+        add_sphere(f"catch_{sx}", r=0.011, loc=(sx * 0.067, -0.208, 0.708), mat=m_catch)
+        add_sphere(f"blush_{sx}", r=0.026, loc=(sx * 0.110, -0.182, 0.656), scale=(1.15, 0.35, 0.65), mat=m_blush)
+        # Soft side-swept dancer bangs framing the cheeks
+        add_tube(f"bang_{sx}", [(sx * 0.06, -0.175, 0.835), (sx * 0.165, -0.135, 0.745), (sx * 0.185, -0.085, 0.625)], [0.044, 0.038, 0.016], mat=m_hair, n=8)
+
+    add_sphere("hair_cap", r=0.224, loc=(0, 0.024, 0.728), scale=(1.03, 0.99, 0.89), segs=20, rings=14, mat=m_hair)
+    # Classic High Ballerina Chignon / Bun on top-back of head + silk scrunchie & floral gem pin
+    add_sphere("hair_bun", r=0.108, loc=(0, 0.095, 0.925), scale=(1.06, 0.98, 0.90), segs=16, rings=12, mat=m_hair)
+    add_loft("bun_ribbon", [
+        ring_ellipse((0, 0.085, 0.862), 0.105, 0.102, 16),
+        ring_ellipse((0, 0.085, 0.892), 0.112, 0.108, 16),
+    ], mat=m_red, cap_start=False, cap_end=False)
+    # Side floral/crystal hair ornament tucked neatly by the bun (no hoop!)
+    add_crystal("hair_gem", (0.105, -0.010, 0.875), scale=(0.028, 0.020, 0.036), rot=(0.2, 0.4, 0.0), mat=m_fut)
+    for k in range(4):
+        a = k * math.pi * 0.5
+        add_sphere(f"hair_petal_{k}", r=0.020, loc=(0.105 + math.cos(a) * 0.022, -0.015, 0.875 + math.sin(a) * 0.022), segs=8, rings=6, mat=m_gold)
 
     finalize_and_preview("dancarina_tempo", target_h=1.08, rim_color=(1.0, 0.25, 0.40))
 
@@ -328,6 +414,16 @@ def sculpt_canhoneiro():
 
 
 if __name__ == "__main__":
-    for fn in (sculpt_alquimista, sculpt_dancarina_tempo, sculpt_xama, sculpt_artifice, sculpt_canhoneiro):
+    only = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else None
+    batch = [
+        ("alquimista", sculpt_alquimista),
+        ("dancarina_tempo", sculpt_dancarina_tempo),
+        ("xama", sculpt_xama),
+        ("artifice", sculpt_artifice),
+        ("canhoneiro", sculpt_canhoneiro),
+    ]
+    for key, fn in batch:
+        if only and key not in only:
+            continue
         fn()
 

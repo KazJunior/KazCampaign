@@ -56,6 +56,84 @@ def _add_blade(name, hand, direction, length, width, mat_grip, mat_guard, mat_bl
     link_bm(name + "_blade", bm, mat_blade, smooth=False)
 
 
+def _add_katana(name, hand, direction, length, mat_tsuka, mat_tsuba, mat_blade, mat_edge):
+    """
+    Sculpts an unmistakable Japanese katana:
+    - Long wrapped tsuka (hilt) with flat kashira endcap (no western pommel)
+    - Circular disc tsuba (guard) + habaki blade collar (no western crossguard)
+    - Sleek, single-edged curved blade (sori) with angled kissaki tip & glowing cutting edge (ha)
+    """
+    d = Vector(direction).normalized()
+    # Curve plane: 'curve' points along the cutting edge (forward/downward-outward so the blade curves gracefully upward/back)
+    up_ref = Vector((0, 0, 1))
+    side = d.cross(up_ref)
+    if side.length < 1e-4:
+        side = Vector((1, 0, 0))
+    else:
+        side.normalize()
+    curve_dir = side.cross(d).normalized()  # perpendicular in the blade plane (points toward the spine/back-curve)
+    h = Vector(hand)
+
+    # 1. Long two-handed wrapped Tsuka (hilt) + flat Kashira endcap
+    add_tube(name + "_tsuka", [h - d * 0.16, h + d * 0.06], [0.020, 0.021], mat=mat_tsuka, n=8)
+    add_tube(name + "_kashira", [h - d * 0.175, h - d * 0.155], [0.022, 0.022], mat=mat_tsuba, n=8)
+
+    # 2. Circular disc Tsuba (guard) & Habaki (collar)
+    add_tube(name + "_tsuba", [h + d * 0.062, h + d * 0.078], [0.056, 0.056], mat=mat_tsuba, n=16)
+    add_tube(name + "_habaki", [h + d * 0.078, h + d * 0.115], [0.020, 0.018], mat=mat_tsuba, n=8)
+
+    # 3. Sleek Curved Single-Edged Blade (Sori curve + Kissaki tip)
+    steps = 12
+    sori = 0.095  # pronounced readable katana curve
+    bm = bmesh.new()
+    rings = []
+    for i in range(steps + 1):
+        t = i / steps
+        # Smooth quadratic sori curve along the blade
+        bend = sori * (t * t)
+        center = h + d * (0.11 + t * length) + curve_dir * bend
+        # Blade width (from spine to cutting edge) & thickness
+        if t < 0.86:
+            w_back = 0.014 * (1.0 - 0.18 * t)
+            w_edge = 0.022 * (1.0 - 0.18 * t)
+            th = 0.0085 * (1.0 - 0.25 * t)
+        else:
+            # Classic angled kissaki (chisel point) tapering cleanly toward the spine
+            kt = (t - 0.86) / 0.14
+            w_back = 0.012 * (1.0 - kt * 0.78)
+            w_edge = 0.018 * (1.0 - kt * 0.96)
+            th = 0.0065 * (1.0 - kt * 0.82)
+
+        # Asymmetric 4-vertex katana cross-section:
+        # [0] sharp cutting edge (-curve_dir), [1] right bevel, [2] spine (+curve_dir), [3] left bevel
+        v_edge  = bm.verts.new(center - curve_dir * w_edge)
+        v_right = bm.verts.new(center + side * th + curve_dir * (w_back * 0.25))
+        v_spine = bm.verts.new(center + curve_dir * w_back)
+        v_left  = bm.verts.new(center - side * th + curve_dir * (w_back * 0.25))
+        rings.append([v_edge, v_right, v_spine, v_left])
+
+    for i in range(len(rings) - 1):
+        ra, rb = rings[i], rings[i + 1]
+        for s in range(4):
+            sn = (s + 1) % 4
+            bm.faces.new((ra[s], ra[sn], rb[sn], rb[s]))
+    bm.faces.new((rings[0][3], rings[0][2], rings[0][1], rings[0][0]))
+    bm.faces.new((rings[-1][0], rings[-1][1], rings[-1][2], rings[-1][3]))
+    link_bm(name + "_blade", bm, mat_blade, smooth=False)
+
+    # 4. Glowing Hamon / Razor Cutting Edge Strip along the outer curve
+    edge_pts = []
+    edge_rads = []
+    for i in range(steps + 1):
+        t = i / steps
+        bend = sori * (t * t)
+        w_e = 0.022 * (1.0 - 0.18 * t) if t < 0.86 else 0.018 * (1.0 - ((t - 0.86) / 0.14) * 0.96)
+        p = h + d * (0.11 + t * length) + curve_dir * (bend - w_e - 0.002)
+        edge_pts.append(p)
+        edge_rads.append(0.0055 * (1.0 - 0.55 * t))
+    add_tube(name + "_edge_glow", edge_pts, edge_rads, mat=mat_edge, n=6)
+
+
 def _add_kite_shield(name, center, n_dir, w, h, mat_face, mat_emblem, mat_gem):
     c = Vector(center)
     n = Vector(n_dir).normalized()
@@ -377,11 +455,11 @@ def sculpt_void_executioner():
     # Void-Rift Halo behind back (+Y)
     add_ring("void_halo", (0, 0.20, 0.72), 0.34, 0.018, segs=16, mat=m_vglow)
 
-    # Arms + Blazing Dimensional Katana & Saya Scabbard
+    # Arms + Curved Japanese Katana & Saya Scabbard
     r_hand = Vector((-0.295, -0.160, 0.375))
     add_tube("arm_R", [(-0.19, 0, 0.46), (-0.26, -0.075, 0.41), (-0.285, -0.14, 0.38)], [0.064, 0.058, 0.054], mat=m_obs, n=12)
     add_sphere("gaunt_R", r=0.056, loc=r_hand, mat=m_amth)
-    _add_blade("void_katana", r_hand, (-0.36, -0.58, 0.72), 0.68, 0.036, m_amth, m_silv, m_ruby)
+    _add_katana("void_katana", r_hand, (-0.34, -0.60, 0.72), 0.78, m_amth, m_silv, m_silv, m_ruby)
 
     l_hand = Vector((0.265, -0.135, 0.355))
     add_tube("arm_L", [(0.19, 0, 0.46), (0.25, -0.06, 0.40), (0.26, -0.12, 0.36)], [0.064, 0.058, 0.054], mat=m_obs, n=12)
@@ -457,6 +535,17 @@ def sculpt_ceifador():
 
 
 if __name__ == "__main__":
-    for fn in (sculpt_paladin, sculpt_berserker, sculpt_lancer, sculpt_cavaleiro, sculpt_void_executioner, sculpt_ceifador):
+    only = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else None
+    batch = [
+        ("paladin", sculpt_paladin),
+        ("berserker", sculpt_berserker),
+        ("lancer", sculpt_lancer),
+        ("cavaleiro", sculpt_cavaleiro),
+        ("void_executioner", sculpt_void_executioner),
+        ("ceifador", sculpt_ceifador),
+    ]
+    for key, fn in batch:
+        if only and key not in only:
+            continue
         fn()
 

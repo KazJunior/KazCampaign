@@ -43,7 +43,9 @@ import {
   apply3DModelToMiniature,
   apply3DModelToObstacle,
   apply3DModelToTile,
+  getSkinModelKey,
   loadEnvModel,
+  loadSkinModel,
   loadUnitModel,
   preloadEnvironmentModels,
 } from '../game/ModelLoader3D';
@@ -682,16 +684,31 @@ export const ModelViewer3D: React.FC = () => {
         unit.lineageColor = undefined;
       }
 
+      const skinGlbKey = getSkinModelKey(unit);
       const hasCustomSkin = Boolean(unit.skinId && !unit.skinId.endsWith('_default'));
-      const wantGlb = renderSource === 'glb' && !hasCustomSkin && AVAILABLE_GLB_MODELS.has(unit.avatarKey);
+      const wantSkinGlb = renderSource === 'glb' && Boolean(skinGlbKey);
+      const wantBaseGlb = renderSource === 'glb' && !hasCustomSkin && AVAILABLE_GLB_MODELS.has(unit.avatarKey);
+      const wantGlb = wantSkinGlb || wantBaseGlb;
       const fig = createOrganicMiniatureModel(unit, emptyGroup, emptyGroup, !wantGlb);
       togglePedestalVisibility(fig);
       contentGroup.add(fig);
       frameCamera('heroes', false);
 
-      const glbPath = `/models/${unit.avatarKey}.glb`;
+      const glbPath = wantSkinGlb ? `/models/skins/${skinGlbKey}.glb` : `/models/${unit.avatarKey}.glb`;
 
-      if (wantGlb) {
+      if (wantSkinGlb && skinGlbKey) {
+        refreshStats('Carregando GLB (Skin)...', glbPath, 'loading');
+        loadSkinModel(skinGlbKey).then((loaded) => {
+          if (cancelled) return;
+          if (loaded) {
+            apply3DModelToMiniature(fig, unit, () => {
+              refreshStats('GLB Skin (Blender)', glbPath, 'glb');
+            });
+          } else {
+            refreshStats('Procedural (GLB Skin ausente)', glbPath, 'missing');
+          }
+        });
+      } else if (wantBaseGlb) {
         refreshStats('Carregando GLB...', glbPath, 'loading');
         loadUnitModel(unit.avatarKey, false).then((loaded) => {
           if (cancelled) return;
