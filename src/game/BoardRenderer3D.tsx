@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { BattlePhase, FloatingNumber, Point, Skill, TileData, Unit } from '../types/game';
 import { AnimationEngine } from './AnimationEngine';
 import { getUnitGlbAnimator } from './GlbAnimationController';
-import { resolveSkillVFX } from './vfx/skillVFXRegistry';
+import { resolveSkillVFX, resolveBasicAttackVFX } from './vfx/skillVFXRegistry';
 import {
   createRichTile,
   createRichObstacle,
@@ -1115,35 +1115,37 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
           460
         );
         if (targetObj) await engine.playHitReaction(targetObj, damageType, 320);
-      } else if (damageType === 'magical') {
-        // Basic Magic Attack
-        const color =
-          className.includes('curandeiro') || className.includes('cleric')
-            ? 0x56e59a
-            : className.includes('mage') || className.includes('mago')
-              ? 0xb58aff
-              : 0x06b6d4;
-        await engine.playMagicAttackAnimation(
-          attackerObj,
-          attackerUnit.x,
-          attackerUnit.y,
-          targetAnimX,
-          targetAnimY,
-          color,
-          650
-        );
-        if (targetObj) await engine.playHitReaction(targetObj, damageType, 320);
       } else {
-        // Basic Melee Physical Attack
-        await engine.playPhysicalAttackAnimation(
-          attackerObj,
-          attackerUnit.x,
-          attackerUnit.y,
-          targetAnimX,
-          targetAnimY,
-          450
+        const basicSequence = resolveBasicAttackVFX(
+          attackerUnit.avatarKey,
+          attackerUnit.className,
+          damageType
         );
-        if (targetObj) await engine.playHitReaction(targetObj, damageType, 320);
+        if (basicSequence) {
+          // Signature 3D Basic Attack for Summons, Hero Classes & Magic Units (zero plain orbs!)
+          await engine.playVFXSequence(
+            basicSequence,
+            attackerObj,
+            attackerUnit.x,
+            attackerUnit.y,
+            targetObj,
+            targetAnimX,
+            targetAnimY,
+            aoeRad,
+            damageType
+          );
+        } else {
+          // Basic Melee Physical Attack
+          await engine.playPhysicalAttackAnimation(
+            attackerObj,
+            attackerUnit.x,
+            attackerUnit.y,
+            targetAnimX,
+            targetAnimY,
+            450
+          );
+          if (targetObj) await engine.playHitReaction(targetObj, damageType, 320);
+        }
       }
     },
 

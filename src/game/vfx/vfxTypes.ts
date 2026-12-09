@@ -21,6 +21,22 @@ export type VFXAnimationType =
   | 'chain_hook'         // 3D roots, chains, tentacles or webs binding the target
   | 'sonic_symphony'     // Expanding 3D soundwave rings & musical/roar resonance
   | 'shield_bastion'     // 3D energy dome, orbiting shields, or Iaijutsu stance aura
+  // --- Unique Class Visual Signatures ---
+  | 'tarot_cascade'      // Cartomante: 3D orbiting & flying tarot cards + monolith slam
+  | 'reaper_scythe'      // Ceifador: giant spectral 3D scythe sweep + soul harvest wisps
+  | 'chrono_clockwork'   // Dançarina do Tempo: 3D astral clockface, spinning hands & golden gears
+  | 'alchemical_flask'   // Alquimista: parabolic 3D glass flask shatter + bubbling puddle & fumes
+  | 'summon_portal'      // Invocador: layered gilded summoning gate + ascending spirit pillars
+  | 'totem_ritual'       // Xamã: tribal spirit mask projection + orbiting totemic spirit wisps
+  | 'hextech_artifice'   // Artífice: interlocking 3D brass gears + cyan holographic lock-on
+  | 'cannon_bombard'     // Canhoneiro: muzzle smoke rings + red-hot cannonball + shrapnel blast
+  | 'cavalry_charge'     // Cavaleiro & Lanceiro: 3D glowing jousting lance cone + Mach wind rings
+  | 'bard_melody'        // Bardo: ascending 3D spiral staff + sculpted musical notes & chimes
+  | 'druid_bloom'        // Druida: erupting thorny vines + 3D lotus petals / bramble thorns
+  | 'necrotic_grasp'     // Necromante: dark rift + rising 3D spectral claws/skulls + soul drain
+  | 'celestial_wings'    // Paladino & Curandeiro: 3D angelic wings + descending sky blade/feathers
+  | 'gale_vortex'        // Mago de Vento: 3D funnel tornado with orbiting razor wind blades
+  | 'rune_obelisk'       // Mago Rúnico & Cavaleiro Arcano: floating 3D runic obelisks + floor sigil
   | 'generic_melee'      // Physical lunge + custom slash arc
   | 'generic_magic';     // Magical orb projectile + burst
 
@@ -98,6 +114,8 @@ export interface VFXSequence {
   slashCount?: number;
   slashStyle?: VFXSlashStyle;
   aoeShape?: string;
+  /** Optional sub-style hint for class signature animations (e.g. 'heal', 'ultimate', 'attack', 'buff') */
+  signatureStyle?: 'attack' | 'heal' | 'buff' | 'debuff' | 'ultimate';
   cast?: VFXCastConfig;
   projectiles?: VFXProjectileStep[];
   pillar?: VFXPillarConfig;

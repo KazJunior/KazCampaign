@@ -15,6 +15,7 @@ function defVFX(
     slashStyle?: VFXSlashStyle;
     slashCount?: number;
     aoeShape?: string;
+    signatureStyle?: VFXSequence['signatureStyle'];
     castColor?: number;
     castRing?: number;
     shockwave?: boolean;
@@ -40,6 +41,7 @@ function defVFX(
     slashStyle: opts.slashStyle,
     slashCount: opts.slashCount,
     aoeShape: opts.aoeShape,
+    signatureStyle: opts.signatureStyle,
     cast: opts.castColor !== undefined
       ? { durationMs: 130, color: opts.castColor, ringRadius: opts.castRing ?? 0.9 }
       : undefined,
@@ -424,13 +426,16 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
   // 4. MAGO DE FOGO (mago) - 12 Habilidades
   // ============================================================================
   bola_de_fogo: defVFX('bola_de_fogo', 'meteor_shower', {
-    durationMs: 600,
+    durationMs: 740,
+    casterMotion: 'levitate_cast',
     primaryColor: 0xff4500,
-    secondaryColor: 0xfacc15,
+    secondaryColor: 0xfef08a,
     castColor: 0xff5500,
-    projectiles: [{ delayMs: 0, fromSky: false, arcHeight: 0.85, size: 0.22, color: 0xff4500 }],
+    projectiles: [{ delayMs: 0, fromSky: false, arcHeight: 0.72, size: 0.26, color: 0xff4500, innerColor: 0xfef08a }],
+    crater: true,
     particleType: 'fire',
-    shakeIntensity: 0.12,
+    burstCount: 28,
+    shakeIntensity: 0.18,
   }),
   lanca_chamas: defVFX('lanca_chamas', 'flamethrower', {
     durationMs: 700,
@@ -555,52 +560,50 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
   // ============================================================================
   // 5. CURANDEIRO - 12 Habilidades
   // ============================================================================
-  cura: defVFX('cura', 'holy_pillar', {
-    durationMs: 620,
+  cura: defVFX('cura', 'celestial_wings', {
+    durationMs: 640,
+    signatureStyle: 'heal',
     primaryColor: 0x56e59a,
     secondaryColor: 0xfef08a,
     castColor: 0x56e59a,
-    pillarHeight: 4.5,
-    pillarRadius: 0.65,
     particleType: 'stars',
   }),
-  cura_em_area: defVFX('cura_em_area', 'holy_pillar', {
-    durationMs: 680,
+  cura_em_area: defVFX('cura_em_area', 'celestial_wings', {
+    durationMs: 720,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'heal',
     primaryColor: 0x10b981,
     secondaryColor: 0xfef08a,
     castColor: 0x10b981,
     castRing: 1.3,
-    pillarHeight: 5.0,
-    pillarRadius: 1.2,
     particleType: 'stars',
   }),
-  escudo_sagrado: defVFX('escudo_sagrado', 'shield_bastion', {
-    durationMs: 620,
+  escudo_sagrado: defVFX('escudo_sagrado', 'celestial_wings', {
+    durationMs: 640,
+    signatureStyle: 'buff',
     primaryColor: 0xfef08a,
     secondaryColor: 0x56e59a,
     castColor: 0xfacc15,
     particleType: 'stars',
   }),
-  purificacao: defVFX('purificacao', 'holy_pillar', {
-    durationMs: 580,
+  purificacao: defVFX('purificacao', 'celestial_wings', {
+    durationMs: 600,
+    signatureStyle: 'heal',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xffffff,
-    pillarHeight: 4.2,
-    pillarRadius: 0.7,
     particleType: 'stars',
   }),
-  luz_restauradora: defVFX('luz_restauradora', 'holy_pillar', {
-    durationMs: 620,
+  luz_restauradora: defVFX('luz_restauradora', 'celestial_wings', {
+    durationMs: 640,
+    signatureStyle: 'heal',
     primaryColor: 0xa7f3d0,
     secondaryColor: 0xfacc15,
-    pillarHeight: 4.6,
-    pillarRadius: 0.7,
     particleType: 'stars',
   }),
-  martelo_sagrado: defVFX('martelo_sagrado', 'heavy_slam', {
-    durationMs: 640,
+  martelo_sagrado: defVFX('martelo_sagrado', 'celestial_wings', {
+    durationMs: 680,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
     primaryColor: 0xfacc15,
     secondaryColor: 0xfef08a,
     castColor: 0xfacc15,
@@ -609,63 +612,63 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 26,
     shakeIntensity: 0.2,
   }),
-  bencao_divina: defVFX('bencao_divina', 'holy_pillar', {
-    durationMs: 640,
+  bencao_divina: defVFX('bencao_divina', 'celestial_wings', {
+    durationMs: 660,
+    signatureStyle: 'buff',
     primaryColor: 0xfde047,
     secondaryColor: 0xffffff,
-    pillarHeight: 5.0,
-    pillarRadius: 0.8,
     particleType: 'stars',
   }),
-  aura_de_protecao: defVFX('aura_de_protecao', 'shield_bastion', {
-    durationMs: 680,
+  aura_de_protecao: defVFX('aura_de_protecao', 'celestial_wings', {
+    durationMs: 700,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0x56e59a,
     secondaryColor: 0xfef08a,
     castColor: 0x56e59a,
     castRing: 1.4,
     particleType: 'stars',
   }),
-  paz_espiritual: defVFX('paz_espiritual', 'sonic_symphony', {
-    durationMs: 620,
+  paz_espiritual: defVFX('paz_espiritual', 'celestial_wings', {
+    durationMs: 660,
+    signatureStyle: 'heal',
     primaryColor: 0x6ee7b7,
     secondaryColor: 0xffffff,
     particleType: 'stars',
   }),
-  ressurreicao_mistica: defVFX('ressurreicao_mistica', 'holy_pillar', {
-    durationMs: 820,
+  ressurreicao_mistica: defVFX('ressurreicao_mistica', 'celestial_wings', {
+    durationMs: 920,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0xfacc15,
     secondaryColor: 0x56e59a,
     castColor: 0xfacc15,
     castRing: 1.6,
-    pillarHeight: 6.5,
-    pillarRadius: 1.35,
     particleType: 'stars',
-    burstCount: 32,
+    burstCount: 36,
   }),
-  santuario_celestial: defVFX('santuario_celestial', 'shield_bastion', {
-    durationMs: 780,
+  santuario_celestial: defVFX('santuario_celestial', 'celestial_wings', {
+    durationMs: 820,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xfef08a,
     secondaryColor: 0x38bdf8,
     castColor: 0xfacc15,
     castRing: 1.6,
     particleType: 'stars',
   }),
-  colera_dos_arcanjos: defVFX('colera_dos_arcanjos', 'fire_pillar', {
-    durationMs: 820,
+  colera_dos_arcanjos: defVFX('colera_dos_arcanjos', 'celestial_wings', {
+    durationMs: 920,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0xfacc15,
     secondaryColor: 0xffffff,
     castColor: 0xfef08a,
     castRing: 1.6,
-    pillarHeight: 6.5,
-    pillarRadius: 1.4,
     crater: true,
     particleType: 'stars',
-    burstCount: 32,
-    shakeIntensity: 0.24,
+    burstCount: 38,
+    shakeIntensity: 0.26,
   }),
 
   // ============================================================================
@@ -789,288 +792,308 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
   // ============================================================================
   // 7. CAVALEIRO ARCANO - 12 Habilidades
   // ============================================================================
-  lamina_runica: defVFX('lamina_runica', 'dimensional_wave', {
-    durationMs: 500,
+  lamina_runica: defVFX('lamina_runica', 'rune_obelisk', {
+    durationMs: 560,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0x00bcd4,
     secondaryColor: 0xa5f3fc,
     particleType: 'sparks',
-    shakeIntensity: 0.1,
+    shakeIntensity: 0.12,
   }),
-  barreira_arcana: defVFX('barreira_arcana', 'shield_bastion', {
-    durationMs: 600,
+  barreira_arcana: defVFX('barreira_arcana', 'rune_obelisk', {
+    durationMs: 640,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0x06b6d4,
     secondaryColor: 0xc084fc,
     particleType: 'sparks',
   }),
-  ruptura_mistica: defVFX('ruptura_mistica', 'blade_tempest', {
-    durationMs: 540,
+  ruptura_mistica: defVFX('ruptura_mistica', 'rune_obelisk', {
+    durationMs: 600,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0x00e5ff,
     secondaryColor: 0x8b5cf6,
-    slashStyle: 'cross_x',
-    slashCount: 2,
     particleType: 'sparks',
-    shakeIntensity: 0.14,
+    shakeIntensity: 0.16,
   }),
-  marca_do_cacador: defVFX('marca_do_cacador', 'lightning_storm', {
-    durationMs: 520,
+  marca_do_cacador: defVFX('marca_do_cacador', 'rune_obelisk', {
+    durationMs: 580,
+    signatureStyle: 'debuff',
     primaryColor: 0xc084fc,
     secondaryColor: 0x00e5ff,
     castColor: 0x8b5cf6,
     particleType: 'sparks',
   }),
-  golpe_flamejante: defVFX('golpe_flamejante', 'dimensional_wave', {
-    durationMs: 560,
+  golpe_flamejante: defVFX('golpe_flamejante', 'rune_obelisk', {
+    durationMs: 600,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0xff5722,
     secondaryColor: 0x00e5ff,
     aoeShape: 'cleave',
     particleType: 'fire',
-    shakeIntensity: 0.15,
+    shakeIntensity: 0.16,
   }),
-  estocada_eletrica: defVFX('estocada_eletrica', 'lightning_storm', {
-    durationMs: 500,
+  estocada_eletrica: defVFX('estocada_eletrica', 'rune_obelisk', {
+    durationMs: 560,
     casterMotion: 'dash_through',
+    signatureStyle: 'attack',
     primaryColor: 0x00f0ff,
     secondaryColor: 0xfacc15,
     particleType: 'sparks',
-    shakeIntensity: 0.15,
+    shakeIntensity: 0.16,
   }),
-  aura_runica: defVFX('aura_runica', 'holy_pillar', {
-    durationMs: 580,
+  aura_runica: defVFX('aura_runica', 'rune_obelisk', {
+    durationMs: 640,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0x06b6d4,
     secondaryColor: 0x8b5cf6,
-    pillarHeight: 4.2,
-    pillarRadius: 0.75,
     particleType: 'sparks',
   }),
-  sedenta_de_runas: defVFX('sedenta_de_runas', 'void_miasma', {
-    durationMs: 620,
+  sedenta_de_runas: defVFX('sedenta_de_runas', 'rune_obelisk', {
+    durationMs: 640,
     casterMotion: 'lunge',
+    signatureStyle: 'debuff',
     primaryColor: 0x06b6d4,
     secondaryColor: 0xa855f7,
     particleType: 'sparks',
   }),
-  armadura_runica: defVFX('armadura_runica', 'shield_bastion', {
-    durationMs: 620,
+  armadura_runica: defVFX('armadura_runica', 'rune_obelisk', {
+    durationMs: 640,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0x0284c7,
     secondaryColor: 0x67e8f9,
     particleType: 'sparks',
   }),
-  lamina_do_destino: defVFX('lamina_do_destino', 'blade_tempest', {
-    durationMs: 740,
+  lamina_do_destino: defVFX('lamina_do_destino', 'rune_obelisk', {
+    durationMs: 820,
     casterMotion: 'sky_dragoon',
+    signatureStyle: 'ultimate',
     primaryColor: 0x00e5ff,
     secondaryColor: 0xfacc15,
-    slashStyle: 'guillotine',
-    slashCount: 3,
     castColor: 0x00e5ff,
     crater: true,
     particleType: 'sparks',
-    burstCount: 30,
-    shakeIntensity: 0.24,
+    burstCount: 34,
+    shakeIntensity: 0.26,
   }),
-  impacto_fenda_mistica: defVFX('impacto_fenda_mistica', 'heavy_slam', {
-    durationMs: 600,
+  impacto_fenda_mistica: defVFX('impacto_fenda_mistica', 'rune_obelisk', {
+    durationMs: 640,
     casterMotion: 'leap_slam',
+    signatureStyle: 'attack',
     primaryColor: 0x8b5cf6,
     secondaryColor: 0x06b6d4,
     crater: true,
     particleType: 'sparks',
     shakeIntensity: 0.18,
   }),
-  julgamento_runico_supremo: defVFX('julgamento_runico_supremo', 'fire_pillar', {
-    durationMs: 780,
+  julgamento_runico_supremo: defVFX('julgamento_runico_supremo', 'rune_obelisk', {
+    durationMs: 900,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x00e5ff,
     secondaryColor: 0xc084fc,
     castColor: 0x00e5ff,
     castRing: 1.5,
-    pillarHeight: 6.0,
-    pillarRadius: 1.2,
     crater: true,
     particleType: 'sparks',
-    burstCount: 28,
-    shakeIntensity: 0.22,
+    burstCount: 36,
+    shakeIntensity: 0.26,
   }),
 
   // ============================================================================
   // 8. NECROMANTE - 8 Habilidades
   // ============================================================================
-  dreno_de_vida: defVFX('dreno_de_vida', 'void_miasma', {
-    durationMs: 660,
+  dreno_de_vida: defVFX('dreno_de_vida', 'necrotic_grasp', {
+    durationMs: 680,
+    signatureStyle: 'attack',
     primaryColor: 0x9333ea,
     secondaryColor: 0x10b981,
     castColor: 0x7c3aed,
     particleType: 'shadow',
   }),
-  maldicao_fraqueza: defVFX('maldicao_fraqueza', 'chain_hook', {
-    durationMs: 580,
+  maldicao_fraqueza: defVFX('maldicao_fraqueza', 'necrotic_grasp', {
+    durationMs: 620,
+    signatureStyle: 'debuff',
     primaryColor: 0x6b21a8,
     secondaryColor: 0x84cc16,
     castColor: 0x6b21a8,
     particleType: 'shadow',
   }),
-  toque_apodrecedor: defVFX('toque_apodrecedor', 'combustion', {
-    durationMs: 580,
+  toque_apodrecedor: defVFX('toque_apodrecedor', 'necrotic_grasp', {
+    durationMs: 620,
+    signatureStyle: 'debuff',
     primaryColor: 0x16a34a,
     secondaryColor: 0x581c87,
     castColor: 0x15803d,
     particleType: 'shadow',
   }),
-  explosao_corpse: defVFX('explosao_corpse', 'void_miasma', {
-    durationMs: 700,
+  explosao_corpse: defVFX('explosao_corpse', 'necrotic_grasp', {
+    durationMs: 740,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
     primaryColor: 0x10b981,
     secondaryColor: 0x9333ea,
     castColor: 0x10b981,
     castRing: 1.3,
     crater: true,
     particleType: 'shadow',
-    burstCount: 26,
-    shakeIntensity: 0.18,
+    burstCount: 28,
+    shakeIntensity: 0.2,
   }),
-  pacto_de_sangue: defVFX('pacto_de_sangue', 'combustion', {
-    durationMs: 600,
+  pacto_de_sangue: defVFX('pacto_de_sangue', 'necrotic_grasp', {
+    durationMs: 640,
+    signatureStyle: 'attack',
     primaryColor: 0xdc2626,
     secondaryColor: 0x7c3aed,
     castColor: 0xdc2626,
     particleType: 'shadow',
-    shakeIntensity: 0.15,
+    shakeIntensity: 0.16,
   }),
-  profanar_solo: defVFX('profanar_solo', 'black_hole', {
-    durationMs: 820,
+  profanar_solo: defVFX('profanar_solo', 'necrotic_grasp', {
+    durationMs: 860,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x581c87,
     secondaryColor: 0x10b981,
     castColor: 0x581c87,
     castRing: 1.5,
     crater: true,
     particleType: 'shadow',
-    burstCount: 30,
+    burstCount: 34,
     shakeIntensity: 0.24,
   }),
-  grito_dos_mortos: defVFX('grito_dos_mortos', 'flamethrower', {
-    durationMs: 700,
+  grito_dos_mortos: defVFX('grito_dos_mortos', 'necrotic_grasp', {
+    durationMs: 740,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
     primaryColor: 0x10b981,
     secondaryColor: 0x9333ea,
     castColor: 0x10b981,
     particleType: 'shadow',
-    shakeIntensity: 0.16,
+    shakeIntensity: 0.18,
   }),
-  colapso_trevas_profanas: defVFX('colapso_trevas_profanas', 'crimson_horizon', {
-    durationMs: 900,
+  colapso_trevas_profanas: defVFX('colapso_trevas_profanas', 'necrotic_grasp', {
+    durationMs: 960,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x7e22ce,
     secondaryColor: 0x10b981,
     castColor: 0x581c87,
     castRing: 1.6,
     crater: true,
     particleType: 'shadow',
-    burstCount: 32,
-    shakeIntensity: 0.25,
+    burstCount: 40,
+    shakeIntensity: 0.28,
   }),
 
   // ============================================================================
   // 9. DRUIDA - 8 Habilidades
   // ============================================================================
-  raizes_vinculantes: defVFX('raizes_vinculantes', 'chain_hook', {
-    durationMs: 600,
+  raizes_vinculantes: defVFX('raizes_vinculantes', 'druid_bloom', {
+    durationMs: 640,
+    signatureStyle: 'debuff',
     primaryColor: 0x10b981,
     secondaryColor: 0x854d0e,
     castColor: 0x10b981,
     particleType: 'dust',
   }),
-  campo_de_espinhos: defVFX('campo_de_espinhos', 'ice_spikes', {
-    durationMs: 650,
+  campo_de_espinhos: defVFX('campo_de_espinhos', 'druid_bloom', {
+    durationMs: 680,
+    signatureStyle: 'attack',
     primaryColor: 0x15803d,
     secondaryColor: 0x84cc16,
     castColor: 0x16a34a,
     particleType: 'dust',
-    shakeIntensity: 0.14,
+    shakeIntensity: 0.15,
   }),
-  casca_de_ferro: defVFX('casca_de_ferro', 'shield_bastion', {
-    durationMs: 600,
+  casca_de_ferro: defVFX('casca_de_ferro', 'druid_bloom', {
+    durationMs: 640,
+    signatureStyle: 'buff',
     primaryColor: 0x854d0e,
     secondaryColor: 0x22c55e,
     castColor: 0x16a34a,
     particleType: 'stars',
   }),
-  seiva_vital: defVFX('seiva_vital', 'holy_pillar', {
-    durationMs: 620,
+  seiva_vital: defVFX('seiva_vital', 'druid_bloom', {
+    durationMs: 640,
+    signatureStyle: 'heal',
     primaryColor: 0x22c55e,
     secondaryColor: 0xa3e635,
-    pillarHeight: 4.4,
-    pillarRadius: 0.65,
     particleType: 'stars',
   }),
-  bencao_da_alcateia: defVFX('bencao_da_alcateia', 'sonic_symphony', {
-    durationMs: 650,
+  bencao_da_alcateia: defVFX('bencao_da_alcateia', 'druid_bloom', {
+    durationMs: 680,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0x10b981,
     secondaryColor: 0xfacc15,
     castColor: 0x10b981,
     castRing: 1.3,
     particleType: 'stars',
   }),
-  florescimento_ancestral: defVFX('florescimento_ancestral', 'holy_pillar', {
-    durationMs: 800,
+  florescimento_ancestral: defVFX('florescimento_ancestral', 'druid_bloom', {
+    durationMs: 880,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x10b981,
     secondaryColor: 0xfde047,
     castColor: 0x22c55e,
     castRing: 1.6,
-    pillarHeight: 6.2,
-    pillarRadius: 1.35,
     particleType: 'stars',
-    burstCount: 30,
+    burstCount: 34,
   }),
-  ira_de_gaia: defVFX('ira_de_gaia', 'heavy_slam', {
-    durationMs: 660,
+  ira_de_gaia: defVFX('ira_de_gaia', 'druid_bloom', {
+    durationMs: 700,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
     primaryColor: 0x16a34a,
     secondaryColor: 0x854d0e,
     castColor: 0x16a34a,
     crater: true,
     particleType: 'dust',
-    burstCount: 26,
+    burstCount: 28,
     shakeIntensity: 0.22,
   }),
-  santuario_feras_ancestrais: defVFX('santuario_feras_ancestrais', 'frost_nova', {
-    durationMs: 750,
+  santuario_feras_ancestrais: defVFX('santuario_feras_ancestrais', 'druid_bloom', {
+    durationMs: 840,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x22c55e,
     secondaryColor: 0xfef08a,
     castColor: 0x10b981,
     castRing: 1.6,
     particleType: 'stars',
+    burstCount: 32,
   }),
 
   // ============================================================================
   // 10. MAGO RÚNICO - 8 Habilidades
   // ============================================================================
-  runa_de_choque: defVFX('runa_de_choque', 'sniper_shot', {
-    durationMs: 480,
+  runa_de_choque: defVFX('runa_de_choque', 'rune_obelisk', {
+    durationMs: 560,
+    signatureStyle: 'attack',
     primaryColor: 0x4169e1,
     secondaryColor: 0x00f0ff,
     castColor: 0x4169e1,
     particleType: 'sparks',
-    shakeIntensity: 0.1,
+    shakeIntensity: 0.12,
   }),
-  marca_do_destino: defVFX('marca_do_destino', 'combustion', {
-    durationMs: 560,
+  marca_do_destino: defVFX('marca_do_destino', 'rune_obelisk', {
+    durationMs: 600,
+    signatureStyle: 'debuff',
     primaryColor: 0x6366f1,
     secondaryColor: 0x38bdf8,
     castColor: 0x6366f1,
     particleType: 'sparks',
   }),
-  glifo_incandescente: defVFX('glifo_incandescente', 'dimensional_wave', {
-    durationMs: 600,
+  glifo_incandescente: defVFX('glifo_incandescente', 'rune_obelisk', {
+    durationMs: 640,
+    signatureStyle: 'attack',
     primaryColor: 0x3b82f6,
     secondaryColor: 0x67e8f9,
     aoeShape: 'line',
@@ -1078,59 +1101,59 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     particleType: 'sparks',
     shakeIntensity: 0.16,
   }),
-  runa_de_protecao: defVFX('runa_de_protecao', 'frost_nova', {
-    durationMs: 620,
+  runa_de_protecao: defVFX('runa_de_protecao', 'rune_obelisk', {
+    durationMs: 640,
+    signatureStyle: 'buff',
     primaryColor: 0x38bdf8,
     secondaryColor: 0x818cf8,
     castColor: 0x38bdf8,
     particleType: 'sparks',
     shakeIntensity: 0.14,
   }),
-  campo_runico: defVFX('campo_runico', 'fire_pillar', {
-    durationMs: 680,
+  campo_runico: defVFX('campo_runico', 'rune_obelisk', {
+    durationMs: 720,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
     primaryColor: 0x4f46e5,
     secondaryColor: 0x00f0ff,
     castColor: 0x4f46e5,
-    pillarHeight: 5.0,
-    pillarRadius: 1.1,
     particleType: 'sparks',
     shakeIntensity: 0.18,
   }),
-  apocalipse_runico: defVFX('apocalipse_runico', 'meteor_shower', {
-    durationMs: 820,
+  apocalipse_runico: defVFX('apocalipse_runico', 'rune_obelisk', {
+    durationMs: 920,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x4f46e5,
     secondaryColor: 0x00f0ff,
     castColor: 0x4f46e5,
     castRing: 1.5,
-    projectiles: [
-      { delayMs: 0, fromSky: true, skyHeight: 7.5, size: 0.4, color: 0x38bdf8, innerColor: 0x312e81 },
-    ],
     crater: true,
     particleType: 'sparks',
-    burstCount: 32,
-    shakeIntensity: 0.26,
+    burstCount: 38,
+    shakeIntensity: 0.28,
   }),
-  runa_supercondutividade: defVFX('runa_supercondutividade', 'lightning_storm', {
-    durationMs: 580,
+  runa_supercondutividade: defVFX('runa_supercondutividade', 'rune_obelisk', {
+    durationMs: 620,
+    signatureStyle: 'attack',
     primaryColor: 0x60a5fa,
     secondaryColor: 0xc084fc,
     castColor: 0x3b82f6,
     particleType: 'sparks',
     shakeIntensity: 0.16,
   }),
-  convergencia_runica_estelar: defVFX('convergencia_runica_estelar', 'black_hole', {
-    durationMs: 840,
+  convergencia_runica_estelar: defVFX('convergencia_runica_estelar', 'rune_obelisk', {
+    durationMs: 920,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x38bdf8,
     secondaryColor: 0x818cf8,
     castColor: 0x38bdf8,
     castRing: 1.6,
     crater: true,
     particleType: 'stars',
-    burstCount: 30,
-    shakeIntensity: 0.24,
+    burstCount: 38,
+    shakeIntensity: 0.26,
   }),
 
   // ============================================================================
@@ -1218,242 +1241,248 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
   // ============================================================================
   // 12. PALADINO - 8 Habilidades
   // ============================================================================
-  golpe_sagrado: defVFX('golpe_sagrado', 'blade_tempest', {
-    durationMs: 480,
+  golpe_sagrado: defVFX('golpe_sagrado', 'celestial_wings', {
+    durationMs: 560,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xfef08a,
-    slashStyle: 'single',
     particleType: 'stars',
-    shakeIntensity: 0.1,
+    shakeIntensity: 0.14,
   }),
-  escudo_da_fe: defVFX('escudo_da_fe', 'shield_bastion', {
-    durationMs: 620,
+  escudo_da_fe: defVFX('escudo_da_fe', 'celestial_wings', {
+    durationMs: 640,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0xfacc15,
     secondaryColor: 0xffffff,
     castColor: 0xfacc15,
     particleType: 'stars',
   }),
-  aura_de_retribuicao: defVFX('aura_de_retribuicao', 'sonic_symphony', {
-    durationMs: 600,
+  aura_de_retribuicao: defVFX('aura_de_retribuicao', 'celestial_wings', {
+    durationMs: 640,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xfef08a,
     particleType: 'stars',
   }),
-  consagracao: defVFX('consagracao', 'holy_pillar', {
-    durationMs: 680,
+  consagracao: defVFX('consagracao', 'celestial_wings', {
+    durationMs: 720,
     casterMotion: 'stance_guard',
+    signatureStyle: 'attack',
     primaryColor: 0xfacc15,
     secondaryColor: 0xf97316,
     castColor: 0xfacc15,
     castRing: 1.4,
-    pillarHeight: 4.5,
-    pillarRadius: 1.15,
     particleType: 'stars',
-    shakeIntensity: 0.14,
+    shakeIntensity: 0.16,
   }),
-  julgamento_divino: defVFX('julgamento_divino', 'fire_pillar', {
-    durationMs: 640,
+  julgamento_divino: defVFX('julgamento_divino', 'celestial_wings', {
+    durationMs: 720,
+    signatureStyle: 'attack',
     primaryColor: 0xfacc15,
     secondaryColor: 0xffffff,
     castColor: 0xfacc15,
-    pillarHeight: 5.5,
-    pillarRadius: 0.8,
     crater: true,
     particleType: 'stars',
-    shakeIntensity: 0.18,
+    shakeIntensity: 0.2,
   }),
-  imposicao_da_justica: defVFX('imposicao_da_justica', 'heavy_slam', {
-    durationMs: 740,
+  imposicao_da_justica: defVFX('imposicao_da_justica', 'celestial_wings', {
+    durationMs: 840,
     casterMotion: 'sky_dragoon',
+    signatureStyle: 'ultimate',
     primaryColor: 0xfacc15,
     secondaryColor: 0xffffff,
     castColor: 0xf59e0b,
     crater: true,
     particleType: 'stars',
-    burstCount: 32,
-    shakeIntensity: 0.26,
+    burstCount: 36,
+    shakeIntensity: 0.28,
   }),
-  impacto_dos_justos: defVFX('impacto_dos_justos', 'heavy_slam', {
-    durationMs: 580,
+  impacto_dos_justos: defVFX('impacto_dos_justos', 'celestial_wings', {
+    durationMs: 640,
     casterMotion: 'leap_slam',
+    signatureStyle: 'attack',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xfef08a,
     crater: true,
     particleType: 'stars',
-    shakeIntensity: 0.18,
+    shakeIntensity: 0.2,
   }),
-  bencao_ceus_inquebraveis: defVFX('bencao_ceus_inquebraveis', 'holy_pillar', {
-    durationMs: 820,
+  bencao_ceus_inquebraveis: defVFX('bencao_ceus_inquebraveis', 'celestial_wings', {
+    durationMs: 900,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0xfde047,
     secondaryColor: 0xffffff,
     castColor: 0xfacc15,
     castRing: 1.8,
-    pillarHeight: 6.8,
-    pillarRadius: 1.6,
     particleType: 'stars',
-    burstCount: 34,
+    burstCount: 38,
   }),
 
   // ============================================================================
   // 13. LANCEIRO (Dragoon) - 8 Habilidades
   // ============================================================================
-  estocada_perfurante: defVFX('estocada_perfurante', 'sniper_shot', {
-    durationMs: 440,
+  estocada_perfurante: defVFX('estocada_perfurante', 'cavalry_charge', {
+    durationMs: 520,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0x0ea5e9,
     secondaryColor: 0xe0f2fe,
     particleType: 'sparks',
-    shakeIntensity: 0.1,
+    shakeIntensity: 0.12,
   }),
-  recuo_da_lanca: defVFX('recuo_da_lanca', 'blade_tempest', {
-    durationMs: 480,
+  recuo_da_lanca: defVFX('recuo_da_lanca', 'cavalry_charge', {
+    durationMs: 520,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xffffff,
-    slashStyle: 'single',
     particleType: 'dust',
   }),
-  perfuracao_abissal: defVFX('perfuracao_abissal', 'dimensional_wave', {
-    durationMs: 540,
+  perfuracao_abissal: defVFX('perfuracao_abissal', 'cavalry_charge', {
+    durationMs: 600,
     casterMotion: 'dash_through',
+    signatureStyle: 'attack',
     primaryColor: 0x0284c7,
     secondaryColor: 0x7dd3fc,
     aoeShape: 'line',
     particleType: 'sparks',
-    shakeIntensity: 0.15,
+    shakeIntensity: 0.18,
   }),
-  varredura_com_lanca: defVFX('varredura_com_lanca', 'blade_tempest', {
-    durationMs: 540,
+  varredura_com_lanca: defVFX('varredura_com_lanca', 'cavalry_charge', {
+    durationMs: 580,
     casterMotion: 'whirlwind',
+    signatureStyle: 'attack',
     primaryColor: 0x0ea5e9,
     secondaryColor: 0xbae6fd,
-    slashStyle: 'spin',
-    slashCount: 2,
     particleType: 'dust',
-    shakeIntensity: 0.14,
+    shakeIntensity: 0.16,
   }),
-  salto_do_dragao: defVFX('salto_do_dragao', 'heavy_slam', {
-    durationMs: 680,
+  salto_do_dragao: defVFX('salto_do_dragao', 'cavalry_charge', {
+    durationMs: 720,
     casterMotion: 'sky_dragoon',
+    signatureStyle: 'attack',
     primaryColor: 0x0ea5e9,
     secondaryColor: 0x38bdf8,
     crater: true,
     particleType: 'sparks',
-    burstCount: 24,
-    shakeIntensity: 0.22,
+    burstCount: 26,
+    shakeIntensity: 0.24,
   }),
-  cometa_do_dragao: defVFX('cometa_do_dragao', 'meteor_shower', {
-    durationMs: 780,
+  cometa_do_dragao: defVFX('cometa_do_dragao', 'cavalry_charge', {
+    durationMs: 860,
     casterMotion: 'sky_dragoon',
+    signatureStyle: 'ultimate',
     primaryColor: 0x00e5ff,
     secondaryColor: 0x1d4ed8,
     castColor: 0x00e5ff,
-    projectiles: [
-      { delayMs: 120, fromSky: true, skyHeight: 7.5, size: 0.36, color: 0x00e5ff, innerColor: 0x1e3a8a },
-    ],
     crater: true,
     particleType: 'sparks',
-    burstCount: 32,
-    shakeIntensity: 0.26,
+    burstCount: 36,
+    shakeIntensity: 0.28,
   }),
-  perfuracao_tempestade: defVFX('perfuracao_tempestade', 'blade_tempest', {
-    durationMs: 560,
+  perfuracao_tempestade: defVFX('perfuracao_tempestade', 'cavalry_charge', {
+    durationMs: 620,
     casterMotion: 'dash_through',
+    signatureStyle: 'attack',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xfacc15,
-    slashStyle: 'flurry',
-    slashCount: 5,
     particleType: 'sparks',
-    shakeIntensity: 0.16,
+    shakeIntensity: 0.18,
   }),
-  meteoro_lanca_estelar: defVFX('meteoro_lanca_estelar', 'arrow_volley', {
-    durationMs: 740,
+  meteoro_lanca_estelar: defVFX('meteoro_lanca_estelar', 'cavalry_charge', {
+    durationMs: 840,
     casterMotion: 'sky_dragoon',
+    signatureStyle: 'ultimate',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xfef08a,
     castColor: 0x0ea5e9,
-    projectiles: [{ delayMs: 0, fromSky: true }],
     crater: true,
     particleType: 'stars',
-    burstCount: 28,
-    shakeIntensity: 0.22,
+    burstCount: 34,
+    shakeIntensity: 0.26,
   }),
 
   // ============================================================================
   // 14. BARDO - 8 Habilidades
   // ============================================================================
-  cancao_da_bravura: defVFX('cancao_da_bravura', 'sonic_symphony', {
-    durationMs: 560,
+  cancao_da_bravura: defVFX('cancao_da_bravura', 'bard_melody', {
+    durationMs: 620,
+    signatureStyle: 'buff',
     primaryColor: 0xec4899,
     secondaryColor: 0xfacc15,
     castColor: 0xec4899,
     particleType: 'stars',
   }),
-  balada_do_conforto: defVFX('balada_do_conforto', 'sonic_symphony', {
-    durationMs: 580,
+  balada_do_conforto: defVFX('balada_do_conforto', 'bard_melody', {
+    durationMs: 640,
+    signatureStyle: 'heal',
     primaryColor: 0xf472b6,
     secondaryColor: 0x38bdf8,
     castColor: 0xf472b6,
     particleType: 'stars',
   }),
-  hino_da_resistencia: defVFX('hino_da_resistencia', 'sonic_symphony', {
-    durationMs: 650,
+  hino_da_resistencia: defVFX('hino_da_resistencia', 'bard_melody', {
+    durationMs: 680,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xfacc15,
     secondaryColor: 0xec4899,
     castColor: 0xfacc15,
     castRing: 1.3,
     particleType: 'stars',
   }),
-  acorde_dissonante: defVFX('acorde_dissonante', 'sonic_symphony', {
-    durationMs: 560,
+  acorde_dissonante: defVFX('acorde_dissonante', 'bard_melody', {
+    durationMs: 620,
+    signatureStyle: 'attack',
     primaryColor: 0xa855f7,
     secondaryColor: 0xec4899,
     castColor: 0xa855f7,
     particleType: 'sparks',
-    shakeIntensity: 0.12,
+    shakeIntensity: 0.14,
   }),
-  canto_do_silencio: defVFX('canto_do_silencio', 'chain_hook', {
-    durationMs: 580,
+  canto_do_silencio: defVFX('canto_do_silencio', 'bard_melody', {
+    durationMs: 640,
+    signatureStyle: 'debuff',
     primaryColor: 0xdb2777,
     secondaryColor: 0x6366f1,
     castColor: 0xdb2777,
     particleType: 'shadow',
   }),
-  sinfonia_da_vitoria: defVFX('sinfonia_da_vitoria', 'holy_pillar', {
-    durationMs: 780,
+  sinfonia_da_vitoria: defVFX('sinfonia_da_vitoria', 'bard_melody', {
+    durationMs: 880,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0xec4899,
     secondaryColor: 0xfacc15,
     castColor: 0xec4899,
     castRing: 1.5,
-    pillarHeight: 6.0,
-    pillarRadius: 1.1,
     particleType: 'stars',
-    burstCount: 30,
+    burstCount: 36,
   }),
-  crescendo_heroico: defVFX('crescendo_heroico', 'sonic_symphony', {
-    durationMs: 640,
+  crescendo_heroico: defVFX('crescendo_heroico', 'bard_melody', {
+    durationMs: 680,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xf43f5e,
     secondaryColor: 0xfef08a,
     castColor: 0xf43f5e,
     particleType: 'stars',
   }),
-  requiem_silencio: defVFX('requiem_silencio', 'sonic_symphony', {
-    durationMs: 760,
+  requiem_silencio: defVFX('requiem_silencio', 'bard_melody', {
+    durationMs: 860,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x9333ea,
     secondaryColor: 0xf43f5e,
     castColor: 0x9333ea,
     castRing: 1.6,
     particleType: 'shadow',
-    burstCount: 28,
-    shakeIntensity: 0.2,
+    burstCount: 34,
+    shakeIntensity: 0.22,
   }),
 
   // ============================================================================
@@ -1776,106 +1805,112 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
   // ============================================================================
   // 18. MAGO DE VENTO - 12 Habilidades
   // ============================================================================
-  rajada_de_vento: defVFX('rajada_de_vento', 'dimensional_wave', {
-    durationMs: 460,
+  rajada_de_vento: defVFX('rajada_de_vento', 'gale_vortex', {
+    durationMs: 560,
+    signatureStyle: 'attack',
     primaryColor: 0x2dd4bf,
     secondaryColor: 0xccfbf1,
     particleType: 'dust',
-    shakeIntensity: 0.1,
+    shakeIntensity: 0.12,
   }),
-  brisa_aceleradora: defVFX('brisa_aceleradora', 'sonic_symphony', {
-    durationMs: 540,
+  brisa_aceleradora: defVFX('brisa_aceleradora', 'gale_vortex', {
+    durationMs: 580,
+    signatureStyle: 'buff',
     primaryColor: 0x2dd4bf,
     secondaryColor: 0x99f6e4,
     particleType: 'stars',
   }),
-  passo_das_nuvens: defVFX('passo_das_nuvens', 'frost_nova', {
-    durationMs: 480,
+  passo_das_nuvens: defVFX('passo_das_nuvens', 'gale_vortex', {
+    durationMs: 540,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0x5eead4,
     secondaryColor: 0xffffff,
     particleType: 'dust',
   }),
-  vendaval_de_resgate: defVFX('vendaval_de_resgate', 'sonic_symphony', {
-    durationMs: 560,
+  vendaval_de_resgate: defVFX('vendaval_de_resgate', 'gale_vortex', {
+    durationMs: 600,
+    signatureStyle: 'heal',
     primaryColor: 0x14b8a6,
     secondaryColor: 0xe0f2fe,
     particleType: 'stars',
   }),
-  manto_dos_ventos: defVFX('manto_dos_ventos', 'shield_bastion', {
-    durationMs: 580,
+  manto_dos_ventos: defVFX('manto_dos_ventos', 'gale_vortex', {
+    durationMs: 620,
+    signatureStyle: 'buff',
     primaryColor: 0x2dd4bf,
     secondaryColor: 0xffffff,
     particleType: 'dust',
   }),
-  corrente_de_lancamento: defVFX('corrente_de_lancamento', 'sonic_symphony', {
-    durationMs: 560,
+  corrente_de_lancamento: defVFX('corrente_de_lancamento', 'gale_vortex', {
+    durationMs: 600,
+    signatureStyle: 'buff',
     primaryColor: 0x38bdf8,
     secondaryColor: 0x2dd4bf,
     particleType: 'stars',
   }),
-  lanca_aerodinamica: defVFX('lanca_aerodinamica', 'sniper_shot', {
-    durationMs: 480,
+  lanca_aerodinamica: defVFX('lanca_aerodinamica', 'gale_vortex', {
+    durationMs: 560,
+    signatureStyle: 'attack',
     primaryColor: 0x2dd4bf,
     secondaryColor: 0xffffff,
     castColor: 0x2dd4bf,
     particleType: 'sparks',
     shakeIntensity: 0.14,
   }),
-  tempestade_de_poeira: defVFX('tempestade_de_poeira', 'flamethrower', {
-    durationMs: 640,
+  tempestade_de_poeira: defVFX('tempestade_de_poeira', 'gale_vortex', {
+    durationMs: 680,
+    signatureStyle: 'debuff',
     primaryColor: 0xd97706,
     secondaryColor: 0x2dd4bf,
     castColor: 0xd97706,
     particleType: 'dust',
-    shakeIntensity: 0.14,
-  }),
-  vortice_cortante: defVFX('vortice_cortante', 'blade_tempest', {
-    durationMs: 620,
-    casterMotion: 'levitate_cast',
-    primaryColor: 0x2dd4bf,
-    secondaryColor: 0xffffff,
-    slashStyle: 'spin',
-    slashCount: 3,
-    castColor: 0x14b8a6,
-    particleType: 'sparks',
     shakeIntensity: 0.16,
   }),
-  furacao_devastador: defVFX('furacao_devastador', 'fire_pillar', {
-    durationMs: 800,
+  vortice_cortante: defVFX('vortice_cortante', 'gale_vortex', {
+    durationMs: 680,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
+    primaryColor: 0x2dd4bf,
+    secondaryColor: 0xffffff,
+    castColor: 0x14b8a6,
+    particleType: 'sparks',
+    shakeIntensity: 0.18,
+  }),
+  furacao_devastador: defVFX('furacao_devastador', 'gale_vortex', {
+    durationMs: 900,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x14b8a6,
     secondaryColor: 0xccfbf1,
     castColor: 0x2dd4bf,
     castRing: 1.5,
-    pillarHeight: 6.2,
-    pillarRadius: 1.25,
     crater: true,
     particleType: 'dust',
-    burstCount: 30,
-    shakeIntensity: 0.24,
+    burstCount: 36,
+    shakeIntensity: 0.26,
   }),
-  vendaval_dilacerante: defVFX('vendaval_dilacerante', 'dimensional_wave', {
-    durationMs: 560,
+  vendaval_dilacerante: defVFX('vendaval_dilacerante', 'gale_vortex', {
+    durationMs: 640,
+    signatureStyle: 'attack',
     primaryColor: 0x2dd4bf,
     secondaryColor: 0x5eead4,
     aoeShape: 'cleave',
     particleType: 'sparks',
-    shakeIntensity: 0.16,
+    shakeIntensity: 0.18,
   }),
-  ciclone_ancestral_primordial: defVFX('ciclone_ancestral_primordial', 'fire_pillar', {
-    durationMs: 840,
+  ciclone_ancestral_primordial: defVFX('ciclone_ancestral_primordial', 'gale_vortex', {
+    durationMs: 940,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x0d9488,
     secondaryColor: 0x99f6e4,
     castColor: 0x2dd4bf,
     castRing: 1.7,
-    pillarHeight: 6.8,
-    pillarRadius: 1.45,
     crater: true,
     particleType: 'dust',
-    burstCount: 34,
-    shakeIntensity: 0.26,
+    burstCount: 40,
+    shakeIntensity: 0.28,
   }),
 
   // ============================================================================
@@ -2299,92 +2334,133 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     shakeIntensity: 0.22,
   }),
 
-  // DANÇARINA DO TEMPO (dancarina_tempo)
-  corte_passado_gama: defVFX('corte_passado_gama', 'shield_bastion', {
-    durationMs: 650,
+  // ==========================================
+  // DANÇARINA DO TEMPO (dancarina_tempo) - 13 Habilidades + Aliases Legados
+  // ==========================================
+  estocada_dupla_alfa: defVFX('estocada_dupla_alfa', 'chrono_clockwork', {
+    durationMs: 580,
+    casterMotion: 'lunge',
+    signatureStyle: 'attack',
+    primaryColor: 0xfbbf24,
+    secondaryColor: 0xdc2626,
+    particleType: 'sparks',
+    shakeIntensity: 0.14,
+  }),
+  passo_acelerado_beta: defVFX('passo_acelerado_beta', 'chrono_clockwork', {
+    durationMs: 620,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0xfde047,
+    secondaryColor: 0x38bdf8,
+    castColor: 0xfbbf24,
+    particleType: 'stars',
+  }),
+  corte_passado_gama: defVFX('corte_passado_gama', 'chrono_clockwork', {
+    durationMs: 680,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0xfbbf24,
     secondaryColor: 0x38bdf8,
     castColor: 0xf59e0b,
     particleType: 'stars',
   }),
-  segunda_bala_bet: defVFX('segunda_bala_bet', 'shield_bastion', {
-    durationMs: 650,
+  segunda_bala_bet: defVFX('segunda_bala_bet', 'chrono_clockwork', {
+    durationMs: 680,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0xfbbf24,
     secondaryColor: 0x38bdf8,
     castColor: 0xf59e0b,
     particleType: 'stars',
   }),
-  pirueta_reversa_delta: defVFX('pirueta_reversa_delta', 'holy_pillar', {
-    durationMs: 680,
+  pirueta_reversa_delta: defVFX('pirueta_reversa_delta', 'chrono_clockwork', {
+    durationMs: 700,
     casterMotion: 'stance_guard',
+    signatureStyle: 'heal',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xdc2626,
-    pillarHeight: 4.5,
-    pillarRadius: 0.85,
     particleType: 'stars',
   }),
-  quarta_bala_dalet: defVFX('quarta_bala_dalet', 'holy_pillar', {
-    durationMs: 680,
+  quarta_bala_dalet: defVFX('quarta_bala_dalet', 'chrono_clockwork', {
+    durationMs: 700,
     casterMotion: 'stance_guard',
+    signatureStyle: 'heal',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xdc2626,
-    pillarHeight: 4.5,
-    pillarRadius: 0.85,
     particleType: 'stars',
   }),
-  estocada_estase_epsilon: defVFX('estocada_estase_epsilon', 'blade_tempest', {
-    durationMs: 560,
+  estocada_estase_epsilon: defVFX('estocada_estase_epsilon', 'chrono_clockwork', {
+    durationMs: 640,
     casterMotion: 'blink_strike',
+    signatureStyle: 'debuff',
     primaryColor: 0xdc2626,
     secondaryColor: 0xfbbf24,
-    slashStyle: 'cross_x',
-    slashCount: 2,
     particleType: 'sparks',
     shakeIntensity: 0.16,
   }),
-  setima_bala_zayin: defVFX('setima_bala_zayin', 'blade_tempest', {
-    durationMs: 560,
+  setima_bala_zayin: defVFX('setima_bala_zayin', 'chrono_clockwork', {
+    durationMs: 640,
     casterMotion: 'blink_strike',
+    signatureStyle: 'debuff',
     primaryColor: 0xdc2626,
     secondaryColor: 0xfbbf24,
-    slashStyle: 'cross_x',
-    slashCount: 2,
     particleType: 'sparks',
     shakeIntensity: 0.16,
   }),
-  valsa_reflexos_zeta: defVFX('valsa_reflexos_zeta', 'crimson_horizon', {
-    durationMs: 3200,
+  valsa_reflexos_zeta: defVFX('valsa_reflexos_zeta', 'chrono_clockwork', {
+    durationMs: 1200,
     casterMotion: 'levitate_cast',
-    primaryColor: 0xdc2626,
-    secondaryColor: 0xfbbf24,
+    signatureStyle: 'ultimate',
+    primaryColor: 0xfbbf24,
+    secondaryColor: 0xdc2626,
     aoeShape: 'square_5x5',
     castColor: 0xf59e0b,
     castRing: 2.0,
     crater: true,
     particleType: 'stars',
-    burstCount: 56,
+    burstCount: 52,
     shakeIntensity: 0.28,
-    shakeDuration: 750,
+    shakeDuration: 600,
   }),
-  oitava_bala_het: defVFX('oitava_bala_het', 'crimson_horizon', {
-    durationMs: 3200,
+  oitava_bala_het: defVFX('oitava_bala_het', 'chrono_clockwork', {
+    durationMs: 1200,
     casterMotion: 'levitate_cast',
-    primaryColor: 0xdc2626,
-    secondaryColor: 0xfbbf24,
+    signatureStyle: 'ultimate',
+    primaryColor: 0xfbbf24,
+    secondaryColor: 0xdc2626,
     aoeShape: 'square_5x5',
     castColor: 0xf59e0b,
     castRing: 2.0,
     crater: true,
     particleType: 'stars',
-    burstCount: 56,
+    burstCount: 52,
     shakeIntensity: 0.28,
-    shakeDuration: 750,
+    shakeDuration: 600,
   }),
-  passo_sombrio_iota: defVFX('passo_sombrio_iota', 'dimensional_wave', {
-    durationMs: 750,
+  turbilhao_rubro_negro_eta: defVFX('turbilhao_rubro_negro_eta', 'chrono_clockwork', {
+    durationMs: 820,
+    casterMotion: 'whirlwind',
+    signatureStyle: 'attack',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0xfbbf24,
+    castColor: 0xdc2626,
+    particleType: 'sparks',
+    burstCount: 34,
+    shakeIntensity: 0.22,
+  }),
+  gesto_premonitorio_teta: defVFX('gesto_premonitorio_teta', 'chrono_clockwork', {
+    durationMs: 620,
+    casterMotion: 'lunge',
+    signatureStyle: 'debuff',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0xef4444,
+    particleType: 'sparks',
+    shakeIntensity: 0.16,
+  }),
+  passo_sombrio_iota: defVFX('passo_sombrio_iota', 'chrono_clockwork', {
+    durationMs: 780,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xdc2626,
     castColor: 0xfbbf24,
@@ -2392,9 +2468,10 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 30,
     shakeIntensity: 0.14,
   }),
-  mergulho_nas_sombras: defVFX('mergulho_nas_sombras', 'dimensional_wave', {
-    durationMs: 750,
+  mergulho_nas_sombras: defVFX('mergulho_nas_sombras', 'chrono_clockwork', {
+    durationMs: 780,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xdc2626,
     castColor: 0xfbbf24,
@@ -2402,21 +2479,58 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 30,
     shakeIntensity: 0.14,
   }),
-  danca_magna_lambda: defVFX('danca_magna_lambda', 'sonic_symphony', {
-    durationMs: 720,
+  investida_linear_capa: defVFX('investida_linear_capa', 'chrono_clockwork', {
+    durationMs: 640,
+    casterMotion: 'dash_through',
+    signatureStyle: 'attack',
+    primaryColor: 0xfbbf24,
+    secondaryColor: 0xdc2626,
+    aoeShape: 'line',
+    particleType: 'sparks',
+    shakeIntensity: 0.18,
+  }),
+  danca_magna_lambda: defVFX('danca_magna_lambda', 'chrono_clockwork', {
+    durationMs: 760,
     casterMotion: 'whirlwind',
+    signatureStyle: 'buff',
     primaryColor: 0xdc2626,
     secondaryColor: 0xfbbf24,
     castColor: 0xf59e0b,
     particleType: 'stars',
   }),
-  relogio_astral_cronos: defVFX('relogio_astral_cronos', 'sonic_symphony', {
-    durationMs: 720,
+  relogio_astral_cronos: defVFX('relogio_astral_cronos', 'chrono_clockwork', {
+    durationMs: 760,
     casterMotion: 'whirlwind',
+    signatureStyle: 'buff',
     primaryColor: 0xdc2626,
     secondaryColor: 0xfbbf24,
     castColor: 0xf59e0b,
     particleType: 'stars',
+  }),
+  estocada_porvir_psi: defVFX('estocada_porvir_psi', 'chrono_clockwork', {
+    durationMs: 660,
+    casterMotion: 'blink_strike',
+    signatureStyle: 'attack',
+    primaryColor: 0xef4444,
+    secondaryColor: 0xfde047,
+    particleType: 'sparks',
+    burstCount: 28,
+    shakeIntensity: 0.2,
+  }),
+  valsa_fim_tempos_omega: defVFX('valsa_fim_tempos_omega', 'chrono_clockwork', {
+    durationMs: 1180,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xfbbf24,
+    secondaryColor: 0xdc2626,
+    aoeShape: 'circle',
+    castColor: 0xdc2626,
+    castRing: 2.0,
+    crater: true,
+    particleType: 'stars',
+    burstCount: 54,
+    shakeIntensity: 0.32,
+    shakeDuration: 620,
   }),
 
   // ==========================================
@@ -2583,11 +2697,586 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
   }),
 
   // ==========================================
+  // CARTOMANTE (cartomante) - 13 Habilidades
+  // ==========================================
+  arcano_o_louco: defVFX('arcano_o_louco', 'tarot_cascade', {
+    durationMs: 620,
+    signatureStyle: 'attack',
+    primaryColor: 0x8b5cf6,
+    secondaryColor: 0xfacc15,
+    castColor: 0x7c3aed,
+    particleType: 'stars',
+  }),
+  arcano_o_mago: defVFX('arcano_o_mago', 'tarot_cascade', {
+    durationMs: 640,
+    signatureStyle: 'attack',
+    primaryColor: 0x6366f1,
+    secondaryColor: 0x38bdf8,
+    castColor: 0x6366f1,
+    particleType: 'sparks',
+    shakeIntensity: 0.14,
+  }),
+  arcano_a_sacerdotisa: defVFX('arcano_a_sacerdotisa', 'tarot_cascade', {
+    durationMs: 660,
+    signatureStyle: 'heal',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xfef08a,
+    castColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
+  arcano_a_imperatriz: defVFX('arcano_a_imperatriz', 'tarot_cascade', {
+    durationMs: 700,
+    signatureStyle: 'heal',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xfacc15,
+    castColor: 0x10b981,
+    particleType: 'stars',
+  }),
+  arcano_o_imperador: defVFX('arcano_o_imperador', 'tarot_cascade', {
+    durationMs: 660,
+    signatureStyle: 'attack',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0xfacc15,
+    castColor: 0xb91c1c,
+    particleType: 'sparks',
+    shakeIntensity: 0.16,
+  }),
+  arcano_a_roda_da_fortuna: defVFX('arcano_a_roda_da_fortuna', 'tarot_cascade', {
+    durationMs: 740,
+    signatureStyle: 'attack',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0xa855f7,
+    castColor: 0xf59e0b,
+    particleType: 'stars',
+    burstCount: 28,
+    shakeIntensity: 0.18,
+  }),
+  arcano_a_forca: defVFX('arcano_a_forca', 'tarot_cascade', {
+    durationMs: 660,
+    signatureStyle: 'buff',
+    primaryColor: 0xf97316,
+    secondaryColor: 0xfef08a,
+    castColor: 0xf97316,
+    particleType: 'stars',
+  }),
+  arcano_o_enforcado: defVFX('arcano_o_enforcado', 'tarot_cascade', {
+    durationMs: 660,
+    signatureStyle: 'debuff',
+    primaryColor: 0x7c3aed,
+    secondaryColor: 0xec4899,
+    castColor: 0x6d28d9,
+    particleType: 'shadow',
+  }),
+  arcano_a_morte: defVFX('arcano_a_morte', 'tarot_cascade', {
+    durationMs: 720,
+    signatureStyle: 'attack',
+    primaryColor: 0x4c1d95,
+    secondaryColor: 0xef4444,
+    castColor: 0x4c1d95,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 30,
+    shakeIntensity: 0.22,
+  }),
+  arcano_a_torre: defVFX('arcano_a_torre', 'tarot_cascade', {
+    durationMs: 840,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xef4444,
+    secondaryColor: 0xfacc15,
+    castColor: 0xdc2626,
+    castRing: 1.5,
+    crater: true,
+    particleType: 'fire',
+    burstCount: 36,
+    shakeIntensity: 0.26,
+  }),
+  arcano_a_estrela: defVFX('arcano_a_estrela', 'tarot_cascade', {
+    durationMs: 680,
+    signatureStyle: 'buff',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xfef08a,
+    castColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
+  arcano_o_julgamento: defVFX('arcano_o_julgamento', 'tarot_cascade', {
+    durationMs: 920,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xfacc15,
+    secondaryColor: 0xa855f7,
+    castColor: 0xfacc15,
+    castRing: 1.7,
+    crater: true,
+    particleType: 'stars',
+    burstCount: 42,
+    shakeIntensity: 0.28,
+  }),
+  arcano_o_mundo: defVFX('arcano_o_mundo', 'tarot_cascade', {
+    durationMs: 960,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x8b5cf6,
+    secondaryColor: 0xfef08a,
+    castColor: 0x8b5cf6,
+    castRing: 1.8,
+    crater: true,
+    particleType: 'stars',
+    burstCount: 46,
+    shakeIntensity: 0.3,
+  }),
+
+  // ==========================================
+  // CEIFADOR (ceifador) - 13 Habilidades
+  // ==========================================
+  corte_ceifador: defVFX('corte_ceifador', 'reaper_scythe', {
+    durationMs: 560,
+    casterMotion: 'lunge',
+    signatureStyle: 'attack',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0x34d399,
+    particleType: 'shadow',
+    shakeIntensity: 0.14,
+  }),
+  colheita_sombria: defVFX('colheita_sombria', 'reaper_scythe', {
+    durationMs: 660,
+    casterMotion: 'whirlwind',
+    signatureStyle: 'attack',
+    primaryColor: 0xb91c1c,
+    secondaryColor: 0x10b981,
+    particleType: 'shadow',
+    burstCount: 28,
+    shakeIntensity: 0.18,
+  }),
+  danca_da_morte: defVFX('danca_da_morte', 'reaper_scythe', {
+    durationMs: 680,
+    casterMotion: 'whirlwind',
+    signatureStyle: 'attack',
+    primaryColor: 0xe11d48,
+    secondaryColor: 0x34d399,
+    particleType: 'shadow',
+    burstCount: 30,
+    shakeIntensity: 0.2,
+  }),
+  passo_espectral: defVFX('passo_espectral', 'reaper_scythe', {
+    durationMs: 540,
+    casterMotion: 'blink_strike',
+    signatureStyle: 'buff',
+    primaryColor: 0x34d399,
+    secondaryColor: 0x4c1d95,
+    particleType: 'shadow',
+  }),
+  toque_do_tumulo: defVFX('toque_do_tumulo', 'reaper_scythe', {
+    durationMs: 600,
+    casterMotion: 'lunge',
+    signatureStyle: 'debuff',
+    primaryColor: 0x10b981,
+    secondaryColor: 0x991b1b,
+    particleType: 'shadow',
+    shakeIntensity: 0.14,
+  }),
+  pacto_do_coveiro: defVFX('pacto_do_coveiro', 'reaper_scythe', {
+    durationMs: 640,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0x991b1b,
+    secondaryColor: 0x34d399,
+    particleType: 'shadow',
+  }),
+  foice_do_abismo: defVFX('foice_do_abismo', 'reaper_scythe', {
+    durationMs: 640,
+    casterMotion: 'dash_through',
+    signatureStyle: 'attack',
+    primaryColor: 0x7c3aed,
+    secondaryColor: 0xdc2626,
+    particleType: 'shadow',
+    burstCount: 26,
+    shakeIntensity: 0.18,
+  }),
+  sentenca_final: defVFX('sentenca_final', 'reaper_scythe', {
+    durationMs: 740,
+    casterMotion: 'leap_slam',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0xfef08a,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 34,
+    shakeIntensity: 0.24,
+  }),
+  grilhoes_do_submundo: defVFX('grilhoes_do_submundo', 'reaper_scythe', {
+    durationMs: 640,
+    signatureStyle: 'debuff',
+    primaryColor: 0x4c1d95,
+    secondaryColor: 0x34d399,
+    particleType: 'shadow',
+  }),
+  furor_do_submundo: defVFX('furor_do_submundo', 'reaper_scythe', {
+    durationMs: 660,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0x10b981,
+    particleType: 'shadow',
+  }),
+  nuvem_de_corvos: defVFX('nuvem_de_corvos', 'reaper_scythe', {
+    durationMs: 700,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
+    primaryColor: 0x18181b,
+    secondaryColor: 0xdc2626,
+    particleType: 'shadow',
+    burstCount: 30,
+    shakeIntensity: 0.18,
+  }),
+  ceifa_apocaliptica: defVFX('ceifa_apocaliptica', 'reaper_scythe', {
+    durationMs: 960,
+    casterMotion: 'whirlwind',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0x34d399,
+    aoeShape: 'circle',
+    castColor: 0x991b1b,
+    castRing: 1.8,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 46,
+    shakeIntensity: 0.32,
+  }),
+  avatar_da_morte: defVFX('avatar_da_morte', 'reaper_scythe', {
+    durationMs: 880,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
+    primaryColor: 0x34d399,
+    secondaryColor: 0xdc2626,
+    castColor: 0x10b981,
+    castRing: 1.5,
+    particleType: 'shadow',
+    burstCount: 34,
+  }),
+
+  // ==========================================
+  // ALQUIMISTA (alquimista) - 13 Habilidades
+  // ==========================================
+  reagente_explosivo: defVFX('reagente_explosivo', 'alchemical_flask', {
+    durationMs: 600,
+    signatureStyle: 'buff',
+    primaryColor: 0xf97316,
+    secondaryColor: 0xfef08a,
+    particleType: 'fire',
+  }),
+  reagente_glacial: defVFX('reagente_glacial', 'alchemical_flask', {
+    durationMs: 600,
+    signatureStyle: 'buff',
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xe0f2fe,
+    particleType: 'ice',
+  }),
+  reagente_venenoso: defVFX('reagente_venenoso', 'alchemical_flask', {
+    durationMs: 600,
+    signatureStyle: 'buff',
+    primaryColor: 0x22c55e,
+    secondaryColor: 0xa3e635,
+    particleType: 'sparks',
+  }),
+  reagente_acido: defVFX('reagente_acido', 'alchemical_flask', {
+    durationMs: 600,
+    signatureStyle: 'buff',
+    primaryColor: 0x84cc16,
+    secondaryColor: 0xfde047,
+    particleType: 'sparks',
+  }),
+  reagente_vampirico: defVFX('reagente_vampirico', 'alchemical_flask', {
+    durationMs: 600,
+    signatureStyle: 'buff',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0xfda4af,
+    particleType: 'shadow',
+  }),
+  reagente_neurotoxico: defVFX('reagente_neurotoxico', 'alchemical_flask', {
+    durationMs: 620,
+    signatureStyle: 'buff',
+    primaryColor: 0xa855f7,
+    secondaryColor: 0x84cc16,
+    particleType: 'shadow',
+  }),
+  catalisador_etereo: defVFX('catalisador_etereo', 'alchemical_flask', {
+    durationMs: 620,
+    signatureStyle: 'buff',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xc084fc,
+    particleType: 'stars',
+  }),
+  reagente_incendiario: defVFX('reagente_incendiario', 'alchemical_flask', {
+    durationMs: 640,
+    signatureStyle: 'buff',
+    primaryColor: 0xea580c,
+    secondaryColor: 0xfacc15,
+    particleType: 'fire',
+  }),
+  infusao_revigorante: defVFX('infusao_revigorante', 'alchemical_flask', {
+    durationMs: 660,
+    signatureStyle: 'heal',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  muralha_de_fumaca: defVFX('muralha_de_fumaca', 'alchemical_flask', {
+    durationMs: 660,
+    signatureStyle: 'buff',
+    primaryColor: 0x64748b,
+    secondaryColor: 0x2dd4bf,
+    particleType: 'dust',
+  }),
+  reagente_radioativo: defVFX('reagente_radioativo', 'alchemical_flask', {
+    durationMs: 680,
+    signatureStyle: 'buff',
+    primaryColor: 0x65a30d,
+    secondaryColor: 0xfef08a,
+    particleType: 'sparks',
+    shakeIntensity: 0.14,
+  }),
+  megabomba_quimica: defVFX('megabomba_quimica', 'alchemical_flask', {
+    durationMs: 880,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x84cc16,
+    secondaryColor: 0xf97316,
+    castColor: 0x84cc16,
+    castRing: 1.6,
+    particleType: 'fire',
+    burstCount: 40,
+    shakeIntensity: 0.24,
+  }),
+  pedra_filosofal: defVFX('pedra_filosofal', 'alchemical_flask', {
+    durationMs: 920,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0xd946ef,
+    castColor: 0xfacc15,
+    castRing: 1.7,
+    particleType: 'stars',
+    burstCount: 44,
+    shakeIntensity: 0.22,
+  }),
+
+  // ==========================================
+  // INVOCADOR (invocador) - 14 Habilidades
+  // ==========================================
+  invocar_lobo_astral: defVFX('invocar_lobo_astral', 'summon_portal', {
+    durationMs: 700,
+    signatureStyle: 'buff',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xfef08a,
+    castColor: 0x10b981,
+    particleType: 'stars',
+  }),
+  invocar_golem_rocha: defVFX('invocar_golem_rocha', 'summon_portal', {
+    durationMs: 740,
+    signatureStyle: 'buff',
+    primaryColor: 0xd97706,
+    secondaryColor: 0x94a3b8,
+    castColor: 0xd97706,
+    crater: true,
+    particleType: 'dust',
+    shakeIntensity: 0.16,
+  }),
+  invocar_fenix_elemental: defVFX('invocar_fenix_elemental', 'summon_portal', {
+    durationMs: 720,
+    signatureStyle: 'buff',
+    primaryColor: 0xf97316,
+    secondaryColor: 0xfacc15,
+    castColor: 0xf97316,
+    particleType: 'fire',
+  }),
+  invocar_coelho_astral: defVFX('invocar_coelho_astral', 'summon_portal', {
+    durationMs: 680,
+    signatureStyle: 'buff',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xfef08a,
+    castColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
+  comando_de_ataque: defVFX('comando_de_ataque', 'summon_portal', {
+    durationMs: 600,
+    signatureStyle: 'attack',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0xef4444,
+    particleType: 'sparks',
+    shakeIntensity: 0.14,
+  }),
+  transfusao_vital: defVFX('transfusao_vital', 'summon_portal', {
+    durationMs: 660,
+    signatureStyle: 'heal',
+    primaryColor: 0x22c55e,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  furia_da_matilha: defVFX('furia_da_matilha', 'summon_portal', {
+    durationMs: 680,
+    signatureStyle: 'buff',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xf97316,
+    particleType: 'stars',
+  }),
+  sacrificio_explosivo: defVFX('sacrificio_explosivo', 'summon_portal', {
+    durationMs: 780,
+    signatureStyle: 'attack',
+    primaryColor: 0xef4444,
+    secondaryColor: 0xfacc15,
+    crater: true,
+    particleType: 'fire',
+    burstCount: 36,
+    shakeIntensity: 0.24,
+  }),
+  armadura_da_fera: defVFX('armadura_da_fera', 'summon_portal', {
+    durationMs: 660,
+    signatureStyle: 'buff',
+    primaryColor: 0x14b8a6,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  troca_astral: defVFX('troca_astral', 'summon_portal', {
+    durationMs: 580,
+    casterMotion: 'blink_strike',
+    signatureStyle: 'buff',
+    primaryColor: 0x8b5cf6,
+    secondaryColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
+  disparo_do_invocador: defVFX('disparo_do_invocador', 'summon_portal', {
+    durationMs: 620,
+    signatureStyle: 'attack',
+    primaryColor: 0x6366f1,
+    secondaryColor: 0x34d399,
+    particleType: 'stars',
+    shakeIntensity: 0.14,
+  }),
+  investida_fantasma: defVFX('investida_fantasma', 'summon_portal', {
+    durationMs: 680,
+    signatureStyle: 'attack',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xc084fc,
+    particleType: 'sparks',
+    burstCount: 28,
+    shakeIntensity: 0.18,
+  }),
+  exercito_ancestral: defVFX('exercito_ancestral', 'summon_portal', {
+    durationMs: 960,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xfacc15,
+    castColor: 0x10b981,
+    castRing: 1.8,
+    particleType: 'stars',
+    burstCount: 44,
+    shakeIntensity: 0.24,
+  }),
+  tita_behemoth: defVFX('tita_behemoth', 'summon_portal', {
+    durationMs: 1020,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x10b981,
+    castColor: 0xf59e0b,
+    castRing: 2.0,
+    crater: true,
+    particleType: 'stars',
+    burstCount: 48,
+    shakeIntensity: 0.3,
+  }),
+
+  // ==========================================
   // XAMÃ, ARTÍFICE, CAVALEIRO & CANHONEIRO
   // ==========================================
-  furia_dos_ancestrais: defVFX('furia_dos_ancestrais', 'lightning_storm', {
-    durationMs: 950,
+  // --- XAMÃ (13 Habilidades) ---
+  raio_espiritual: defVFX('raio_espiritual', 'totem_ritual', {
+    durationMs: 600,
+    signatureStyle: 'attack',
+    primaryColor: 0x14b8a6,
+    secondaryColor: 0xfacc15,
+    particleType: 'sparks',
+    shakeIntensity: 0.12,
+  }),
+  totem_cura_ancestral: defVFX('totem_cura_ancestral', 'totem_ritual', {
+    durationMs: 680,
+    signatureStyle: 'heal',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xfef08a,
+    castColor: 0x10b981,
+    particleType: 'stars',
+  }),
+  totem_trovao_ancestral: defVFX('totem_trovao_ancestral', 'totem_ritual', {
+    durationMs: 680,
+    signatureStyle: 'attack',
+    primaryColor: 0x0ea5e9,
+    secondaryColor: 0xfacc15,
+    castColor: 0x0ea5e9,
+    particleType: 'sparks',
+    shakeIntensity: 0.16,
+  }),
+  bencao_dos_espiritos: defVFX('bencao_dos_espiritos', 'totem_ritual', {
+    durationMs: 640,
+    signatureStyle: 'heal',
+    primaryColor: 0x2dd4bf,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  maldicao_tribal: defVFX('maldicao_tribal', 'totem_ritual', {
+    durationMs: 660,
+    signatureStyle: 'debuff',
+    primaryColor: 0x7c3aed,
+    secondaryColor: 0x14b8a6,
+    particleType: 'shadow',
+  }),
+  lufada_espiritual: defVFX('lufada_espiritual', 'totem_ritual', {
+    durationMs: 660,
+    signatureStyle: 'attack',
+    primaryColor: 0x2dd4bf,
+    secondaryColor: 0xccfbf1,
+    particleType: 'dust',
+    shakeIntensity: 0.14,
+  }),
+  chama_xamanica: defVFX('chama_xamanica', 'totem_ritual', {
+    durationMs: 680,
+    signatureStyle: 'attack',
+    primaryColor: 0xf97316,
+    secondaryColor: 0x14b8a6,
+    particleType: 'fire',
+    shakeIntensity: 0.16,
+  }),
+  totem_guardiao_terra: defVFX('totem_guardiao_terra', 'totem_ritual', {
+    durationMs: 700,
+    signatureStyle: 'buff',
+    primaryColor: 0xd97706,
+    secondaryColor: 0x2dd4bf,
+    crater: true,
+    particleType: 'dust',
+    shakeIntensity: 0.14,
+  }),
+  vinculo_ancestral: defVFX('vinculo_ancestral', 'totem_ritual', {
+    durationMs: 700,
+    signatureStyle: 'buff',
+    primaryColor: 0x14b8a6,
+    secondaryColor: 0xfacc15,
+    particleType: 'stars',
+  }),
+  tremor_telurico: defVFX('tremor_telurico', 'totem_ritual', {
+    durationMs: 720,
+    signatureStyle: 'attack',
+    primaryColor: 0xb45309,
+    secondaryColor: 0x2dd4bf,
+    crater: true,
+    particleType: 'dust',
+    burstCount: 30,
+    shakeIntensity: 0.22,
+  }),
+  furia_dos_ancestrais: defVFX('furia_dos_ancestrais', 'totem_ritual', {
+    durationMs: 980,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x0d9488,
     secondaryColor: 0xfacc15,
     aoeShape: 'circle',
@@ -2595,88 +3284,179 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     castRing: 1.7,
     crater: true,
     particleType: 'sparks',
-    burstCount: 40,
-    shakeIntensity: 0.26,
+    burstCount: 44,
+    shakeIntensity: 0.28,
   }),
-  tempestade_dos_espiritos: defVFX('tempestade_dos_espiritos', 'lightning_storm', {
-    durationMs: 780,
+  ascensao_espiritual: defVFX('ascensao_espiritual', 'totem_ritual', {
+    durationMs: 820,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x2dd4bf,
+    secondaryColor: 0xfef08a,
+    castColor: 0x14b8a6,
+    castRing: 1.5,
+    particleType: 'stars',
+    burstCount: 36,
+  }),
+  tempestade_dos_espiritos: defVFX('tempestade_dos_espiritos', 'totem_ritual', {
+    durationMs: 820,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x2dd4bf,
     secondaryColor: 0xfacc15,
     particleType: 'sparks',
-    burstCount: 34,
+    burstCount: 38,
+    shakeIntensity: 0.22,
+  }),
+
+  // --- ARTÍFICE (13 Habilidades) ---
+  disparo_arcano_mecanico: defVFX('disparo_arcano_mecanico', 'hextech_artifice', {
+    durationMs: 560,
+    casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xf59e0b,
+    particleType: 'sparks',
+    shakeIntensity: 0.12,
+  }),
+  montar_torreta_balista: defVFX('montar_torreta_balista', 'hextech_artifice', {
+    durationMs: 660,
+    signatureStyle: 'buff',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x38bdf8,
+    particleType: 'sparks',
+  }),
+  montar_bobina_tesla: defVFX('montar_bobina_tesla', 'hextech_artifice', {
+    durationMs: 660,
+    signatureStyle: 'buff',
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xfacc15,
+    particleType: 'sparks',
+  }),
+  drone_reparador: defVFX('drone_reparador', 'hextech_artifice', {
+    durationMs: 660,
+    signatureStyle: 'heal',
+    primaryColor: 0x10b981,
+    secondaryColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
+  granada_de_engrenagens: defVFX('granada_de_engrenagens', 'hextech_artifice', {
+    durationMs: 680,
+    signatureStyle: 'attack',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x38bdf8,
+    crater: true,
+    particleType: 'sparks',
+    burstCount: 28,
     shakeIntensity: 0.2,
   }),
-  raio_laser_calibrado: defVFX('raio_laser_calibrado', 'sniper_shot', {
-    durationMs: 620,
+  gancho_mecanico: defVFX('gancho_mecanico', 'hextech_artifice', {
+    durationMs: 600,
+    signatureStyle: 'debuff',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x38bdf8,
+    particleType: 'sparks',
+    shakeIntensity: 0.14,
+  }),
+  raio_laser_calibrado: defVFX('raio_laser_calibrado', 'hextech_artifice', {
+    durationMs: 640,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xffffff,
     aoeShape: 'line',
     particleType: 'sparks',
-    burstCount: 24,
-    shakeIntensity: 0.16,
+    burstCount: 26,
+    shakeIntensity: 0.18,
   }),
-  colosso_mecanico: defVFX('colosso_mecanico', 'cannon_barrage', {
-    durationMs: 950,
+  colosso_mecanico: defVFX('colosso_mecanico', 'hextech_artifice', {
+    durationMs: 960,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'ultimate',
     primaryColor: 0x0284c7,
     secondaryColor: 0xf59e0b,
     aoeShape: 'circle',
     crater: true,
     particleType: 'fire',
-    burstCount: 42,
+    burstCount: 44,
     shakeIntensity: 0.28,
   }),
-  manutencao_de_campo: defVFX('manutencao_de_campo', 'shield_bastion', {
-    durationMs: 600,
+  canhao_tesla_portatil: defVFX('canhao_tesla_portatil', 'hextech_artifice', {
+    durationMs: 660,
+    casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xfacc15,
+    particleType: 'sparks',
+    burstCount: 28,
+    shakeIntensity: 0.18,
+  }),
+  manutencao_de_campo: defVFX('manutencao_de_campo', 'hextech_artifice', {
+    durationMs: 620,
     casterMotion: 'stance_guard',
+    signatureStyle: 'heal',
     primaryColor: 0x10b981,
     secondaryColor: 0x38bdf8,
     particleType: 'sparks',
     burstCount: 22,
     shakeIntensity: 0.08,
   }),
-  calibracao_modular: defVFX('calibracao_modular', 'holy_pillar', {
-    durationMs: 650,
+  calibracao_modular: defVFX('calibracao_modular', 'hextech_artifice', {
+    durationMs: 660,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xf59e0b,
     secondaryColor: 0x38bdf8,
     particleType: 'stars',
     burstCount: 26,
     shakeIntensity: 0.1,
   }),
-  sobrecarga_do_nucleo: defVFX('sobrecarga_do_nucleo', 'lightning_storm', {
-    durationMs: 700,
+  sobrecarga_do_nucleo: defVFX('sobrecarga_do_nucleo', 'hextech_artifice', {
+    durationMs: 720,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'buff',
     primaryColor: 0xfacc15,
     secondaryColor: 0x0284c7,
     particleType: 'sparks',
     burstCount: 30,
     shakeIntensity: 0.14,
   }),
-  barreira_aegis_mecanica: defVFX('barreira_aegis_mecanica', 'holy_pillar', {
-    durationMs: 900,
+  barreira_aegis_mecanica: defVFX('barreira_aegis_mecanica', 'hextech_artifice', {
+    durationMs: 920,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xfbbf24,
     aoeShape: 'long_cross',
     particleType: 'stars',
-    burstCount: 40,
+    burstCount: 42,
     shakeIntensity: 0.24,
   }),
-  carga_de_cavalaria: defVFX('carga_de_cavalaria', 'heavy_slam', {
-    durationMs: 620,
+
+  // --- CAVALEIRO (13 Habilidades) ---
+  investida_de_lanca: defVFX('investida_de_lanca', 'cavalry_charge', {
+    durationMs: 560,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
+    primaryColor: 0x3b82f6,
+    secondaryColor: 0xfbbf24,
+    particleType: 'sparks',
+    shakeIntensity: 0.16,
+  }),
+  carga_de_cavalaria: defVFX('carga_de_cavalaria', 'cavalry_charge', {
+    durationMs: 640,
+    casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0x2563eb,
     secondaryColor: 0xfbbf24,
     particleType: 'dust',
     burstCount: 28,
     shakeIntensity: 0.24,
   }),
-  atropelamento_real: defVFX('atropelamento_real', 'dimensional_wave', {
-    durationMs: 640,
+  atropelamento_real: defVFX('atropelamento_real', 'cavalry_charge', {
+    durationMs: 660,
     casterMotion: 'dash_through',
+    signatureStyle: 'attack',
     primaryColor: 0x3b82f6,
     secondaryColor: 0x93c5fd,
     aoeShape: 'line',
@@ -2684,108 +3464,166 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 30,
     shakeIntensity: 0.24,
   }),
-  golpe_de_justa: defVFX('golpe_de_justa', 'generic_melee', {
-    durationMs: 560,
+  barda_de_aco: defVFX('barda_de_aco', 'cavalry_charge', {
+    durationMs: 600,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0x60a5fa,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  galope_imparavel: defVFX('galope_imparavel', 'cavalry_charge', {
+    durationMs: 580,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0xfacc15,
+    secondaryColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
+  golpe_de_justa: defVFX('golpe_de_justa', 'cavalry_charge', {
+    durationMs: 580,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0x1d4ed8,
     secondaryColor: 0xfef08a,
     particleType: 'sparks',
-    burstCount: 24,
+    burstCount: 26,
     shakeIntensity: 0.2,
   }),
-  salto_do_corcel: defVFX('salto_do_corcel', 'holy_pillar', {
-    durationMs: 620,
+  corte_em_arco_montado: defVFX('corte_em_arco_montado', 'cavalry_charge', {
+    durationMs: 640,
+    casterMotion: 'whirlwind',
+    signatureStyle: 'attack',
+    primaryColor: 0x2563eb,
+    secondaryColor: 0xfacc15,
+    particleType: 'sparks',
+    burstCount: 28,
+    shakeIntensity: 0.2,
+  }),
+  grito_de_batalha_real: defVFX('grito_de_batalha_real', 'cavalry_charge', {
+    durationMs: 640,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x60a5fa,
+    particleType: 'stars',
+  }),
+  salto_do_corcel: defVFX('salto_do_corcel', 'cavalry_charge', {
+    durationMs: 640,
     casterMotion: 'levitate_cast',
+    signatureStyle: 'heal',
     primaryColor: 0x38bdf8,
     secondaryColor: 0xfbbf24,
     particleType: 'stars',
     burstCount: 26,
     shakeIntensity: 0.12,
   }),
-  lanca_real_imparavel: defVFX('lanca_real_imparavel', 'sniper_shot', {
-    durationMs: 620,
+  quebra_formacao: defVFX('quebra_formacao', 'cavalry_charge', {
+    durationMs: 680,
+    casterMotion: 'dash_through',
+    signatureStyle: 'attack',
+    primaryColor: 0x1d4ed8,
+    secondaryColor: 0xf59e0b,
+    crater: true,
+    particleType: 'dust',
+    burstCount: 32,
+    shakeIntensity: 0.24,
+  }),
+  lanca_real_imparavel: defVFX('lanca_real_imparavel', 'cavalry_charge', {
+    durationMs: 680,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0x60a5fa,
     secondaryColor: 0xfbbf24,
     aoeShape: 'line',
     particleType: 'sparks',
-    burstCount: 32,
+    burstCount: 34,
     shakeIntensity: 0.24,
   }),
-  cavalgada_do_trovao: defVFX('cavalgada_do_trovao', 'heavy_slam', {
-    durationMs: 900,
+  cavalgada_do_trovao: defVFX('cavalgada_do_trovao', 'cavalry_charge', {
+    durationMs: 920,
     casterMotion: 'leap_slam',
+    signatureStyle: 'ultimate',
     primaryColor: 0x2563eb,
     secondaryColor: 0xfde047,
     aoeShape: 'circle',
     crater: true,
     particleType: 'sparks',
-    burstCount: 42,
+    burstCount: 44,
     shakeIntensity: 0.3,
   }),
-  carga_dos_campeoes: defVFX('carga_dos_campeoes', 'heavy_slam', {
+  carga_dos_campeoes: defVFX('carga_dos_campeoes', 'cavalry_charge', {
     durationMs: 960,
     casterMotion: 'leap_slam',
+    signatureStyle: 'ultimate',
     primaryColor: 0xf59e0b,
     secondaryColor: 0x60a5fa,
     aoeShape: 'circle',
     crater: true,
     particleType: 'stars',
-    burstCount: 46,
-    shakeIntensity: 0.3,
+    burstCount: 48,
+    shakeIntensity: 0.32,
   }),
-  tiro_de_canhao: defVFX('tiro_de_canhao', 'combustion', {
-    durationMs: 420,
+
+  // --- CANHONEIRO (13 Habilidades) ---
+  tiro_de_canhao: defVFX('tiro_de_canhao', 'cannon_bombard', {
+    durationMs: 520,
     casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0xea580c,
     secondaryColor: 0xfbbf24,
     particleType: 'sparks',
-    burstCount: 16,
-    shakeIntensity: 0.08,
+    burstCount: 18,
+    shakeIntensity: 0.12,
   }),
-  bala_explosiva: defVFX('bala_explosiva', 'cannon_barrage', {
-    durationMs: 560,
+  bala_explosiva: defVFX('bala_explosiva', 'cannon_bombard', {
+    durationMs: 620,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
     primaryColor: 0xdc2626,
     secondaryColor: 0xf97316,
     aoeShape: 'circle',
     crater: true,
     particleType: 'fire',
-    burstCount: 28,
-    shakeIntensity: 0.22,
+    burstCount: 30,
+    shakeIntensity: 0.24,
   }),
-  disparo_de_estilhacos: defVFX('disparo_de_estilhacos', 'heavy_slam', {
-    durationMs: 520,
+  disparo_de_estilhacos: defVFX('disparo_de_estilhacos', 'cannon_bombard', {
+    durationMs: 560,
     casterMotion: 'lunge',
+    signatureStyle: 'attack',
     primaryColor: 0xf97316,
     secondaryColor: 0xfef08a,
     particleType: 'sparks',
-    burstCount: 24,
+    burstCount: 26,
     shakeIntensity: 0.2,
   }),
-  tiro_perfura_blindagem: defVFX('tiro_perfura_blindagem', 'combustion', {
-    durationMs: 540,
+  tiro_perfura_blindagem: defVFX('tiro_perfura_blindagem', 'cannon_bombard', {
+    durationMs: 580,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'buff',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xe2e8f0,
     aoeShape: 'circle',
     crater: true,
     particleType: 'sparks',
     burstCount: 30,
-    shakeIntensity: 0.24,
+    shakeIntensity: 0.22,
   }),
-  salto_de_recuo: defVFX('salto_de_recuo', 'fire_pillar', {
-    durationMs: 500,
+  salto_de_recuo: defVFX('salto_de_recuo', 'cannon_bombard', {
+    durationMs: 540,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'buff',
     primaryColor: 0xea580c,
     secondaryColor: 0xfde047,
     particleType: 'fire',
     burstCount: 22,
     shakeIntensity: 0.16,
   }),
-  morteiro_incendiario: defVFX('morteiro_incendiario', 'black_hole', {
-    durationMs: 650,
-    casterMotion: 'levitate_cast',
+  morteiro_incendiario: defVFX('morteiro_incendiario', 'cannon_bombard', {
+    durationMs: 680,
+    casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
     primaryColor: 0xa855f7,
     secondaryColor: 0x38bdf8,
     aoeShape: 'circle',
@@ -2794,76 +3632,83 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 34,
     shakeIntensity: 0.26,
   }),
-  bala_de_corrente: defVFX('bala_de_corrente', 'flamethrower', {
-    durationMs: 640,
+  bala_de_corrente: defVFX('bala_de_corrente', 'cannon_bombard', {
+    durationMs: 660,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
     primaryColor: 0xf97316,
     secondaryColor: 0xfacc15,
     aoeShape: 'line',
     particleType: 'fire',
     burstCount: 30,
-    shakeIntensity: 0.2,
+    shakeIntensity: 0.22,
   }),
-  carregar_polvora_negra: defVFX('carregar_polvora_negra', 'fire_pillar', {
-    durationMs: 520,
-    casterMotion: 'levitate_cast',
+  carregar_polvora_negra: defVFX('carregar_polvora_negra', 'cannon_bombard', {
+    durationMs: 600,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
     primaryColor: 0xef4444,
     secondaryColor: 0xfbbf24,
     particleType: 'fire',
     burstCount: 28,
-    shakeIntensity: 0.18,
+    shakeIntensity: 0.2,
   }),
-  bombardeio_em_linha: defVFX('bombardeio_em_linha', 'cannon_barrage', {
-    durationMs: 680,
+  bombardeio_em_linha: defVFX('bombardeio_em_linha', 'cannon_bombard', {
+    durationMs: 740,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'ultimate',
     primaryColor: 0xea580c,
     secondaryColor: 0xfbbf24,
     aoeShape: 'line',
     particleType: 'fire',
-    burstCount: 26,
-    shakeIntensity: 0.2,
+    burstCount: 32,
+    shakeIntensity: 0.24,
   }),
-  tiro_de_demolicao: defVFX('tiro_de_demolicao', 'sniper_shot', {
-    durationMs: 580,
+  tiro_de_demolicao: defVFX('tiro_de_demolicao', 'cannon_bombard', {
+    durationMs: 600,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'attack',
     primaryColor: 0xf59e0b,
     secondaryColor: 0xef4444,
     particleType: 'sparks',
     burstCount: 28,
     shakeIntensity: 0.22,
   }),
-  canhao_colossal: defVFX('canhao_colossal', 'cannon_barrage', {
-    durationMs: 820,
+  canhao_colossal: defVFX('canhao_colossal', 'cannon_bombard', {
+    durationMs: 840,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'ultimate',
     primaryColor: 0xdc2626,
     secondaryColor: 0xfbbf24,
     aoeShape: 'rect_3x2',
     crater: true,
     particleType: 'fire',
-    burstCount: 40,
+    burstCount: 42,
     shakeIntensity: 0.3,
   }),
-  barragem_de_artilharia: defVFX('barragem_de_artilharia', 'meteor_shower', {
-    durationMs: 1050,
+  barragem_de_artilharia: defVFX('barragem_de_artilharia', 'cannon_bombard', {
+    durationMs: 1020,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'ultimate',
     primaryColor: 0xb91c1c,
     secondaryColor: 0xf97316,
     aoeShape: 'circle',
     crater: true,
     particleType: 'fire',
-    burstCount: 48,
-    shakeIntensity: 0.32,
+    burstCount: 50,
+    shakeIntensity: 0.34,
   }),
-  chuva_de_obuses_suprema: defVFX('chuva_de_obuses_suprema', 'meteor_shower', {
-    durationMs: 1100,
+  chuva_de_obuses_suprema: defVFX('chuva_de_obuses_suprema', 'cannon_bombard', {
+    durationMs: 1080,
     casterMotion: 'recoil_shot',
+    signatureStyle: 'ultimate',
     primaryColor: 0xf97316,
     secondaryColor: 0xfbbf24,
     aoeShape: 'long_cross',
     crater: true,
     particleType: 'fire',
-    burstCount: 52,
-    shakeIntensity: 0.34,
+    burstCount: 54,
+    shakeIntensity: 0.36,
   }),
   // --- SHINOBI DA RUPTURA & GLITCH BOSSES ---
   kunai_corrompida: defVFX('kunai_corrompida', 'sniper_shot', {
@@ -3083,6 +3928,348 @@ export const SKILL_VFX_REGISTRY: Record<string, VFXSequence> = {
     burstCount: 36,
     shakeIntensity: 0.25,
   }),
+
+  // ==========================================
+  // BOSSES FALTANTES (21 Habilidades Épicas Dedicadas)
+  // ==========================================
+  // --- DEVOURER BOSS ---
+  investida_devoradora: defVFX('investida_devoradora', 'cavalry_charge', {
+    durationMs: 700,
+    casterMotion: 'dash_through',
+    signatureStyle: 'attack',
+    primaryColor: 0x991b1b,
+    secondaryColor: 0x84cc16,
+    crater: true,
+    particleType: 'dust',
+    burstCount: 32,
+    shakeIntensity: 0.26,
+  }),
+  impacto_abissal: defVFX('impacto_abissal', 'heavy_slam', {
+    durationMs: 760,
+    casterMotion: 'leap_slam',
+    primaryColor: 0x7c3aed,
+    secondaryColor: 0x18181b,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 36,
+    shakeIntensity: 0.3,
+  }),
+  carapaca_de_ferro: defVFX('carapaca_de_ferro', 'shield_bastion', {
+    durationMs: 680,
+    casterMotion: 'stance_guard',
+    primaryColor: 0x64748b,
+    secondaryColor: 0xf59e0b,
+    particleType: 'sparks',
+  }),
+  acido_corrosivo: defVFX('acido_corrosivo', 'alchemical_flask', {
+    durationMs: 720,
+    signatureStyle: 'attack',
+    primaryColor: 0x84cc16,
+    secondaryColor: 0x22c55e,
+    crater: true,
+    particleType: 'sparks',
+    burstCount: 30,
+    shakeIntensity: 0.2,
+  }),
+
+  // --- ECLIPSE KNIGHT BOSS ---
+  corte_profano: defVFX('corte_profano', 'reaper_scythe', {
+    durationMs: 660,
+    casterMotion: 'lunge',
+    signatureStyle: 'attack',
+    primaryColor: 0x7c3aed,
+    secondaryColor: 0xdc2626,
+    particleType: 'shadow',
+    burstCount: 28,
+    shakeIntensity: 0.2,
+  }),
+  golpe_esmagador: defVFX('golpe_esmagador', 'heavy_slam', {
+    durationMs: 720,
+    casterMotion: 'leap_slam',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0xf59e0b,
+    crater: true,
+    particleType: 'dust',
+    burstCount: 32,
+    shakeIntensity: 0.26,
+  }),
+  escudo_espectral: defVFX('escudo_espectral', 'shield_bastion', {
+    durationMs: 680,
+    casterMotion: 'stance_guard',
+    primaryColor: 0x8b5cf6,
+    secondaryColor: 0xfef08a,
+    particleType: 'shadow',
+  }),
+  ruina_absoluta: defVFX('ruina_absoluta', 'reaper_scythe', {
+    durationMs: 960,
+    casterMotion: 'whirlwind',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x991b1b,
+    secondaryColor: 0xa855f7,
+    castColor: 0x7c3aed,
+    castRing: 1.8,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 48,
+    shakeIntensity: 0.34,
+  }),
+
+  // --- RUNE MASTER BOSS (Skill faltante) ---
+  vortice_obscuro: defVFX('vortice_obscuro', 'rune_obelisk', {
+    durationMs: 880,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x6366f1,
+    secondaryColor: 0x06b6d4,
+    castColor: 0x4f46e5,
+    castRing: 1.6,
+    crater: true,
+    particleType: 'sparks',
+    burstCount: 38,
+    shakeIntensity: 0.26,
+  }),
+
+  // --- TIME PHANTOM BOSS ---
+  fantasma_toque_atraso: defVFX('fantasma_toque_atraso', 'chrono_clockwork', {
+    durationMs: 680,
+    casterMotion: 'blink_strike',
+    signatureStyle: 'debuff',
+    primaryColor: 0xfbbf24,
+    secondaryColor: 0x38bdf8,
+    particleType: 'stars',
+    shakeIntensity: 0.16,
+  }),
+  fantasma_badalada_espectral: defVFX('fantasma_badalada_espectral', 'chrono_clockwork', {
+    durationMs: 840,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xfacc15,
+    castColor: 0x38bdf8,
+    castRing: 1.6,
+    particleType: 'stars',
+    burstCount: 38,
+    shakeIntensity: 0.24,
+  }),
+  fantasma_salto_cronologico: defVFX('fantasma_salto_cronologico', 'chrono_clockwork', {
+    durationMs: 660,
+    casterMotion: 'blink_strike',
+    signatureStyle: 'attack',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x8b5cf6,
+    particleType: 'sparks',
+    shakeIntensity: 0.18,
+  }),
+  fantasma_manto_paradoxo: defVFX('fantasma_manto_paradoxo', 'chrono_clockwork', {
+    durationMs: 700,
+    casterMotion: 'stance_guard',
+    signatureStyle: 'buff',
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xfbbf24,
+    particleType: 'stars',
+  }),
+
+  // --- COSMIC TIME WORM BOSS ---
+  verme_devorar_futuro: defVFX('verme_devorar_futuro', 'necrotic_grasp', {
+    durationMs: 760,
+    casterMotion: 'lunge',
+    signatureStyle: 'attack',
+    primaryColor: 0x7c3aed,
+    secondaryColor: 0xfbbf24,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 34,
+    shakeIntensity: 0.24,
+  }),
+  verme_onda_temporal: defVFX('verme_onda_temporal', 'chrono_clockwork', {
+    durationMs: 820,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'attack',
+    primaryColor: 0xa855f7,
+    secondaryColor: 0xfacc15,
+    particleType: 'stars',
+    burstCount: 36,
+    shakeIntensity: 0.24,
+  }),
+  verme_tragar_vazio: defVFX('verme_tragar_vazio', 'black_hole', {
+    durationMs: 920,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0x6d28d9,
+    secondaryColor: 0x38bdf8,
+    castColor: 0x4c1d95,
+    castRing: 1.8,
+    crater: true,
+    particleType: 'shadow',
+    burstCount: 44,
+    shakeIntensity: 0.3,
+  }),
+  verme_paradoxo_ouroboros: defVFX('verme_paradoxo_ouroboros', 'chrono_clockwork', {
+    durationMs: 1120,
+    casterMotion: 'levitate_cast',
+    signatureStyle: 'ultimate',
+    primaryColor: 0xfacc15,
+    secondaryColor: 0x9333ea,
+    castColor: 0x9333ea,
+    castRing: 2.0,
+    crater: true,
+    particleType: 'stars',
+    burstCount: 54,
+    shakeIntensity: 0.34,
+  }),
+
+  // --- GLITCH KAGE BOSS ---
+  kage_corte_fantasma: defVFX('kage_corte_fantasma', 'blade_tempest', {
+    durationMs: 560,
+    casterMotion: 'blink_strike',
+    primaryColor: 0xec4899,
+    secondaryColor: 0x06b6d4,
+    slashStyle: 'cross_x',
+    slashCount: 2,
+    particleType: 'sparks',
+    shakeIntensity: 0.2,
+  }),
+  kage_fenda_cruzada: defVFX('kage_fenda_cruzada', 'glitch_overclock', {
+    durationMs: 1150,
+    casterMotion: 'glitch_desync',
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xec4899,
+    aoeShape: 'x_shape',
+    particleType: 'sparks',
+    burstCount: 44,
+    shakeIntensity: 0.28,
+  }),
+  kage_desync_escudo: defVFX('kage_desync_escudo', 'shield_bastion', {
+    durationMs: 620,
+    casterMotion: 'glitch_desync',
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xec4899,
+    particleType: 'sparks',
+  }),
+  kage_linha_estatica: defVFX('kage_linha_estatica', 'dimensional_wave', {
+    durationMs: 660,
+    casterMotion: 'dash_through',
+    primaryColor: 0xec4899,
+    secondaryColor: 0x22d3ee,
+    aoeShape: 'line',
+    particleType: 'sparks',
+    burstCount: 32,
+    shakeIntensity: 0.22,
+  }),
+
+  // ==========================================
+  // INVOCAÇÕES DE JOGADORES (13 Habilidades Dedicadas — Sem Bolotas!)
+  // ==========================================
+  golpe_lobo_astral: defVFX('golpe_lobo_astral', 'blade_tempest', {
+    durationMs: 520,
+    casterMotion: 'lunge',
+    primaryColor: 0x10b981,
+    secondaryColor: 0x67e8f9,
+    slashStyle: 'cross_x',
+    slashCount: 2,
+    particleType: 'sparks',
+    burstCount: 22,
+    shakeIntensity: 0.14,
+  }),
+  golpe_golem_rocha: defVFX('golpe_golem_rocha', 'heavy_slam', {
+    durationMs: 660,
+    casterMotion: 'leap_slam',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x78716c,
+    crater: true,
+    particleType: 'dust',
+    burstCount: 28,
+    shakeIntensity: 0.24,
+  }),
+  tiro_espirito_chamas: defVFX('tiro_espirito_chamas', 'meteor_shower', {
+    durationMs: 680,
+    casterMotion: 'levitate_cast',
+    primaryColor: 0xf97316,
+    secondaryColor: 0xfef08a,
+    projectiles: [{ delayMs: 0, fromSky: false, arcHeight: 0.65, size: 0.23, color: 0xf97316, innerColor: 0xfef08a }],
+    crater: true,
+    particleType: 'fire',
+    burstCount: 24,
+    shakeIntensity: 0.16,
+  }),
+  cura_coelho_astral: defVFX('cura_coelho_astral', 'summon_portal', {
+    durationMs: 640,
+    signatureStyle: 'heal',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+    burstCount: 22,
+  }),
+  escudo_coelho_astral: defVFX('escudo_coelho_astral', 'shield_bastion', {
+    durationMs: 620,
+    casterMotion: 'stance_guard',
+    primaryColor: 0x38bdf8,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  estocada_clone_eco: defVFX('estocada_clone_eco', 'chrono_clockwork', {
+    durationMs: 560,
+    casterMotion: 'blink_strike',
+    signatureStyle: 'attack',
+    primaryColor: 0xdc2626,
+    secondaryColor: 0xfbbf24,
+    particleType: 'sparks',
+    shakeIntensity: 0.14,
+  }),
+  golpe_esqueleto: defVFX('golpe_esqueleto', 'reaper_scythe', {
+    durationMs: 540,
+    casterMotion: 'lunge',
+    signatureStyle: 'attack',
+    primaryColor: 0xa855f7,
+    secondaryColor: 0x34d399,
+    particleType: 'shadow',
+    shakeIntensity: 0.13,
+  }),
+  cura_totem_xama: defVFX('cura_totem_xama', 'totem_ritual', {
+    durationMs: 640,
+    signatureStyle: 'heal',
+    primaryColor: 0x10b981,
+    secondaryColor: 0xfef08a,
+    particleType: 'stars',
+  }),
+  descarga_totem_xama: defVFX('descarga_totem_xama', 'lightning_storm', {
+    durationMs: 580,
+    primaryColor: 0x14b8a6,
+    secondaryColor: 0xfacc15,
+    particleType: 'sparks',
+    burstCount: 24,
+    shakeIntensity: 0.16,
+  }),
+  escudo_totem_xama: defVFX('escudo_totem_xama', 'totem_ritual', {
+    durationMs: 640,
+    signatureStyle: 'buff',
+    primaryColor: 0xd97706,
+    secondaryColor: 0x2dd4bf,
+    particleType: 'stars',
+  }),
+  tiro_torreta_balista: defVFX('tiro_torreta_balista', 'sniper_shot', {
+    durationMs: 520,
+    casterMotion: 'recoil_shot',
+    primaryColor: 0xf59e0b,
+    secondaryColor: 0x38bdf8,
+    particleType: 'sparks',
+    burstCount: 22,
+    shakeIntensity: 0.15,
+  }),
+  arco_bobina_tesla: defVFX('arco_bobina_tesla', 'lightning_storm', {
+    durationMs: 580,
+    primaryColor: 0x06b6d4,
+    secondaryColor: 0xfef08a,
+    particleType: 'sparks',
+    burstCount: 26,
+    shakeIntensity: 0.16,
+  }),
+  reparo_drone_medico: defVFX('reparo_drone_medico', 'hextech_artifice', {
+    durationMs: 640,
+    signatureStyle: 'heal',
+    primaryColor: 0x10b981,
+    secondaryColor: 0x38bdf8,
+    particleType: 'stars',
+  }),
 };
 
 /**
@@ -3193,14 +4380,25 @@ export function resolveSkillVFX(
   }
 
   // 5. Bombs / Grenades / Flasks / Acid / Meteors
-  if (skillId.includes('bomba') || skillId.includes('granada') || skillId.includes('piche') || skillId.includes('acido')) {
-    return defVFX(skillId, 'cannon_barrage', {
+  if (skillId.includes('acido') || skillId.includes('veneno') || skillId.includes('toxina') || skillId.includes('piche') || skillId.includes('frasco')) {
+    return defVFX(skillId, 'alchemical_flask', {
+      signatureStyle: 'attack',
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      crater: true,
+      particleType: 'sparks',
+      shakeIntensity: 0.16,
+    });
+  }
+  if (skillId.includes('bomba') || skillId.includes('granada') || skillId.includes('canhao') || skillId.includes('morteiro')) {
+    return defVFX(skillId, 'cannon_bombard', {
       casterMotion: 'recoil_shot',
+      signatureStyle: 'attack',
       primaryColor: pColor,
       secondaryColor: sColor,
       crater: true,
       particleType: 'fire',
-      shakeIntensity: 0.16,
+      shakeIntensity: 0.18,
     });
   }
   if (skillId.includes('meteoro') || skillId.includes('cataclismo')) {
@@ -3211,6 +4409,52 @@ export function resolveSkillVFX(
       crater: true,
       particleType: 'fire',
       shakeIntensity: 0.22,
+    });
+  }
+  if (skillId.includes('ciclone') || skillId.includes('tornado') || skillId.includes('vendaval') || skillId.includes('vento')) {
+    return defVFX(skillId, 'gale_vortex', {
+      signatureStyle: 'attack',
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      particleType: 'dust',
+      shakeIntensity: 0.16,
+    });
+  }
+  if (skillId.includes('runa') || skillId.includes('arcano') || skillId.includes('obelisco')) {
+    return defVFX(skillId, 'rune_obelisk', {
+      signatureStyle: 'attack',
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      particleType: 'sparks',
+      shakeIntensity: 0.16,
+    });
+  }
+  if (skillId.includes('foice') || skillId.includes('ceifa') || skillId.includes('ceif')) {
+    return defVFX(skillId, 'reaper_scythe', {
+      casterMotion: 'lunge',
+      signatureStyle: 'attack',
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      particleType: 'shadow',
+      shakeIntensity: 0.16,
+    });
+  }
+  if (skillId.includes('necrot') || skillId.includes('esqueleto') || skillId.includes('profan') || skillId.includes('alma') || skillId.includes('tumulo')) {
+    return defVFX(skillId, 'necrotic_grasp', {
+      signatureStyle: 'attack',
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      particleType: 'shadow',
+      shakeIntensity: 0.16,
+    });
+  }
+  if (skillId.includes('tempo') || skillId.includes('crono') || skillId.includes('relogio') || skillId.includes('paradoxo')) {
+    return defVFX(skillId, 'chrono_clockwork', {
+      signatureStyle: 'attack',
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      particleType: 'stars',
+      shakeIntensity: 0.16,
     });
   }
 
@@ -3287,4 +4531,366 @@ export function resolveSkillVFX(
     particleType: 'sparks',
     shakeIntensity: 0.13,
   });
+}
+
+/**
+ * Resolves a custom 3D VFXSequence for normal/basic attacks of player summons,
+ * hero classes, and magic units — replacing plain orb ("bolota") basic attacks!
+ * Returns null only when standard arrow or standard melee lunge should be used.
+ */
+export function resolveBasicAttackVFX(
+  avatarKey: string,
+  className: string,
+  damageType: DamageType
+): VFXSequence | null {
+  const key = (avatarKey || '').toLowerCase();
+  const cls = (className || '').toLowerCase();
+
+  // --- 1. Dedicated Player Summons (Zero plain orbs!) ---
+  if (key === 'summon_lobo_astral' || cls.includes('lobo astral')) {
+    return defVFX('basic_lobo_astral', 'blade_tempest', {
+      durationMs: 480,
+      casterMotion: 'lunge',
+      primaryColor: 0x10b981,
+      secondaryColor: 0x67e8f9,
+      slashStyle: 'cross_x',
+      slashCount: 2,
+      particleType: 'sparks',
+      burstCount: 18,
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'summon_guardiao_rocha' || key === 'summon_tita_behemoth' || cls.includes('guardião de rocha') || cls.includes('behemoth')) {
+    return defVFX('basic_golem_rocha', 'heavy_slam', {
+      durationMs: 580,
+      casterMotion: 'leap_slam',
+      primaryColor: 0xf59e0b,
+      secondaryColor: 0x78716c,
+      crater: true,
+      particleType: 'dust',
+      burstCount: 22,
+      shakeIntensity: 0.2,
+    });
+  }
+  if (key === 'summon_espirito_chamas' || cls.includes('espírito de chamas')) {
+    return defVFX('basic_espirito_chamas', 'meteor_shower', {
+      durationMs: 620,
+      casterMotion: 'levitate_cast',
+      primaryColor: 0xf97316,
+      secondaryColor: 0xfef08a,
+      projectiles: [{ delayMs: 0, fromSky: false, arcHeight: 0.55, size: 0.21, color: 0xf97316, innerColor: 0xfef08a }],
+      particleType: 'fire',
+      burstCount: 20,
+      shakeIntensity: 0.14,
+    });
+  }
+  if (key === 'astral_rabbit' || cls.includes('coelho')) {
+    return defVFX('basic_coelho_astral', 'summon_portal', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0x38bdf8,
+      secondaryColor: 0xfef08a,
+      particleType: 'stars',
+      burstCount: 18,
+    });
+  }
+  if (key === 'skeleton' || cls.includes('esqueleto')) {
+    return defVFX('basic_skeleton', 'reaper_scythe', {
+      durationMs: 500,
+      casterMotion: 'lunge',
+      signatureStyle: 'attack',
+      primaryColor: 0xa855f7,
+      secondaryColor: 0x34d399,
+      particleType: 'shadow',
+      shakeIntensity: 0.11,
+    });
+  }
+  if (key === 'totem_trovao' || cls.includes('totem do trovão')) {
+    return defVFX('basic_totem_trovao', 'lightning_storm', {
+      durationMs: 520,
+      primaryColor: 0x14b8a6,
+      secondaryColor: 0xfacc15,
+      particleType: 'sparks',
+      burstCount: 20,
+      shakeIntensity: 0.14,
+    });
+  }
+  if (key === 'totem_cura' || key === 'totem_pedra') {
+    return defVFX('basic_totem_xama', 'totem_ritual', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0x14b8a6,
+      secondaryColor: 0xfef08a,
+      particleType: 'stars',
+    });
+  }
+  if (key === 'torreta_balista' || cls.includes('torreta')) {
+    return defVFX('basic_torreta_balista', 'sniper_shot', {
+      durationMs: 480,
+      casterMotion: 'recoil_shot',
+      primaryColor: 0xf59e0b,
+      secondaryColor: 0x38bdf8,
+      particleType: 'sparks',
+      burstCount: 18,
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'bobina_tesla' || cls.includes('bobina')) {
+    return defVFX('basic_bobina_tesla', 'lightning_storm', {
+      durationMs: 520,
+      primaryColor: 0x06b6d4,
+      secondaryColor: 0xfef08a,
+      particleType: 'sparks',
+      burstCount: 22,
+      shakeIntensity: 0.14,
+    });
+  }
+  if (key === 'drone_medico' || cls.includes('drone')) {
+    return defVFX('basic_drone_medico', 'hextech_artifice', {
+      durationMs: 540,
+      signatureStyle: 'attack',
+      primaryColor: 0x38bdf8,
+      secondaryColor: 0x10b981,
+      particleType: 'sparks',
+    });
+  }
+
+  // --- 2. Signature Hero Class Basic Attacks ---
+  if (key === 'alquimista' || cls.includes('alquimista')) {
+    return defVFX('basic_alchemical_flask', 'alchemical_flask', {
+      durationMs: 600,
+      signatureStyle: 'attack',
+      primaryColor: 0x84cc16,
+      secondaryColor: 0xf59e0b,
+      particleType: 'sparks',
+      burstCount: 18,
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'cartomante' || cls.includes('cartomante')) {
+    return defVFX('basic_tarot', 'tarot_cascade', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0x8b5cf6,
+      secondaryColor: 0xfacc15,
+      particleType: 'stars',
+      burstCount: 16,
+    });
+  }
+  if (key === 'ceifador' || cls.includes('ceifador')) {
+    return defVFX('basic_reaper', 'reaper_scythe', {
+      durationMs: 500,
+      casterMotion: 'lunge',
+      signatureStyle: 'attack',
+      primaryColor: 0xdc2626,
+      secondaryColor: 0x34d399,
+      particleType: 'shadow',
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'dancarina_tempo' || cls.includes('dançarina') || cls.includes('versão paralela')) {
+    return defVFX('basic_chrono', 'chrono_clockwork', {
+      durationMs: 540,
+      casterMotion: 'lunge',
+      signatureStyle: 'attack',
+      primaryColor: 0xfbbf24,
+      secondaryColor: 0xdc2626,
+      particleType: 'sparks',
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'invocador' || cls.includes('invocador')) {
+    return defVFX('basic_invocador', 'summon_portal', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0x10b981,
+      secondaryColor: 0xfacc15,
+      particleType: 'stars',
+    });
+  }
+  if (key === 'xama' || cls.includes('xamã')) {
+    return defVFX('basic_xama', 'totem_ritual', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0x14b8a6,
+      secondaryColor: 0xfacc15,
+      particleType: 'sparks',
+    });
+  }
+  if (key === 'artifice' || cls.includes('artífice')) {
+    return defVFX('basic_artifice', 'hextech_artifice', {
+      durationMs: 540,
+      casterMotion: 'recoil_shot',
+      signatureStyle: 'attack',
+      primaryColor: 0x38bdf8,
+      secondaryColor: 0xf59e0b,
+      particleType: 'sparks',
+      shakeIntensity: 0.1,
+    });
+  }
+  if (key === 'canhoneiro' || cls.includes('canhoneiro')) {
+    return defVFX('basic_canhoneiro', 'cannon_bombard', {
+      durationMs: 580,
+      casterMotion: 'recoil_shot',
+      signatureStyle: 'attack',
+      primaryColor: 0xea580c,
+      secondaryColor: 0xfbbf24,
+      particleType: 'fire',
+      burstCount: 22,
+      shakeIntensity: 0.16,
+    });
+  }
+  if (key === 'cavaleiro' || key === 'lancer' || cls.includes('lanceiro') || cls === 'cavaleiro') {
+    return defVFX('basic_cavalry', 'cavalry_charge', {
+      durationMs: 500,
+      casterMotion: 'lunge',
+      signatureStyle: 'attack',
+      primaryColor: 0x3b82f6,
+      secondaryColor: 0xfacc15,
+      particleType: 'sparks',
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'bard' || cls.includes('bardo')) {
+    return defVFX('basic_bard', 'bard_melody', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0xec4899,
+      secondaryColor: 0xfacc15,
+      particleType: 'stars',
+    });
+  }
+  if (key === 'druid' || cls.includes('druida') || cls.includes('druída')) {
+    return defVFX('basic_druid', 'druid_bloom', {
+      durationMs: 560,
+      signatureStyle: 'attack',
+      primaryColor: 0x22c55e,
+      secondaryColor: 0xfef08a,
+      particleType: 'stars',
+    });
+  }
+  if (key === 'necromancer' || cls.includes('necromante')) {
+    return defVFX('basic_necromancer', 'necrotic_grasp', {
+      durationMs: 580,
+      signatureStyle: 'attack',
+      primaryColor: 0x9333ea,
+      secondaryColor: 0x10b981,
+      particleType: 'shadow',
+    });
+  }
+  if (key === 'cleric' || cls.includes('curandeiro') || key === 'paladin' || cls.includes('paladino')) {
+    return defVFX('basic_celestial', 'celestial_wings', {
+      durationMs: 560,
+      casterMotion: key === 'paladin' || cls.includes('paladino') ? 'lunge' : 'none',
+      signatureStyle: 'attack',
+      primaryColor: 0xfacc15,
+      secondaryColor: 0xffffff,
+      particleType: 'stars',
+    });
+  }
+  if (key === 'wind_mage' || cls.includes('vento')) {
+    return defVFX('basic_wind', 'gale_vortex', {
+      durationMs: 540,
+      signatureStyle: 'attack',
+      primaryColor: 0x14b8a6,
+      secondaryColor: 0xccfbf1,
+      particleType: 'dust',
+    });
+  }
+  if (key === 'rune_mage' || key === 'arcane_knight' || cls.includes('rúnico') || cls.includes('arcano') || cls.includes('mágico')) {
+    return defVFX('basic_rune', 'rune_obelisk', {
+      durationMs: 540,
+      casterMotion: key === 'arcane_knight' ? 'lunge' : 'none',
+      signatureStyle: 'attack',
+      primaryColor: 0x06b6d4,
+      secondaryColor: 0x8b5cf6,
+      particleType: 'sparks',
+    });
+  }
+  if (key === 'mage' || key === 'pyromancer' || cls.includes('mago de fogo')) {
+    return defVFX('basic_fire_mage', 'meteor_shower', {
+      durationMs: 620,
+      primaryColor: 0xff4500,
+      secondaryColor: 0xfef08a,
+      projectiles: [{ delayMs: 0, fromSky: false, arcHeight: 0.52, size: 0.2, color: 0xff4500, innerColor: 0xfef08a }],
+      particleType: 'fire',
+      burstCount: 18,
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'ice_mage' || cls.includes('gelo')) {
+    return defVFX('basic_ice_mage', 'ice_spikes', {
+      durationMs: 560,
+      primaryColor: 0x38bdf8,
+      secondaryColor: 0xe0f2fe,
+      particleType: 'ice',
+      burstCount: 18,
+    });
+  }
+  if (key === 'electric_mage' || cls.includes('elétrico')) {
+    return defVFX('basic_electric_mage', 'lightning_storm', {
+      durationMs: 500,
+      primaryColor: 0x00f0ff,
+      secondaryColor: 0xfef08a,
+      particleType: 'sparks',
+      burstCount: 20,
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'sniper' || cls.includes('sniper')) {
+    return defVFX('basic_sniper', 'sniper_shot', {
+      durationMs: 460,
+      casterMotion: 'recoil_shot',
+      primaryColor: 0xfacc15,
+      secondaryColor: 0xef4444,
+      particleType: 'sparks',
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'shinobi_ruptura' || cls.includes('shinobi')) {
+    return defVFX('basic_shinobi', 'blade_tempest', {
+      durationMs: 460,
+      casterMotion: 'blink_strike',
+      primaryColor: 0xec4899,
+      secondaryColor: 0x06b6d4,
+      slashStyle: 'cross_x',
+      slashCount: 2,
+      particleType: 'sparks',
+      shakeIntensity: 0.12,
+    });
+  }
+  if (key === 'void_executioner' || cls.includes('samurai')) {
+    return defVFX('basic_samurai', 'blade_tempest', {
+      durationMs: 460,
+      casterMotion: 'lunge',
+      primaryColor: 0x9d4edd,
+      secondaryColor: 0xef4444,
+      slashStyle: 'single',
+      slashCount: 1,
+      particleType: 'shadow',
+      shakeIntensity: 0.1,
+    });
+  }
+
+  // --- 3. Any other ranged/magical basic attack: Upgraded Crystal Star-Bolt (no plain orb!) ---
+  if (damageType === 'magical') {
+    const h = hashSkillId(key || cls || 'magic');
+    const palettes: [number, number][] = [
+      [0xb58aff, 0xfef08a],
+      [0x06b6d4, 0xe0f2fe],
+      [0xf97316, 0xfef08a],
+      [0x10b981, 0xfef08a],
+      [0xec4899, 0x38bdf8],
+    ];
+    const [pColor, sColor] = palettes[h % palettes.length];
+    return defVFX('basic_magic_starbolt', 'generic_magic', {
+      durationMs: 520,
+      primaryColor: pColor,
+      secondaryColor: sColor,
+      particleType: 'stars',
+      burstCount: 14,
+    });
+  }
+
+  return null;
 }
