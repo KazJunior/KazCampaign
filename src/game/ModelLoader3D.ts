@@ -178,6 +178,22 @@ export const AVAILABLE_GLB_MODELS = new Set<string>([
   'void_leviathan_boss',
   'volcanic_drake',
   'war_bear',
+  // 15 Dedicated Player Summons
+  'astral_rabbit',
+  'barril_polvora',
+  'barril_polvora_gravity',
+  'barril_polvora_shrapnel',
+  'bobina_tesla',
+  'drone_medico',
+  'skeleton',
+  'summon_espirito_chamas',
+  'summon_guardiao_rocha',
+  'summon_lobo_astral',
+  'summon_tita_behemoth',
+  'torreta_balista',
+  'totem_cura',
+  'totem_pedra',
+  'totem_trovao',
 ]);
 
 /**
@@ -353,9 +369,19 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
     return loaded ? deepCloneModel(loaded) : null;
   }
 
-  const targetHeight = isBoss ? 1.55 : avatarKey === 'goblin' ? 0.85 : 1.05;
+  const targetHeight = isBoss
+    ? 1.55
+    : avatarKey === 'summon_tita_behemoth'
+      ? 1.22
+      : avatarKey === 'goblin' || avatarKey.startsWith('barril_polvora')
+        ? 0.84
+        : avatarKey === 'torreta_balista'
+          ? 0.88
+          : avatarKey === 'astral_rabbit' || avatarKey === 'summon_lobo_astral'
+            ? 0.94
+            : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=37`;
+  const modelUrl = `/models/${avatarKey}.glb?v=38`;
 
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
@@ -462,11 +488,38 @@ export function getCachedSkinModel(skinId: string): THREE.Group | null {
   return cached ? deepCloneModel(cached) : null;
 }
 
+const CLASS_SUMMON_PRELOAD_MAP: Record<string, string[]> = {
+  invocador: [
+    'summon_lobo_astral',
+    'summon_guardiao_rocha',
+    'summon_espirito_chamas',
+    'astral_rabbit',
+    'summon_tita_behemoth',
+  ],
+  necromancer: ['skeleton'],
+  xama: ['totem_cura', 'totem_trovao', 'totem_pedra'],
+  artifice: ['torreta_balista', 'bobina_tesla', 'drone_medico'],
+  canhoneiro: ['barril_polvora', 'barril_polvora_shrapnel', 'barril_polvora_gravity'],
+};
+
 /**
- * Pre-fetches .glb models (including equipped hero skin models) to avoid pop-in on battle start.
+ * Pre-fetches .glb models (including equipped hero skin models & party summon models)
+ * to avoid pop-in on battle start and when summoning.
  */
 export async function preloadUnitModels(units: Unit[]): Promise<void> {
-  const keys = Array.from(new Set(units.map((u) => u.avatarKey))).filter((k) => AVAILABLE_GLB_MODELS.has(k));
+  const keySet = new Set<string>();
+  for (const u of units) {
+    if (AVAILABLE_GLB_MODELS.has(u.avatarKey)) {
+      keySet.add(u.avatarKey);
+    }
+    const summonKeys = CLASS_SUMMON_PRELOAD_MAP[u.avatarKey];
+    if (summonKeys) {
+      for (const sk of summonKeys) {
+        if (AVAILABLE_GLB_MODELS.has(sk)) keySet.add(sk);
+      }
+    }
+  }
+  const keys = Array.from(keySet);
   const skinKeys = Array.from(
     new Set(units.map((u) => getSkinModelKey(u)).filter((k): k is string => Boolean(k)))
   );

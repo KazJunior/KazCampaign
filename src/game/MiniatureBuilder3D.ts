@@ -1254,9 +1254,12 @@ function buildCharacterMesh(unit: Unit): THREE.Group {
       buildDarkMageMini(char);
       break;
     case 'spectral_wolf':
+    case 'summon_lobo_astral':
       buildSpectralWolfMini(char);
       break;
     case 'basalt_golem':
+    case 'summon_guardiao_rocha':
+    case 'summon_tita_behemoth':
       buildBasaltGolemMini(char);
       break;
     case 'thorn_witch':
@@ -1336,6 +1339,9 @@ function buildCharacterMesh(unit: Unit): THREE.Group {
       break;
     case 'astral_rabbit':
       buildAstralRabbitMini(char);
+      break;
+    case 'summon_espirito_chamas':
+      NORMAL_MONSTER_BUILDERS.ember_elemental?.(char);
       break;
     case 'time_phantom_boss':
       buildTimePhantomBossMini(char);

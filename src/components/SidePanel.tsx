@@ -770,6 +770,7 @@ export function getUnitAvatar(key: string, size = 16) {
     case 'dark_mage':
     case 'pyromancer':
     case 'ember_elemental':
+    case 'summon_espirito_chamas':
     case 'cataclysm_avatar':
     case 'volcanic_drake':
       return <Flame size={size} />;
@@ -780,6 +781,7 @@ export function getUnitAvatar(key: string, size = 16) {
       return <HeartPulse size={size} />;
     case 'assassin':
     case 'spectral_wolf':
+    case 'summon_lobo_astral':
     case 'hell_hound':
     case 'thunder_wolf':
     case 'magma_lizard':
@@ -809,6 +811,7 @@ export function getUnitAvatar(key: string, size = 16) {
     case 'cursed_blacksmith':
     case 'berserker_warrior':
     case 'war_bear':
+    case 'summon_tita_behemoth':
       return <Hammer size={size} />;
     case 'paladin':
     case 'sun':
@@ -847,6 +850,7 @@ export function getUnitAvatar(key: string, size = 16) {
     case 'drone_medico':
       return <Wrench size={size} />;
     case 'cavaleiro':
+    case 'summon_guardiao_rocha':
       return <Shield size={size} />;
     case 'canhoneiro':
     case 'barril_polvora':

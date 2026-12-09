@@ -1,0 +1,11 @@
+{
+  "extraPaths": ["scripts/blender"],
+  "executionEnvironments": [
+    {
+      "root": "scripts/blender",
+      "reportMissingImports": "none",
+      "reportMissingModuleSource": "none"
+    }
+  ]
+}
+

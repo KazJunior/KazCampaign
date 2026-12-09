@@ -6873,5 +6873,297 @@
     "range": 1,
     "isBoss": false,
     "skills": []
+  },
+  "summon_lobo_astral": {
+    "avatarKey": "summon_lobo_astral",
+    "kind": "summon",
+    "classKey": "invocador",
+    "name": "Lobo Astral",
+    "role": "Invocacao Fera Corpo a Corpo",
+    "range": 1,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "golpe_lobo_astral",
+        "name": "Mordida Astral",
+        "category": "attack",
+        "damageType": "physical",
+        "rangeMax": 1,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Mordida veloz do Lobo Astral causando 130% de dano fisico e aplicando sangramento."
+      }
+    ]
+  },
+  "summon_guardiao_rocha": {
+    "avatarKey": "summon_guardiao_rocha",
+    "kind": "summon",
+    "classKey": "invocador",
+    "name": "Guardiao de Rocha",
+    "role": "Invocacao Tanque Pesado",
+    "range": 1,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "golpe_golem_rocha",
+        "name": "Esmagamento Sismico",
+        "category": "attack",
+        "damageType": "physical",
+        "rangeMax": 1,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Golpe pesado esmagador do Guardiao de Rocha."
+      }
+    ]
+  },
+  "summon_espirito_chamas": {
+    "avatarKey": "summon_espirito_chamas",
+    "kind": "summon",
+    "classKey": "invocador",
+    "name": "Espirito de Chamas",
+    "role": "Invocacao Elemental Magica",
+    "range": 3,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "tiro_espirito_chamas",
+        "name": "Labareda Solar",
+        "category": "attack",
+        "damageType": "magical",
+        "rangeMax": 3,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Dispara uma labareda solar contra o inimigo."
+      }
+    ]
+  },
+  "astral_rabbit": {
+    "avatarKey": "astral_rabbit",
+    "kind": "summon",
+    "classKey": "invocador",
+    "name": "Coelho Lunar",
+    "role": "Invocacao Suporte Curativo",
+    "range": 2,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "cura_coelho_astral",
+        "name": "Luz Estelar Curativa",
+        "category": "support",
+        "damageType": "healing",
+        "rangeMax": 3,
+        "aoeRadius": 0,
+        "targetType": "ally",
+        "desc": "Canaliza luz estelar reconfortante em um aliado."
+      },
+      {
+        "id": "escudo_coelho_astral",
+        "name": "Barreira Lunar",
+        "category": "defense",
+        "damageType": "healing",
+        "rangeMax": 3,
+        "aoeRadius": 0,
+        "targetType": "ally",
+        "desc": "Concede barreira de luz lunar protetora."
+      }
+    ]
+  },
+  "summon_tita_behemoth": {
+    "avatarKey": "summon_tita_behemoth",
+    "kind": "summon",
+    "classKey": "invocador",
+    "name": "Tita Behemoth",
+    "role": "Invocacao Colosso Pesado",
+    "range": 1,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "golpe_golem_rocha",
+        "name": "Impacto Vulcanico",
+        "category": "attack",
+        "damageType": "physical",
+        "rangeMax": 1,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Golpe colosal do Tita Behemoth."
+      }
+    ]
+  },
+  "skeleton": {
+    "avatarKey": "skeleton",
+    "kind": "summon",
+    "classKey": "necromante",
+    "name": "Esqueleto Servo",
+    "role": "Invocacao Esqueleto",
+    "range": 1,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "golpe_esqueleto",
+        "name": "Golpe Osseo",
+        "category": "attack",
+        "damageType": "physical",
+        "rangeMax": 1,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Ataque corpo a corpo do Esqueleto Servo."
+      }
+    ]
+  },
+  "totem_cura": {
+    "avatarKey": "totem_cura",
+    "kind": "summon",
+    "classKey": "xama",
+    "name": "Totem da Nascente",
+    "role": "Totem Curativo",
+    "range": 2,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "cura_totem_xama",
+        "name": "Pulso Vital do Totem",
+        "category": "support",
+        "damageType": "healing",
+        "rangeMax": 2,
+        "aoeRadius": 0,
+        "targetType": "ally",
+        "desc": "Restaura vida de um aliado proximo."
+      }
+    ]
+  },
+  "totem_trovao": {
+    "avatarKey": "totem_trovao",
+    "kind": "summon",
+    "classKey": "xama",
+    "name": "Totem do Trovao",
+    "role": "Totem Voltaico",
+    "range": 3,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "descarga_totem_xama",
+        "name": "Centelha do Totem",
+        "category": "attack",
+        "damageType": "magical",
+        "rangeMax": 3,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Dispara um raio do totem contra um inimigo."
+      }
+    ]
+  },
+  "totem_pedra": {
+    "avatarKey": "totem_pedra",
+    "kind": "summon",
+    "classKey": "xama",
+    "name": "Totem Guardiao",
+    "role": "Totem Protetor",
+    "range": 2,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "escudo_totem_xama",
+        "name": "Egide do Totem",
+        "category": "defense",
+        "damageType": "healing",
+        "rangeMax": 2,
+        "aoeRadius": 0,
+        "targetType": "ally",
+        "desc": "Concede um escudo protetor de terra a um aliado proximo."
+      }
+    ]
+  },
+  "torreta_balista": {
+    "avatarKey": "torreta_balista",
+    "kind": "summon",
+    "classKey": "artifice",
+    "name": "Torreta Balista",
+    "role": "Construto Balista",
+    "range": 4,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "tiro_torreta_balista",
+        "name": "Disparo de Balista",
+        "category": "attack",
+        "damageType": "physical",
+        "rangeMax": 4,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Dispara um virote perfurante de longo alcance."
+      }
+    ]
+  },
+  "bobina_tesla": {
+    "avatarKey": "bobina_tesla",
+    "kind": "summon",
+    "classKey": "artifice",
+    "name": "Bobina Voltaica",
+    "role": "Construto Eletrico",
+    "range": 3,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "arco_bobina_tesla",
+        "name": "Arco Voltaico",
+        "category": "attack",
+        "damageType": "magical",
+        "rangeMax": 3,
+        "aoeRadius": 0,
+        "targetType": "enemy",
+        "desc": "Dispara arcos eletricos em cadeia."
+      }
+    ]
+  },
+  "drone_medico": {
+    "avatarKey": "drone_medico",
+    "kind": "summon",
+    "classKey": "artifice",
+    "name": "Drone Reparador",
+    "role": "Construto Curativo",
+    "range": 2,
+    "isBoss": false,
+    "skills": [
+      {
+        "id": "reparo_drone_medico",
+        "name": "Nano-Reparo",
+        "category": "support",
+        "damageType": "healing",
+        "rangeMax": 2,
+        "aoeRadius": 0,
+        "targetType": "ally",
+        "desc": "Restaura vida e concede escudo a um aliado."
+      }
+    ]
+  },
+  "barril_polvora": {
+    "avatarKey": "barril_polvora",
+    "kind": "summon",
+    "classKey": "canhoneiro",
+    "name": "Barril de Polvora",
+    "role": "Explosivo",
+    "range": 0,
+    "isBoss": false,
+    "skills": []
+  },
+  "barril_polvora_shrapnel": {
+    "avatarKey": "barril_polvora_shrapnel",
+    "kind": "summon",
+    "classKey": "canhoneiro",
+    "name": "Barril de Estilhacos",
+    "role": "Explosivo",
+    "range": 0,
+    "isBoss": false,
+    "skills": []
+  },
+  "barril_polvora_gravity": {
+    "avatarKey": "barril_polvora_gravity",
+    "kind": "summon",
+    "classKey": "canhoneiro",
+    "name": "Barril Gravitacional",
+    "role": "Explosivo",
+    "range": 0,
+    "isBoss": false,
+    "skills": []
   }
 }

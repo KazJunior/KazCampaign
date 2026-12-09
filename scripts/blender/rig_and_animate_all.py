@@ -40,15 +40,15 @@ def stable_hash(text: str) -> int:
 def detect_body_archetype(avatar_key: str, entry: dict) -> str:
     k = avatar_key.lower()
     role = (entry.get("role") or "").lower()
-    if any(w in k for w in ("worm", "tentacle", "serpente", "orbe", "eye", "cristal", "crystal", "dead_pixel", "reboot_terminal")):
+    if any(w in k for w in ("worm", "tentacle", "serpente", "orbe", "eye", "cristal", "crystal", "dead_pixel", "reboot_terminal", "totem_", "torreta_", "bobina_", "barril_")):
         return "serpent_orb"
-    if any(w in k for w in ("specter", "wraith", "siren", "seraph", "drone", "parasite", "stalker", "nightmare", "herald", "error_weaver", "aberration", "shadow", "phantom", "spirit")):
+    if any(w in k for w in ("specter", "wraith", "siren", "seraph", "drone", "parasite", "stalker", "nightmare", "herald", "error_weaver", "aberration", "shadow", "phantom", "spirit", "espirito")):
         return "float"
-    if any(w in k for w in ("hound", "lizard", "quimera", "mimic", "spider", "wolf", "beast")):
+    if any(w in k for w in ("hound", "lizard", "quimera", "mimic", "spider", "wolf", "lobo", "beast")):
         return "beast"
-    if entry.get("isBoss") or any(w in k for w in ("golem", "colossus", "titan", "guardian", "automaton", "praetorian", "megalith", "boss")):
+    if entry.get("isBoss") or any(w in k for w in ("golem", "colossus", "titan", "tita", "behemoth", "guardian", "guardiao", "automaton", "praetorian", "megalith", "boss")):
         return "heavy"
-    if any(w in k for w in ("assassin", "shinobi", "dancarina", "bard", "archer", "sniper", "goblin", "kobold")):
+    if any(w in k for w in ("assassin", "shinobi", "dancarina", "bard", "archer", "sniper", "goblin", "kobold", "rabbit")):
         return "agile"
     if any(w in k for w in ("mage", "necromancer", "druid", "cleric", "invocador", "xama", "cartomante", "alquimista", "pyromancer", "cultist", "scribe", "weaver")):
         return "float"
@@ -780,7 +780,9 @@ def main():
             continue
         if mode == "heroes" and entry.get("kind") != "hero":
             continue
-        if mode == "enemies" and entry.get("kind") == "hero":
+        if mode == "enemies" and entry.get("kind") != "monster":
+            continue
+        if mode == "summons" and entry.get("kind") != "summon":
             continue
         targets.append((ak, entry))
 
