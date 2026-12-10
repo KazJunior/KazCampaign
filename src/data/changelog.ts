@@ -15,10 +15,131 @@ export interface ChangelogEntry {
 
 export const GAME_CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.8',
+    date: '10 de Dezembro de 2026',
+    title: 'Animações 3D em GLB, Mega Atualização de VFX, 15 Invocações 3D & Escalonamento Mágico do Invocador',
+    isLatest: true,
+    tag: 'Animações, VFX & Invocações',
+    changes: [
+      {
+        highlight: 'Novo Sistema de Animações 3D Nativas (Rigging GLB)',
+        description: 'Implementado o controlador de animações 3D (GlbAnimationController) integrado ao motor de combate, reproduzindo clipes nativos de repouso (idle), caminhada, ataque básico, conjuração de habilidades, impacto e derrota diretamente dos modelos rigados no Blender.',
+        type: 'new',
+      },
+      {
+        highlight: 'Mega Atualização de Efeitos Visuais (VFX) por Classe',
+        description: 'Expandido amplamente o sequenciador de VFX com novos primitivos exclusivos por classe (selos rúnicos, cortes estilizados, feixes, projéteis e impactos temáticos), garantindo identidade visual dedicada para habilidades, ataques básicos e invocações.',
+        type: 'new',
+      },
+      {
+        highlight: '15 Modelos 3D Dedicados para Invocações & Pré-carregamento',
+        description: 'Todas as invocações jogáveis agora contam com miniaturas .glb exclusivas e pré-carregamento automático na batalha: Lobo Astral, Guardião de Rocha, Espírito de Chamas, Coelho Lunar, Titã Behemoth, Totens do Xamã (Nascente, Trovão e Guardião), Construtos do Artífice (Torreta Balista, Bobina Voltaica e Drone Reparador), Esqueleto e os 3 tipos de Barris de Pólvora. As Versões Paralelas da Dançarina do Tempo agora também herdam a skin equipada.',
+        type: 'new',
+      },
+      {
+        highlight: 'Balanceamento do Invocador: Todas as Invocações Escalam com MAG',
+        description: 'O Lobo Astral passou a herdar 80% do MAG do Invocador (em vez de 80% do ATK). Além disso, os ataques básicos e habilidades de todas as 5 invocações do Invocador (Lobo Astral, Guardião de Rocha, Espírito de Chamas, Coelho Lunar e Titã Behemoth — incluindo Mordida Astral e Esmagamento Sísmico) agora causam dano mágico escalando com 100% do MAG da criatura.',
+        type: 'buff',
+      },
+    ],
+  },
+  {
+    version: 'v2.7',
+    date: '04 de Dezembro de 2026',
+    title: 'Reformulação Visual 3D no Blender (.GLB), Visualizador 3D & Correção de Modelos',
+    isLatest: false,
+    tag: 'Reformulação Visual 3D',
+    changes: [
+      {
+        highlight: 'Reformulação Completa dos Modelos 3D no Blender (.GLB)',
+        description: 'Mais de 100 modelos 3D estilizados foram esculpidos e atualizados em .glb para heróis, skins, monstros, obstáculos de cenário e todos os grandes chefes da campanha e chefes secretos (incluindo Arauto dos Espectros, Vulcanus, Arquimago das Runas, Valgar, Quimera Ancestral e suas formas divididas, Fantasma do Tempo, Verme Cósmico, Kage Corrompido, Núcleo Null-0, Cavaleiro do Eclipse, Astaroth, Leviatã e Malakor).',
+        type: 'new',
+      },
+      {
+        highlight: 'Novo Visualizador de Modelos 3D',
+        description: 'Adicionada interface dedicada de visualização 3D em 360° para inspecionar miniaturas de heróis, skins, monstros, chefes, invocações e elementos do tabuleiro em tempo real.',
+        type: 'new',
+      },
+      {
+        highlight: 'Correção de Modelos Invisíveis & Proteção no Carregador 3D',
+        description: 'Corrigido erro de transparência (alpha zerado em máscara) que tornava 45 modelos .glb — incluindo Goblin Salteador, Bruxa dos Espinhos e diversas classes — invisíveis em batalha, com proteção defensiva adicionada ao carregador de modelos 3D.',
+        type: 'fix',
+      },
+    ],
+  },
+  {
+    version: 'v2.6',
+    date: '02 de Dezembro de 2026',
+    title: 'Dimensão Secreta da Ruptura do Código, Classe Oculta Shinobi da Ruptura & Rework das 4 Eras de Malakor',
+    isLatest: false,
+    tag: 'Conteúdo Secreto & Chefes',
+    changes: [
+      {
+        highlight: 'Nova Dimensão Secreta: 10 Fases da Ruptura do Código (Glitch)',
+        description: 'Adicionados 10 novos setores secretos (Setor 0x01 ao 0x10) ocultos além das fronteiras do mapa da campanha, habitados por anomalias digitais inéditas como Espectro de Pixel, Drone Corrompido, Sentinela Firewall, Assassino Binário, Tecelão de Erros, Golem de Estática e Dead Pixels.',
+        type: 'new',
+      },
+      {
+        highlight: 'Novos Chefes Secretos: Kage Corrompido & Núcleo Null-0 (Arquiteto da Falha)',
+        description: 'Dois chefes inéditos comandam a Ruptura do Código: o mini-chefe Kage Corrompido (Eco 404) e o chefe final Núcleo Null-0 (6.000 HP), que distorce a batalha com Desync Espacial (troca de posições), Escudo Kernel com Rollback (Ctrl+Z), invocação de Dead Pixels explosivos, Stack Overflow em cone e formatação da arena (rm -rf /) aos 50% de vida.',
+        type: 'new',
+      },
+      {
+        highlight: 'Nova Classe Oculta: Shinobi da Ruptura & Medidor de Glitch (FPS)',
+        description: 'Desbloqueada ao vencer os 10 setores da Ruptura do Código. Combate utilizando o Medidor de Glitch que derruba a taxa de quadros de 60 → 30 → 15 → 0 FPS (Modo Desperto / Overclock), potencializando todas as suas 13 habilidades (incluindo a suprema Tela Azul Fatal), com upgrades permanentes, skins e missões de classe próprias.',
+        type: 'new',
+      },
+      {
+        highlight: 'Rework Completo do Chefe Final: As 4 Eras de Malakor',
+        description: 'O confronto final contra Malakor foi totalmente reformulado em 4 Eras progressivas que evocam ecos da campanha (Era I: Abismo & Forja, Era II: Sangue & Quimera, Era III: Vazio & Eclipse e Era IV: O Fim de Todas as Eras). Destruir os Orbes das Eras antes que Malakor os absorva causa 300 de Dano Verdadeiro fixo no chefe e concede recompensas táticas à equipe (cura, buff de ataque e redução de recargas).',
+        type: 'new',
+      },
+      {
+        highlight: 'Padronização Temática de Nomes (Cronos)',
+        description: 'Uniformizadas todas as referências temporais da campanha, habilidades, bestiário e cultistas sob a identidade de Cronos.',
+        type: 'fix',
+      },
+    ],
+  },
+  {
+    version: 'v2.5',
+    date: '27 de Novembro de 2026',
+    title: 'Rework do Canhoneiro & Cavaleiro, Melhorias de Torres do Artífice & Ajustes do Alquimista',
+    isLatest: false,
+    tag: 'Reworks & Melhorias',
+    changes: [
+      {
+        highlight: 'Rework do Canhoneiro: Barris de Pólvora & Reações em Cadeia',
+        description: 'O Canhoneiro agora posiciona até 3 barris simultâneos no tabuleiro em 3 variantes táticas — Barril de Pólvora (explosão 3×3 que ignora 15% de armadura), Barril de Estilhaços (ignora escudos e reduz defesa em 20%) e Barril Gravitacional (puxa inimigos em raio 2 e aplica Silêncio) — podendo chutá-los e detoná-los em Reações em Cadeia com dano crescente (+10% até +30%).',
+        type: 'new',
+      },
+      {
+        highlight: 'Rework do Cavaleiro: Ímpeto de Galope, Canto & Atropelamento',
+        description: 'Adicionadas mecânicas exclusivas de cavalaria: Ímpeto de Galope (+6% de dano por casa percorrida no turno, até +24%), Canto (permite mover novamente após atacar) e Atropelamento Real em linha reta atravessando formações inimigas.',
+        type: 'new',
+      },
+      {
+        highlight: 'Sistema de Melhoria de Construtos do Artífice',
+        description: 'Implementadas 3 habilidades dedicadas de engenharia em campo (Manutenção de Campo, Calibração Modular e Sobrecarga do Núcleo) que evoluem, reparam e estendem a duração (até 6 turnos) da Torreta Balista, Bobina Voltaica e Drone Reparador com bônus exclusivos por tipo de torre.',
+        type: 'new',
+      },
+      {
+        highlight: 'Buff & Ajustes do Alquimista',
+        description: 'As misturas cumulativas do Alquimista agora duram pelos próximos 2 Ataques Normais (em vez de apenas 1) e todas as suas habilidades tiveram a recarga reduzida em 1 turno, respeitando corretamente suas recargas próprias ao evoluir de nível.',
+        type: 'buff',
+      },
+      {
+        highlight: 'Correção de Sincronização de Ouro & Sistema de Cupons',
+        description: 'Corrigida condição de corrida que podia reverter o saldo de ouro durante salvamentos simultâneos na nuvem e estabilizado o sistema de resgate de cupons promocionais.',
+        type: 'fix',
+      },
+    ],
+  },
+  {
     version: 'v2.4',
     date: '26 de Novembro de 2026',
     title: '4 Novas Classes (Xamã, Artífice, Cavaleiro Montado e Canhoneiro), Desafios de Desbloqueio & Balanceamento',
-    isLatest: true,
+    isLatest: false,
     tag: 'Novas Classes',
     changes: [
       {

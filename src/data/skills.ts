@@ -8284,8 +8284,8 @@ export const SKILLS: Record<string, Skill> = {
   golpe_lobo_astral: {
     id: 'golpe_lobo_astral',
     name: 'Mordida Astral',
-    description: 'Mordida veloz do Lobo Astral causando 130% de dano físico e aplicando sangramento.',
-    damageType: 'physical',
+    description: 'Mordida veloz do Lobo Astral causando 130% de dano mágico e aplicando sangramento.',
+    damageType: 'magical',
     category: 'attack',
     power: 1.3,
     rangeMin: 1,
@@ -8300,8 +8300,8 @@ export const SKILLS: Record<string, Skill> = {
   golpe_golem_rocha: {
     id: 'golpe_golem_rocha',
     name: 'Esmagamento Sísmico',
-    description: 'Pancada telúrica do Guardião de Pedra causando 140% de dano físico e reduzindo a defesa do alvo em 15 por 2 turnos.',
-    damageType: 'physical',
+    description: 'Pancada telúrica causando 140% de dano mágico e reduzindo a defesa do alvo em 15 por 2 turnos.',
+    damageType: 'magical',
     category: 'attack',
     power: 1.4,
     rangeMin: 1,

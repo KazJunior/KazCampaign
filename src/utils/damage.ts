@@ -100,6 +100,16 @@ export function isMagicalClass(unit: Unit): boolean {
     'rune_mage',
     'dark_mage',
     'thorn_witch',
+    'summon_lobo_astral',
+    'lobo astral',
+    'summon_guardiao_rocha',
+    'guardião de rocha',
+    'summon_espirito_chamas',
+    'espírito de chamas',
+    'astral_rabbit',
+    'coelho lunar',
+    'summon_tita_behemoth',
+    'titã behemoth',
   ];
   const className = (unit.className || '').toLowerCase();
   const avatarKey = (unit.avatarKey || '').toLowerCase();
@@ -297,9 +307,30 @@ export function calculateBaseDamage(
     return { base: 0, damageType };
   }
 
-  let attackStat = isMagical
-    ? Math.max(attacker.atk, Math.round(attacker.mag * 0.7))
-    : attacker.atk;
+  const invocadorSummonKeys = [
+    'summon_lobo_astral',
+    'summon_guardiao_rocha',
+    'summon_espirito_chamas',
+    'astral_rabbit',
+    'summon_tita_behemoth',
+  ];
+  const invocadorSummonNames = [
+    'lobo astral',
+    'guardião de rocha',
+    'espírito de chamas',
+    'coelho lunar',
+    'titã behemoth',
+  ];
+  const attackerAvatarKey = (attacker.avatarKey || '').toLowerCase();
+  const attackerClassName = (attacker.className || '').toLowerCase();
+  const isInvocadorSummon =
+    invocadorSummonKeys.includes(attackerAvatarKey) ||
+    invocadorSummonNames.some((name) => attackerClassName.includes(name));
+  let attackStat = isInvocadorSummon
+    ? attacker.mag
+    : isMagical
+      ? Math.max(attacker.atk, Math.round(attacker.mag * 0.7))
+      : attacker.atk;
 
   const atkBuff = attacker.statusEffects?.find((e) => e.type === 'buff_atk' && e.duration > 0);
   if (atkBuff) {
