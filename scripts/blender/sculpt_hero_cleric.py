@@ -271,17 +271,17 @@ def build_cleric():
         add_sphere(f"blush_{sx}", r=0.030, loc=(sx * 0.115, -0.188, 0.662), scale=(1.15, 0.35, 0.65), mat=m_blush)
         add_box(f"brow_{sx}", (0.062, 0.022, 0.016), (sx * 0.078, -0.202, 0.752), rot=(0.0, sx * 0.12, 0.0), bevel=0.005, mat=m_hair)
 
-    # Warm Golden-Blonde Bob Hair framing the face
-    add_sphere("hair_cap", r=0.232, loc=(0, 0.020, 0.735), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
+    # Warm Golden-Blonde Bob Hair framing the face cleanly underneath the veil circlet
+    add_sphere("hair_cap", r=0.224, loc=(0, 0.016, 0.728), scale=(1.03, 0.98, 0.86), segs=20, rings=14, mat=m_hair)
     for sx in (-1, 1):
-        add_tube(f"bob_lock_{sx}", [(sx * 0.195, -0.04, 0.74), (sx * 0.205, -0.06, 0.61), (sx * 0.175, -0.07, 0.52)], [0.056, 0.052, 0.036], mat=m_hair, n=10)
-    # Soft parted bangs nestled cleanly below the golden circlet
-    for bx, bz in ((-0.10, 0.788), (-0.03, 0.800), (0.05, 0.798), (0.11, 0.786)):
-        add_sphere(f"bang_{bx}", r=0.048, loc=(bx, -0.188, bz), scale=(1.12, 0.75, 0.80), mat=m_hair)
+        add_tube(f"bob_lock_{sx}", [(sx * 0.205, -0.040, 0.735), (sx * 0.218, -0.055, 0.630), (sx * 0.198, -0.060, 0.555)], [0.052, 0.048, 0.032], mat=m_hair, n=10)
+    # Soft parted bangs nestled cleanly BELOW the golden circlet (never piercing veil_band or veil_gem)
+    for bx, bz in ((-0.10, 0.768), (-0.035, 0.778), (0.045, 0.778), (0.105, 0.768)):
+        add_sphere(f"bang_{bx}", r=0.042, loc=(bx, -0.184, bz), scale=(1.08, 0.68, 0.74), mat=m_hair)
 
-    # Ceremonial Ivory-and-Gold Healer Veil resting cleanly atop crown & draped behind head (+Y)
-    add_ring("veil_band", (0, 0.015, 0.878), 0.214, 0.019, segs=18, rot=(0.10, 0, 0), mat=m_gold)
-    add_crystal("veil_gem", (0, -0.208, 0.862), scale=(0.028, 0.016, 0.042), mat=m_vital)
+    # Ceremonial Ivory-and-Gold Healer Veil wrapping cleanly OUTSIDE hair_cap & draped behind head (+Y)
+    add_ring("veil_band", (0, 0.016, 0.848), 0.226, 0.017, segs=18, rot=(0.04, 0, 0), mat=m_gold)
+    add_crystal("veil_gem", (0, -0.226, 0.850), scale=(0.028, 0.016, 0.042), mat=m_vital)
     add_loft("veil_drape", [
         ring_ellipse((0, 0.15, 0.85), 0.20, 0.09, n=14),
         ring_ellipse((0, 0.22, 0.64), 0.24, 0.08, n=14),

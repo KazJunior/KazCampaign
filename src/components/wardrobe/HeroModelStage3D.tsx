@@ -11,6 +11,7 @@ import {
   loadSkinModel,
   loadUnitModel,
 } from '../../game/ModelLoader3D';
+import { refreshLineageVisualsForModel } from '../../game/LineageVisuals3D';
 import { getUnitGlbAnimator } from '../../game/GlbAnimationController';
 import type { ClassSkin, Unit } from '../../types/game';
 
@@ -248,9 +249,9 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
         } else if (child.name === 'lineageHalo' || child.name === 'skinHalo') {
           child.rotation.z += 0.022;
         } else if (child.name === 'lineageWingL') {
-          child.rotation.y = 0.22 + Math.sin(elapsed * 3.0) * 0.14;
+          child.rotation.y = -0.28 - Math.sin(elapsed * 3.0) * 0.14;
         } else if (child.name === 'lineageWingR') {
-          child.rotation.y = -0.22 - Math.sin(elapsed * 3.0) * 0.14;
+          child.rotation.y = 0.28 + Math.sin(elapsed * 3.0) * 0.14;
         }
       });
 
@@ -385,6 +386,9 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
       const charBox = new THREE.Box3().setFromObject(charObj);
       if (!charBox.isEmpty()) {
         charObj.position.y += 0.075 - charBox.min.y;
+      }
+      if (unit.faction === 'player' && unit.lineageId) {
+        refreshLineageVisualsForModel(fig, charObj as THREE.Group, unit);
       }
     };
 

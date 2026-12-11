@@ -105,10 +105,10 @@ def build_mage():
         add_sphere(f"catch_{sx}", r=0.010, loc=(sx * 0.070, -0.212, 0.710), mat=m_catch)
         add_box(f"brow_{sx}", (0.068, 0.024, 0.018), (sx * 0.078, -0.200, 0.744), rot=(0, sx * -0.18, 0), bevel=0.005, mat=m_hair)
 
-    # Warm brown hair tufts peeking out under the wizard hat brim
-    add_sphere("hair_base", r=0.228, loc=(0, 0.022, 0.725), scale=(1.03, 0.99, 0.86), segs=18, rings=12, mat=m_hair)
+    # Warm brown hair tufts peeking cleanly under the wizard hat brim (never poking through hat band)
+    add_sphere("hair_base", r=0.222, loc=(0, 0.016, 0.708), scale=(1.02, 0.96, 0.72), segs=18, rings=12, mat=m_hair)
     for sx in (-1, 1):
-        add_tube(f"hair_tuft_{sx}", [(sx * 0.19, -0.05, 0.72), (sx * 0.20, -0.08, 0.62)], [0.052, 0.028], mat=m_hair, n=8)
+        add_tube(f"hair_tuft_{sx}", [(sx * 0.198, -0.05, 0.72), (sx * 0.208, -0.08, 0.62)], [0.050, 0.026], mat=m_hair, n=8)
 
     # Iconic Oversized Crooked Pointed Crimson Wizard Hat!
     add_loft("wiz_hat_brim", [

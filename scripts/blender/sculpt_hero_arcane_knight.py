@@ -307,13 +307,13 @@ def build_arcane_knight():
         add_box(f"brow_{sx}", (0.072, 0.028, 0.020), (sx * 0.080, -0.205, 0.754), rot=(0.0, sx * -0.22, 0.0), bevel=0.006, mat=m_hair)
 
     # Swept Spiky Silver-White Hero Hair (completely distinct silhouette!)
-    add_sphere("hair_cap", r=0.234, loc=(0, 0.025, 0.742), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
-    # Layered front bangs & spiky swept crown locks
+    add_sphere("hair_cap", r=0.228, loc=(0, 0.020, 0.736), scale=(1.03, 0.98, 0.86), segs=20, rings=14, mat=m_hair)
+    # Layered front bangs nestled cleanly below circlet & spiky swept crown locks above
     hair_spikes = [
-        ((-0.14, -0.17, 0.82), (-0.19, -0.21, 0.70), 0.052),
-        ((-0.05, -0.19, 0.85), (-0.09, -0.23, 0.76), 0.050),
-        (( 0.05, -0.19, 0.85), ( 0.09, -0.23, 0.76), 0.050),
-        (( 0.14, -0.17, 0.82), ( 0.19, -0.21, 0.70), 0.052),
+        ((-0.14, -0.165, 0.805), (-0.19, -0.205, 0.700), 0.046),
+        ((-0.065, -0.180, 0.810), (-0.10, -0.215, 0.735), 0.042),
+        (( 0.065, -0.180, 0.810), ( 0.10, -0.215, 0.735), 0.042),
+        (( 0.14, -0.165, 0.805), ( 0.19, -0.205, 0.700), 0.046),
         (( 0.00,  0.02, 0.90), ( 0.00,  0.16, 1.03), 0.068),
         ((-0.12,  0.02, 0.88), (-0.24,  0.14, 0.98), 0.060),
         (( 0.12,  0.02, 0.88), ( 0.24,  0.14, 0.98), 0.060),
@@ -323,11 +323,11 @@ def build_arcane_knight():
     for i, (b_pt, t_pt, rb) in enumerate(hair_spikes):
         add_hair_spike(f"hspike_{i}", b_pt, t_pt, r_base=rb, mat=m_hair)
 
-    # Sleek Silver Arcane Circlet + Forehead Cyan Diamond + Temple Wing-Fins
-    add_ring_poly("circlet", (0, 0.0, 0.835), 0.232, 0.018, segs=16, rot=(0, 0, 0), mat=m_silver)
-    add_crystal("circlet_gem", (0, -0.242, 0.855), scale=(0.036, 0.020, 0.056), mat=m_cyan)
+    # Sleek Silver Arcane Circlet wrapping cleanly outside hair_cap + Forehead Cyan Diamond
+    add_ring_poly("circlet", (0, 0.018, 0.840), 0.244, 0.017, segs=16, rot=(0, 0, 0), mat=m_silver)
+    add_crystal("circlet_gem", (0, -0.240, 0.855), scale=(0.036, 0.020, 0.056), mat=m_cyan)
     for sx in (-1, 1):
-        add_crystal(f"wing_fin_{sx}", (sx * 0.255, 0.01, 0.875), scale=(0.022, 0.055, 0.095), rot=(0.45, sx * -0.55, 0), mat=m_silver)
+        add_crystal(f"wing_fin_{sx}", (sx * 0.262, 0.018, 0.875), scale=(0.022, 0.055, 0.095), rot=(0.45, sx * -0.55, 0), mat=m_silver)
 
     # =========================================================================
     # 5. NORMALIZE TO 1.05 HEIGHT, GROUND AT Z=0 & EXPORT COMPACT .GLB

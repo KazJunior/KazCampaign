@@ -329,28 +329,28 @@ def build_druid():
     # Mustache wings flanking the nose
     for sx in (-1, 1):
         add_sphere(f"stache_{sx}", r=0.048, loc=(sx * 0.056, -0.212, 0.625), scale=(1.35, 0.72, 0.72), rot=(0, sx * -0.25, 0), mat=m_hair)
-    # Full wild forest hair cap & side locks framing the cheeks
-    add_sphere("hair_cap", r=0.236, loc=(0, 0.025, 0.735), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
+    # Full wild forest hair cap & side locks framing the cheeks cleanly under the brow-wreath
+    add_sphere("hair_cap", r=0.228, loc=(0, 0.020, 0.730), scale=(1.03, 0.98, 0.86), segs=20, rings=14, mat=m_hair)
     for sx in (-1, 1):
-        add_tube(f"hair_lock_{sx}", [(sx * 0.20, -0.04, 0.74), (sx * 0.21, -0.07, 0.62), (sx * 0.17, -0.09, 0.53)], [0.055, 0.048, 0.028], mat=m_hair, n=8)
-    # Hair bangs across forehead
-    for k, bx in enumerate((-0.11, -0.03, 0.05, 0.12)):
-        add_sphere(f"bang_{k}", r=0.048, loc=(bx, -0.195, 0.815), scale=(1.1, 0.8, 0.85), mat=m_hair)
+        add_tube(f"hair_lock_{sx}", [(sx * 0.208, -0.04, 0.735), (sx * 0.220, -0.065, 0.630), (sx * 0.195, -0.080, 0.555)], [0.050, 0.044, 0.026], mat=m_hair, n=8)
+    # Hair bangs across forehead cleanly below wood_wreath
+    for k, bx in enumerate((-0.105, -0.035, 0.045, 0.110)):
+        add_sphere(f"bang_{k}", r=0.040, loc=(bx, -0.186, 0.778), scale=(1.06, 0.70, 0.76), mat=m_hair)
 
     # =========================================================================
     # 6. CARVED WOODEN CIRCLET, MAJESTIC STAG ANTLERS & SPROUTING LEAVES
     # =========================================================================
-    # Woven wooden brow-wreath sitting cleanly around the upper head
+    # Woven wooden brow-wreath wrapping cleanly OUTSIDE hair_cap
     wreath_pts = []
     for k in range(16):
         a = 2.0 * math.pi * k / 16
-        wreath_pts.append((math.cos(a) * 0.232, math.sin(a) * 0.222, 0.825 + 0.010 * math.sin(a * 4)))
+        wreath_pts.append((math.cos(a) * 0.244, 0.016 + math.sin(a) * 0.236, 0.836 + 0.008 * math.sin(a * 4)))
     wreath_pts.append(wreath_pts[0])
-    add_tube("wood_wreath", wreath_pts, [0.026] * len(wreath_pts), mat=m_bark, n=8, cap_start=False, cap_end=False)
+    add_tube("wood_wreath", wreath_pts, [0.024] * len(wreath_pts), mat=m_bark, n=8, cap_start=False, cap_end=False)
     # Front forehead emerald leaf-crest
-    add_crystal("brow_gem", (0, -0.240, 0.840), scale=(0.032, 0.020, 0.048), mat=m_crystal)
+    add_crystal("brow_gem", (0, -0.246, 0.844), scale=(0.032, 0.020, 0.048), mat=m_crystal)
     for sx in (-1, 1):
-        add_leaf(f"wreath_leaf_{sx}", (sx * 0.055, -0.232, 0.835), rot=(0.25, sx * 0.75, 0), length=0.085, width=0.042, mat=m_leaf)
+        add_leaf(f"wreath_leaf_{sx}", (sx * 0.058, -0.240, 0.842), rot=(0.25, sx * 0.75, 0), length=0.085, width=0.042, mat=m_leaf)
 
     # Majestic organically branching Stag Antlers growing cleanly out of the brow-wreath!
     for sx in (-1, 1):
@@ -446,6 +446,9 @@ def build_druid():
     )
     tri_count = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
     print(f"[DRUID CHIBI GLB] {os.path.basename(OUT_GLB)} ({os.path.getsize(OUT_GLB):,} bytes, {tri_count:,} tris)")
+
+    if os.environ.get("SKIP_PREVIEW"):
+        return
 
     # =========================================================================
     # 9. RENDER MULTI-ANGLE EEVEE PREVIEWS ON PEDESTAL

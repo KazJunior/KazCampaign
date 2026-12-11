@@ -58,12 +58,22 @@ def sculpt_sniper():
     add_loft("cloak", [ring_ellipse((0, 0.14, 0.49), 0.18, 0.04, 10), ring_ellipse((0, 0.22, 0.32), 0.24, 0.04, 10), ring_ellipse((0, 0.26, 0.16), 0.28, 0.038, 10)], mat=m_tac)
 
     # Braced Two-Handed Long-Barrel Sniper Rifle aimed straight forward (-Y)!
-    # Rifle aligned cleanly along x = -0.04; right hand on trigger grip, left hand cradling foregrip naturally
+    # Smooth 4-point arms using parallel-transport framing (zero twist) with left hand cradling foregrip
     r_hand = Vector((-0.095, -0.215, 0.375))
     l_hand = Vector((-0.035, -0.370, 0.362))
-    add_tube("arm_R", [(-0.185, -0.01, 0.445), (-0.215, -0.115, 0.395), (-0.115, -0.205, 0.378)], [0.060, 0.054, 0.048], mat=m_tac, n=12)
+    add_tube(
+        "arm_R",
+        [(-0.185, -0.01, 0.445), (-0.215, -0.085, 0.415), (-0.185, -0.165, 0.390), (-0.115, -0.210, 0.378)],
+        [0.060, 0.056, 0.052, 0.048],
+        mat=m_tac, n=12,
+    )
     add_sphere("glove_R", r=0.048, loc=r_hand, mat=m_dark)
-    add_tube("arm_L", [( 0.185, -0.01, 0.445), ( 0.165, -0.195, 0.388), ( 0.010, -0.350, 0.365)], [0.060, 0.054, 0.048], mat=m_tac, n=12)
+    add_tube(
+        "arm_L",
+        [( 0.185, -0.01, 0.445), ( 0.200, -0.115, 0.412), ( 0.145, -0.255, 0.382), ( 0.015, -0.355, 0.366)],
+        [0.060, 0.056, 0.052, 0.048],
+        mat=m_tac, n=12,
+    )
     add_sphere("glove_L", r=0.048, loc=l_hand, mat=m_dark)
 
     add_box("r_stock", (0.056, 0.24, 0.088), (-0.075, -0.145, 0.405), bevel=0.012, mat=m_dark)
@@ -267,7 +277,7 @@ def sculpt_bard():
         add_sphere(f"catch_{sx}", r=0.011, loc=(sx * 0.070, -0.212, 0.710), mat=m_catch)
         add_sphere(f"blush_{sx}", r=0.028, loc=(sx * 0.115, -0.186, 0.658), scale=(1.15, 0.35, 0.65), mat=m_blush)
         add_box(f"brow_{sx}", (0.062, 0.022, 0.016), (sx * 0.078, -0.200, 0.744), rot=(0, sx * 0.10, 0), bevel=0.005, mat=m_hair)
-    add_sphere("hair_cap", r=0.230, loc=(0, 0.022, 0.728), scale=(1.03, 0.99, 0.86), segs=18, rings=12, mat=m_hair)
+    add_sphere("hair_cap", r=0.220, loc=(0, 0.014, 0.706), scale=(1.01, 0.95, 0.70), segs=18, rings=12, mat=m_hair)
     # Wide-brimmed Cavalier Hat tilted jauntily + Sweeping Golden Feather Plume!
     add_loft("cav_hat", [
         ring_ellipse((0, 0, 0.815), 0.38, 0.35, 18, rot=(0.06, 0.14, 0), wave_amp=0.06, wave_freq=4),
@@ -334,9 +344,9 @@ def sculpt_cartomante():
         add_sphere(f"iris_{sx}", r=0.017, loc=(sx * 0.078, -0.209, 0.686), scale=(0.9, 0.4, 0.8), mat=m_iris)
         add_sphere(f"catch_{sx}", r=0.010, loc=(sx * 0.070, -0.212, 0.710), mat=m_catch)
         add_box(f"brow_{sx}", (0.062, 0.022, 0.016), (sx * 0.078, -0.200, 0.744), rot=(0, sx * 0.08, 0), bevel=0.005, mat=m_violet)
-    add_sphere("hair_cap", r=0.230, loc=(0, 0.020, 0.728), scale=(1.03, 0.99, 0.86), segs=18, rings=12, mat=m_hair)
+    add_sphere("hair_cap", r=0.220, loc=(0, 0.014, 0.706), scale=(1.01, 0.95, 0.70), segs=18, rings=12, mat=m_hair)
     for sx in (-1, 1):
-        add_tube(f"lav_lock_{sx}", [(sx * 0.195, -0.04, 0.73), (sx * 0.205, -0.06, 0.58)], [0.052, 0.034], mat=m_hair, n=8)
+        add_tube(f"lav_lock_{sx}", [(sx * 0.205, -0.04, 0.73), (sx * 0.214, -0.06, 0.58)], [0.048, 0.030], mat=m_hair, n=8)
     # Wide Crescent-Moon Witch Hat
     add_loft("what_brim", [
         ring_ellipse((0, 0, 0.815), 0.39, 0.37, 18, wave_amp=0.04, wave_freq=5),

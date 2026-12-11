@@ -92,14 +92,14 @@ def sculpt_ice_mage():
         add_sphere(f"iris_{sx}", r=0.017, loc=(sx * 0.078, -0.209, 0.688), scale=(0.9, 0.4, 0.8), mat=m_iris)
         add_sphere(f"catch_{sx}", r=0.010, loc=(sx * 0.070, -0.212, 0.712), mat=m_catch)
         add_box(f"brow_{sx}", (0.064, 0.022, 0.016), (sx * 0.078, -0.200, 0.746), rot=(0, sx * -0.10, 0), bevel=0.005, mat=m_hair)
-    add_sphere("hair_cap", r=0.232, loc=(0, 0.022, 0.735), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
+    add_sphere("hair_cap", r=0.224, loc=(0, 0.018, 0.730), scale=(1.03, 0.98, 0.86), segs=20, rings=14, mat=m_hair)
     for sx in (-1, 1):
-        add_tube(f"lock_{sx}", [(sx * 0.195, -0.04, 0.74), (sx * 0.205, -0.06, 0.58), (sx * 0.175, -0.07, 0.48)], [0.054, 0.048, 0.028], mat=m_hair, n=8)
-    # Jagged Ice-Crystal Crown
-    add_ring("ice_band", (0, 0, 0.840), 0.232, 0.020, segs=16, rot=(0, 0, 0), mat=m_silv)
+        add_tube(f"lock_{sx}", [(sx * 0.205, -0.04, 0.735), (sx * 0.216, -0.055, 0.625), (sx * 0.195, -0.060, 0.555)], [0.050, 0.044, 0.026], mat=m_hair, n=8)
+    # Jagged Ice-Crystal Crown wrapping cleanly outside hair_cap
+    add_ring("ice_band", (0, 0.016, 0.842), 0.238, 0.019, segs=16, rot=(0, 0, 0), mat=m_silv)
     for k in range(5):
         a = -math.pi * 0.82 + k * (math.pi * 0.64 / 4)
-        add_crystal(f"icrk_{k}", (math.cos(a) * 0.228, math.sin(a) * 0.220, 0.92 + (0.04 if k == 2 else 0)), scale=(0.030, 0.022, 0.12 if k == 2 else 0.085), mat=m_glow)
+        add_crystal(f"icrk_{k}", (math.cos(a) * 0.236, 0.016 + math.sin(a) * 0.234, 0.92 + (0.04 if k == 2 else 0)), scale=(0.030, 0.022, 0.12 if k == 2 else 0.085), mat=m_glow)
 
     finalize_and_preview("ice_mage", target_h=1.08, rim_color=(0.35, 0.90, 1.0))
 
@@ -142,19 +142,19 @@ def sculpt_electric_mage():
         add_sphere(f"iris_{sx}", r=0.017, loc=(sx * 0.078, -0.209, 0.688), scale=(0.9, 0.4, 0.8), mat=m_iris)
         add_sphere(f"catch_{sx}", r=0.010, loc=(sx * 0.070, -0.212, 0.712), mat=m_catch)
         add_box(f"brow_{sx}", (0.068, 0.024, 0.018), (sx * 0.078, -0.202, 0.746), rot=(0, sx * -0.22, 0), bevel=0.005, mat=m_brass)
-    add_sphere("hair_cap", r=0.232, loc=(0, 0.022, 0.738), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
-    # Wild static-charged spiky hair!
+    add_sphere("hair_cap", r=0.224, loc=(0, 0.018, 0.732), scale=(1.03, 0.98, 0.86), segs=20, rings=14, mat=m_hair)
+    # Wild static-charged spiky hair cleanly clearing v_band!
     for i, (b, t) in enumerate([
         ((0, 0.02, 0.88), (0, 0.08, 1.06)),
         ((-0.14, 0.0, 0.86), (-0.28, 0.06, 1.02)),
         (( 0.14, 0.0, 0.86), ( 0.28, 0.06, 1.02)),
-        ((-0.10, -0.18, 0.82), (-0.15, -0.22, 0.72)),
-        (( 0.10, -0.18, 0.82), ( 0.15, -0.22, 0.72)),
+        ((-0.10, -0.175, 0.800), (-0.15, -0.210, 0.710)),
+        (( 0.10, -0.175, 0.800), ( 0.15, -0.210, 0.710)),
     ]):
-        add_tube(f"espike_{i}", [b, t], [0.056, 0.008], mat=m_hair, n=8)
-    add_ring("v_band", (0, 0, 0.835), 0.234, 0.018, segs=16, rot=(0, 0, 0), mat=m_brass)
+        add_tube(f"espike_{i}", [b, t], [0.048, 0.008], mat=m_hair, n=8)
+    add_ring("v_band", (0, 0.016, 0.840), 0.240, 0.018, segs=16, rot=(0, 0, 0), mat=m_brass)
     for sx in (-1, 1):
-        add_ribbon(f"vfin_{sx}", [(sx * 0.23, 0, 0.84), (sx * 0.34, 0.04, 0.94), (sx * 0.30, 0.06, 0.98), (sx * 0.42, 0.08, 1.10)], [0.045, 0.04, 0.035, 0.01], 0.018, mat=m_bolt, side_vec=(0, 1, 0), smooth=False)
+        add_ribbon(f"vfin_{sx}", [(sx * 0.238, 0.016, 0.844), (sx * 0.34, 0.04, 0.94), (sx * 0.30, 0.06, 0.98), (sx * 0.42, 0.08, 1.10)], [0.045, 0.04, 0.035, 0.01], 0.018, mat=m_bolt, side_vec=(0, 1, 0), smooth=False)
 
     finalize_and_preview("electric_mage", target_h=1.08, rim_color=(1.0, 0.88, 0.25))
 
@@ -282,15 +282,15 @@ def sculpt_rune_mage():
         add_sphere(f"iris_{sx}", r=0.017, loc=(sx * 0.078, -0.209, 0.690), scale=(0.9, 0.4, 0.8), mat=m_iris)
         add_sphere(f"catch_{sx}", r=0.010, loc=(sx * 0.070, -0.212, 0.714), mat=m_catch)
         add_box(f"brow_{sx}", (0.068, 0.024, 0.018), (sx * 0.078, -0.202, 0.748), rot=(0, sx * -0.10, 0), bevel=0.005, mat=m_hair)
-    add_sphere("hair_cap", r=0.228, loc=(0, 0.022, 0.730), scale=(1.03, 0.99, 0.86), segs=18, rings=12, mat=m_hair)
-    # Tall Faceted Gold & Royal-Blue Runic Mitre Crown!
+    add_sphere("hair_cap", r=0.222, loc=(0, 0.014, 0.708), scale=(1.01, 0.95, 0.70), segs=18, rings=12, mat=m_hair)
+    # Tall Faceted Gold & Royal-Blue Runic Mitre Crown cleanly enveloping upper head!
     add_loft("mitre", [
-        ring_ellipse((0, 0, 0.825), 0.232, 0.225, 8),
-        ring_ellipse((0, 0, 1.000), 0.185, 0.180, 8),
-        ring_ellipse((0, 0, 1.160), 0.035, 0.035, 8),
+        ring_ellipse((0, 0.010, 0.822), 0.244, 0.238, 8),
+        ring_ellipse((0, 0.010, 1.000), 0.188, 0.184, 8),
+        ring_ellipse((0, 0.010, 1.160), 0.035, 0.035, 8),
     ], mat=m_royal, smooth=False)
-    add_ring("mitre_rim", (0, 0, 0.835), 0.236, 0.022, segs=8, rot=(0, 0, 0), mat=m_gold, smooth=False)
-    add_crystal("mitre_eye", (0, -0.205, 0.96), scale=(0.042, 0.022, 0.072), mat=m_ether)
+    add_ring("mitre_rim", (0, 0.010, 0.832), 0.248, 0.022, segs=8, rot=(0, 0, 0), mat=m_gold, smooth=False)
+    add_crystal("mitre_eye", (0, -0.212, 0.96), scale=(0.042, 0.022, 0.072), mat=m_ether)
 
     finalize_and_preview("rune_mage", target_h=1.08, rim_color=(0.30, 0.65, 1.0))
 
@@ -334,9 +334,9 @@ def sculpt_omnimage():
         add_sphere(f"iris_{sx}", r=0.017, loc=(sx * 0.078, -0.209, 0.688), scale=(0.9, 0.4, 0.8), mat=m_prism)
         add_sphere(f"catch_{sx}", r=0.010, loc=(sx * 0.070, -0.212, 0.712), mat=m_catch)
         add_box(f"brow_{sx}", (0.064, 0.022, 0.016), (sx * 0.078, -0.200, 0.746), rot=(0, sx * -0.12, 0), bevel=0.005, mat=m_mag)
-    add_sphere("hair_cap", r=0.232, loc=(0, 0.022, 0.735), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
-    add_ring("omni_crown", (0, 0, 0.840), 0.234, 0.022, segs=16, rot=(0, 0, 0), mat=m_gold)
-    add_crystal("omni_crest", (0, -0.238, 0.910), scale=(0.042, 0.022, 0.088), mat=m_prism)
+    add_sphere("hair_cap", r=0.224, loc=(0, 0.018, 0.730), scale=(1.03, 0.98, 0.86), segs=20, rings=14, mat=m_hair)
+    add_ring("omni_crown", (0, 0.016, 0.842), 0.238, 0.020, segs=16, rot=(0, 0, 0), mat=m_gold)
+    add_crystal("omni_crest", (0, -0.234, 0.910), scale=(0.042, 0.022, 0.088), mat=m_prism)
 
     finalize_and_preview("omnimage", target_h=1.08, rim_color=(0.90, 0.35, 1.0))
 

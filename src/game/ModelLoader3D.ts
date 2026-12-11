@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { ObstacleType, TerrainType, TileData, Unit } from '../types/game';
 import { GlbAnimationController, getUnitGlbAnimator } from './GlbAnimationController';
+import { refreshLineageVisualsForModel } from './LineageVisuals3D';
 
 // Singleton loader instance
 const gltfLoader = new GLTFLoader();
@@ -386,7 +387,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
             ? 0.94
             : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=40`;
+  const modelUrl = `/models/${avatarKey}.glb?v=41`;
 
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
@@ -450,7 +451,7 @@ export async function loadSkinModel(skinId: string): Promise<THREE.Group | null>
     return loaded ? deepCloneModel(loaded) : null;
   }
 
-  const modelUrl = `/models/skins/${skinId}.glb?v=11`;
+  const modelUrl = `/models/skins/${skinId}.glb?v=12`;
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
       modelUrl,
@@ -701,6 +702,11 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
   }
 
   unitFigure.add(newModel);
+
+  // Re-anchor 3D lineage features (crowns, horns, ears, halos, wings, tails, orbits) to the real GLB geometry
+  if (unit.faction === 'player' && unit.lineageId) {
+    refreshLineageVisualsForModel(unitFigure, newModel, unit);
+  }
 }
 
 // ============================================================================

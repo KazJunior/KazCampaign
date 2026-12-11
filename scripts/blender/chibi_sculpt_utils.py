@@ -112,15 +112,27 @@ def ring_ellipse(center, rx, ry, n=16, rot=(0, 0, 0), wave_amp=0.0, wave_freq=6)
 def add_tube(name, pts, rads, mat, n=10, cap_start=True, cap_end=True, smooth=True):
     P = [Vector(p) for p in pts]
     rings = []
+    prev_side = None
     for i, p in enumerate(P):
         if i == 0:
             d = (P[1] - P[0]).normalized()
         elif i == len(P) - 1:
             d = (P[-1] - P[-2]).normalized()
         else:
-            d = ((P[i + 1] - P[i]).normalized() + (P[i] - P[i - 1]).normalized()).normalized()
-        ref = Vector((0, -1, 0)) if abs(d.y) < 0.85 else Vector((1, 0, 0))
-        side = d.cross(ref).normalized()
+            d_sum = (P[i + 1] - P[i]).normalized() + (P[i] - P[i - 1]).normalized()
+            d = d_sum.normalized() if d_sum.length > 1e-6 else (P[i + 1] - P[i]).normalized()
+        if prev_side is None:
+            ref = Vector((0, 0, 1)) if abs(d.z) < 0.85 else Vector((1, 0, 0))
+            side = d.cross(ref).normalized()
+        else:
+            # Parallel transport keeps ring orientation continuous across bends (prevents candy-wrapper twist)
+            side = prev_side - d * prev_side.dot(d)
+            if side.length < 1e-5:
+                ref = Vector((0, 0, 1)) if abs(d.z) < 0.85 else Vector((1, 0, 0))
+                side = d.cross(ref).normalized()
+            else:
+                side.normalize()
+        prev_side = side
         fwd = side.cross(d).normalized()
         r = rads[i]
         rings.append([p + side * (math.cos(2 * math.pi * k / n) * r) + fwd * (math.sin(2 * math.pi * k / n) * r) for k in range(n)])
