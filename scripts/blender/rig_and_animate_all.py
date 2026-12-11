@@ -67,8 +67,8 @@ def classify_mesh_to_bone(obj: bpy.types.Object, mn: Vector, mx: Vector, is_serp
         if tail.isdigit():
             name = base
 
-    # Pedestal / ground aura props stay anchored on Root
-    if name.startswith("base_") or name.startswith("pedestal") or name.startswith("ground_"):
+    # 1. Pedestal / ground aura / floor swirl props stay anchored on Root
+    if name.startswith(("base_", "pedestal", "ground_", "sk_ground_aura", "wind_vortex")):
         return "Root"
 
     if is_serpent:
@@ -81,52 +81,118 @@ def classify_mesh_to_bone(obj: bpy.types.Object, mn: Vector, mx: Vector, is_serp
             return "Spine"
         return "Hips"
 
-    # Right leg (-X / _-1 / _r) vs Left leg (+X / _1 / _l)
-    if any(name.startswith(p) for p in ("boot_-1", "boot_r", "greave_-1", "greave_r", "knee_-1", "knee_r", "thigh_-1", "thigh_r", "cuff_-1", "leg_-1", "leg_r", "shoe_-1", "shoe_r", "foot_-1", "foot_r")):
+    # 2. Explicit skin 3D accessories (sk_*) so they never shatter across random bones
+    if name.startswith("sk_"):
+        if name == "sk_cape" or name.startswith(("sk_wing_", "sk_dwing_", "sk_ribbon_")):
+            return "Cape"
+        if name.startswith(("sk_pauld_", "sk_cry_pauld")):
+            return "Arm_R" if name.endswith("_-1") else "Arm_L"
+        if name.startswith(("sk_halo", "sk_crown", "sk_ice_", "sk_crest", "sk_kabuto", "sk_horn", "sk_antler", "sk_blossom", "sk_w_ear", "sk_top_prism")):
+            return "Head"
+        if name.startswith("sk_sun_ray_"):
+            # Sun disc rays belong with sk_sun_ring on Spine; aurora dawn rays frame the head halo
+            return "Spine" if bpy.data.objects.get("sk_sun_ring") is not None else "Head"
+        return "Spine"
+
+    # 3. High-priority overrides that would otherwise collide with prefix/suffix rules
+    if name in ("capelet", "cloak_brooch", "collar_r", "collar_l", "pouch_r", "herb_pouch", "pouch_sprig"):
+        return "Spine"
+    if name.startswith(("bow_knot", "bow_loop", "rleg_")):
+        return "Spine"
+    if name == "horse_tail":
+        return "Cape"
+    if name.startswith(("horse_", "hear_", "heye_", "saddle", "rider_cuirass")):
+        return "Spine"
+    if name.startswith("rbook_"):
+        return "Arm_L"
+
+    # 4. Right leg (-X / _-1 / _r) vs Left leg (+X / _1 / _l)
+    if any(name.startswith(p) for p in (
+        "boot_-1", "boot_r", "boot_cuff_-1", "boot_toe_-1", "greave_-1", "greave_r",
+        "knee_-1", "knee_r", "thigh_-1", "thigh_r", "cuff_-1", "leg_-1", "leg_r",
+        "leg_wrap_-1", "shin_-1", "shin_r", "tabi_-1", "shoe_-1", "shoe_r",
+        "slipper_-1", "ribbon_wrap_-1", "foot_-1", "foot_r", "kusazuri_-1",
+        "hleg_br", "hleg_fr", "hhoof_br", "hhoof_fr",
+    )):
         return "Leg_R"
-    if any(name.startswith(p) for p in ("boot_1", "boot_l", "greave_1", "greave_l", "knee_1", "knee_l", "thigh_1", "thigh_l", "cuff_1", "leg_1", "leg_l", "shoe_1", "shoe_l", "foot_1", "foot_l")):
+    if any(name.startswith(p) for p in (
+        "boot_1", "boot_l", "boot_cuff_1", "boot_toe_1", "greave_1", "greave_l",
+        "knee_1", "knee_l", "thigh_1", "thigh_l", "cuff_1", "leg_1", "leg_l",
+        "leg_wrap_1", "shin_1", "shin_l", "tabi_1", "shoe_1", "shoe_l",
+        "slipper_1", "ribbon_wrap_1", "foot_1", "foot_l", "kusazuri_1",
+        "hleg_bl", "hleg_fl", "hhoof_bl", "hhoof_fl",
+    )):
         return "Leg_L"
 
-    # Cape / Cloak / Wings / Tail
-    if any(name.startswith(p) for p in ("cape", "cloak", "veil_drape", "wing", "tail", "mantle_back", "scarf_tail")):
+    # 5. Cape / Cloak / Wings / Tail
+    if any(name.startswith(p) for p in (
+        "cape", "cloak", "rcape", "half_cape", "back_cloak", "veil_drape",
+        "wing", "tail", "mantle_back", "scarf_tail", "w_tail",
+    )):
         return "Cape"
 
-    # Head & facial features / hats / helms / hair
+    # 6. Head & facial features / hats / helms / hair
     head_prefixes = (
         "head", "face", "nose", "eye", "iris", "amber", "pupil", "catch", "blush", "brow",
-        "ear", "hair", "bob_lock", "bang", "ponytail", "bun_", "beard", "c_beard", "mustache",
-        "helm", "visor", "vslit", "plume", "crest", "crown", "horn", "hood", "ranger_hood",
-        "assassin_hood", "wiz_hat", "hat", "veil", "circlet", "halo", "mask", "goggle", "bandana",
+        "ear", "hair", "bob_lock", "lav_lock", "lock_", "bang", "wbang", "ponytail", "bun_",
+        "beard", "c_beard", "druid_beard", "stache", "mustache", "menpo_mask", "spirit_mask",
+        "mpaint_", "meye_", "helm", "bhelm", "dhelm", "ehelm", "rhead", "rhelm", "rvisor",
+        "rplume", "reye_", "rcat_", "hwing_", "visor", "vslit", "plume", "crest", "crown",
+        "horn", "bhorn", "nhorn", "hood", "ranger_hood", "assassin_hood", "wiz_hat", "hat",
+        "what_", "cav_hat", "tricorne", "tri_trim", "eyepatch", "monocle", "tac_mask",
+        "veil", "circlet", "halo", "vital_halo", "void_halo", "omni_halo", "omni_crest",
+        "omni_crown", "mask", "goggle", "gog_", "glens_", "bandana", "espike", "hspike",
+        "v_band", "vfin_", "ice_band", "icrk_", "mitre", "kabuto", "cres_", "v_iris",
+        "g_iris", "neye", "soul_eye", "headband", "hb_", "ninja_cowl", "ninja_mask",
+        "antler", "wood_wreath", "wreath_leaf", "feather_", "tech_lens", "tech_visor",
+        "rage_", "note_",
     )
     if any(name.startswith(p) for p in head_prefixes) or "_hood" in name or "_hat" in name or "_helm" in name:
         return "Head"
 
-    # Right Arm (-X) & right weapons
+    # 7. Right Arm (-X) & right weapons
     right_prefixes = (
-        "arm_r", "gaunt_r", "glove_r", "hand_r", "pauld_-1", "pauld_r", "pauld_trim_-1",
-        "shoulder_r", "shoulder_-1", "sw_", "sword", "blade_r", "dagger_r", "staff", "st_wing",
-        "spear", "lance", "halberd", "axe", "hammer", "mace", "scythe", "wand", "gun", "rifle",
-        "sniper", "cannon", "cband", "cmuzzle", "lute", "harp", "flask_r", "katana", "kunai_r",
+        "arm_r", "rarm_r", "gaunt_r", "rgaunt_r", "glove_r", "hand_r", "fist_r", "cuff_r", "wrist_r",
+        "pauld_-1", "pauld_r", "pauld_trim_-1", "pauld_gem_-1", "pauldron_-1", "rpauld_-1",
+        "bpauld_-1", "pspk_-1", "pwing_-1", "sh_guard_-1", "sode_-1", "sode_tr_-1",
+        "shoulder_r", "shoulder_-1", "sw_", "sword", "light_blade", "sun_sword", "void_katana",
+        "blade_r", "dagger_r", "staff", "st_wing", "st_skull", "st_seye", "necro_staff",
+        "totem_staff", "tst_", "sst_", "sum_staff", "rst_", "rune_staff", "ost_", "omni_staff",
+        "ist_", "ice_staff", "wst_", "wwing_", "wind_staff", "volt_staff", "t_orb", "tcoil_",
+        "spear", "lance", "joust_lance", "halberd", "axe", "hammer", "mace", "scythe", "wand",
+        "gun", "rifle", "sniper", "r_stock", "r_body", "r_barrel", "r_muzzle", "r_scope", "r_slens",
+        "cannon", "cband", "cmuzzle", "blaster_", "lute", "harp", "flask_r", "flask_neck",
+        "katana", "kunai_", "rap_fut", "rap_cup_r",
     )
     if any(name.startswith(p) for p in right_prefixes) or name.endswith("_r"):
         return "Arm_R"
 
-    # Left Arm (+X) & left gear
+    # 8. Left Arm (+X) & left gear
     left_prefixes = (
-        "arm_l", "gaunt_l", "glove_l", "hand_l", "pauld_1", "pauld_l", "pauld_trim_1",
-        "shoulder_l", "shoulder_1", "bow_pauldron", "shield", "recurve_bow", "bow", "arrow",
-        "fireball", "fb_tongue", "tome", "book", "orb_l", "lantern", "dagger_l", "blade_l",
-        "card", "tarot", "flask_l", "potion", "hourglass", "totem", "kunai_l",
+        "arm_l", "rarm_l", "gaunt_l", "rgaunt_l", "glove_l", "hand_l", "fist_l", "cuff_l", "wrist_l",
+        "pauld_1", "pauld_l", "pauld_trim_1", "pauld_gem_1", "pauldron_1", "rpauld_1",
+        "bpauld_1", "pspk_1", "pwing_1", "sh_guard_1", "sode_1", "sode_tr_1",
+        "shoulder_l", "shoulder_1", "bow_pauldron", "shield", "holy_shield", "cav_shield",
+        "arcane_sigil", "sigil_core", "recurve_bow", "bow", "arrow", "fireball", "fb_tongue",
+        "tome", "book", "s_book", "s_seal", "orb_l", "soul_orb", "soul_wisp", "prism_orb",
+        "lantern", "dagger_l", "blade_l", "tanto_", "shuriken_", "saya", "wrench_",
+        "keg", "kr1", "kr2", "card", "tarot", "flask_l", "vial_l", "potion", "hourglass",
+        "mini_totem", "mt_eye", "rap_past", "rap_cup_l", "hand_bolt", "hand_ice", "hand_gale",
+        "palm_blossom", "palm_calyx",
     )
     if any(name.startswith(p) for p in left_prefixes) or name.endswith("_l"):
         return "Arm_L"
 
-    # Torso / Spine
+    # 9. Torso / Spine
     spine_prefixes = (
-        "cuirass", "chest", "torso", "body", "belt", "buckle", "tasset", "tunic", "bodice",
-        "robe", "coat", "vest", "shirt", "jacket", "skirt", "front_panel", "panel_", "mantle",
-        "stole", "sash", "capelet", "clasp", "quiver", "q_arr", "q_fletch", "collar", "neck",
-        "chain_", "armor", "pauldron",
+        "cuirass", "chest", "torso", "body", "belt", "buckle", "skull_buckle", "tasset", "tunic",
+        "bodice", "doublet", "robe", "coat", "vest", "shirt", "jacket", "skirt", "gown", "tutu_",
+        "kilt", "tabard", "front_panel", "panel_", "mantle", "fur_mantle", "stole", "sash", "obi",
+        "clasp", "quiver", "q_arr", "q_fletch", "collar", "neck", "chain_", "armor", "cross_h",
+        "cross_v", "xstrap", "pack_base", "tank_", "tcap_", "mech_pack", "back_gear", "back_saya",
+        "back_hilt", "back_tsuba", "puff_sleeve", "corset_", "hem_leaf", "mantle_leaf",
+        "tcard_", "el_crys_", "rtab_", "sray_", "sun_halo", "mini_drone", "drone_", "wolf_",
+        "w_ear_", "gpx_", "gslice_", "g_scarf", "scarf_neck", "w_scarf", "bead_",
     )
     if any(name.startswith(p) for p in spine_prefixes):
         return "Spine"
@@ -226,7 +292,17 @@ def import_and_prepare_meshes(glb_path: str):
     bpy.ops.import_scene.gltf(filepath=glb_path)
     bpy.context.view_layer.update()
 
-    meshes = [o for o in list(bpy.data.objects) if o.type == "MESH"]
+    for col in list(bpy.data.collections):
+        if "not_exported" in col.name.lower():
+            for o in list(col.objects):
+                bpy.data.objects.remove(o, do_unlink=True)
+            bpy.data.collections.remove(col)
+
+    scene_objs = set(bpy.context.scene.objects)
+    meshes = [
+        o for o in list(bpy.data.objects)
+        if o.type == "MESH" and o in scene_objs and "not_exported" not in o.name.lower() and not o.name.lower().startswith("icosphere")
+    ]
     for m in meshes:
         world_mat = m.matrix_world.copy()
         m.parent = None
@@ -234,8 +310,9 @@ def import_and_prepare_meshes(glb_path: str):
         m.modifiers.clear()
         m.vertex_groups.clear()
 
+    mesh_set = set(meshes)
     for o in list(bpy.data.objects):
-        if o.type != "MESH":
+        if o not in mesh_set:
             bpy.data.objects.remove(o, do_unlink=True)
 
     for act in list(bpy.data.actions):
@@ -387,8 +464,15 @@ def root_tr(fwd=0.0, up=0.0, side=0.0, pitch=0.0, yaw=0.0, roll=0.0, scale=None)
 # ==============================================================================
 # 4. CORE ANIMATIONS BY ARCHETYPE
 # ==============================================================================
-def build_core_idle(archetype: str, seed: int):
+def build_core_idle(archetype: str, seed: int, avatar_key: str = ""):
     sway = 3 + (seed % 4)
+    if "sniper" in avatar_key.lower():
+        # Two-handed rifle stance: keep both arms subtly synced so left hand stays locked under the foregrip
+        return 40, [
+            (1,  {"Spine": {"rot": (1.5, -2, 0)}, "Head": {"rot": (0, 2, 0)}, "Arm_R": {"rot": (1.5, 0, -1)}, "Arm_L": {"rot": (1.5, 0, 1)}, "Cape": {"rot": (4, 0, 0)}}),
+            (20, {"Root": root_tr(up=0.018), "Spine": {"rot": (-2.0, 2, 0)}, "Head": {"rot": (1.5, -2, 0)}, "Arm_R": {"rot": (-1.5, 0, -1)}, "Arm_L": {"rot": (-1.5, 0, 1)}, "Cape": {"rot": (10, 0, 0)}}),
+            (40, {"Spine": {"rot": (1.5, -2, 0)}, "Head": {"rot": (0, 2, 0)}, "Arm_R": {"rot": (1.5, 0, -1)}, "Arm_L": {"rot": (1.5, 0, 1)}, "Cape": {"rot": (4, 0, 0)}}),
+        ]
     if archetype == "serpent_orb":
         return 40, [
             (1,  {"Root": root_tr(up=0.02), "Spine": {"rot": (4, -sway, 0)}, "Head": {"rot": (-4, sway, 0)}}),
@@ -415,7 +499,16 @@ def build_core_idle(archetype: str, seed: int):
     ]
 
 
-def build_core_walk(archetype: str):
+def build_core_walk(archetype: str, avatar_key: str = ""):
+    if "sniper" in avatar_key.lower():
+        # Tactical rifle-ready jog: legs stride while both arms stay braced together on the rifle
+        return 24, [
+            (1,  {"Root": root_tr(up=0.0, pitch=9), "Leg_R": {"rot": ( 28, 0, 0)}, "Leg_L": {"rot": (-28, 0, 0)}, "Arm_R": {"rot": (4, 0, 0)}, "Arm_L": {"rot": (4, 0, 0)}, "Spine": {"rot": (4, -4, 0)}, "Head": {"rot": (-4, 4, 0)}, "Cape": {"rot": (18, 0, 0)}}),
+            (7,  {"Root": root_tr(up=0.042, pitch=11), "Arm_R": {"rot": (-2, 0, 0)}, "Arm_L": {"rot": (-2, 0, 0)}, "Spine": {"rot": (2, 0, 0)}, "Head": {"rot": (-2, 0, 0)}, "Cape": {"rot": (26, 0, 0)}}),
+            (13, {"Root": root_tr(up=0.0, pitch=9), "Leg_R": {"rot": (-28, 0, 0)}, "Leg_L": {"rot": ( 28, 0, 0)}, "Arm_R": {"rot": (4, 0, 0)}, "Arm_L": {"rot": (4, 0, 0)}, "Spine": {"rot": (4, 4, 0)}, "Head": {"rot": (-4, -4, 0)}, "Cape": {"rot": (18, 0, 0)}}),
+            (19, {"Root": root_tr(up=0.042, pitch=11), "Arm_R": {"rot": (-2, 0, 0)}, "Arm_L": {"rot": (-2, 0, 0)}, "Spine": {"rot": (2, 0, 0)}, "Head": {"rot": (-2, 0, 0)}, "Cape": {"rot": (26, 0, 0)}}),
+            (24, {"Root": root_tr(up=0.0, pitch=9), "Leg_R": {"rot": ( 28, 0, 0)}, "Leg_L": {"rot": (-28, 0, 0)}, "Arm_R": {"rot": (4, 0, 0)}, "Arm_L": {"rot": (4, 0, 0)}, "Spine": {"rot": (4, -4, 0)}, "Head": {"rot": (-4, 4, 0)}, "Cape": {"rot": (18, 0, 0)}}),
+        ]
     if archetype == "serpent_orb":
         return 24, [
             (1,  {"Root": root_tr(up=0.05, pitch=10, yaw=-10), "Spine": {"rot": (6, -14, 0)}, "Head": {"rot": (-6, 12, 0)}}),
@@ -691,8 +784,8 @@ def process_unit(avatar_key: str, entry: dict, glb_path_override: str = None, cu
     else:
         seed = stable_hash(avatar_key)
         anims = {
-            "Idle":   build_core_idle(archetype, seed),
-            "Walk":   build_core_walk(archetype),
+            "Idle":   build_core_idle(archetype, seed, avatar_key),
+            "Walk":   build_core_walk(archetype, avatar_key),
             "Attack": build_core_attack(avatar_key, entry, archetype),
             "Hit":    build_core_hit(),
             "Death":  build_core_death(),

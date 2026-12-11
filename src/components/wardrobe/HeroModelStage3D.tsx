@@ -73,7 +73,12 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const contentGroupRef = useRef<THREE.Group | null>(null);
-  const activeFigureRef = useRef<{ group: THREE.Group; hasGlbChar: boolean } | null>(null);
+  const activeFigureRef = useRef<{
+    group: THREE.Group;
+    hasGlbChar: boolean;
+    rootBone: THREE.Object3D | null;
+    restRootY: number;
+  } | null>(null);
   const rimLightRef = useRef<THREE.DirectionalLight | null>(null);
   const floorGlowMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const autoRotateRef = useRef<boolean>(autoRotate);
@@ -220,10 +225,13 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
       lastTime = now;
       const elapsed = now * 0.003;
 
-      // Update native Blender idle clip if present
+      // Update native Blender idle clip if present, keeping Root bone grounded on pedestal
       if (activeFigureRef.current) {
         const animator = getUnitGlbAnimator(activeFigureRef.current.group);
         animator?.update(dt);
+        if (activeFigureRef.current.rootBone) {
+          activeFigureRef.current.rootBone.position.y = activeFigureRef.current.restRootY;
+        }
       }
 
       // Subtle breathing pulse on pedestal floor aura
@@ -355,7 +363,30 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
 
     const fig = createOrganicMiniatureModel(unit, emptyGroup, emptyGroup, !wantGlb);
     contentGroup.add(fig);
-    activeFigureRef.current = { group: fig, hasGlbChar: false };
+    activeFigureRef.current = { group: fig, hasGlbChar: false, rootBone: null, restRootY: 0 };
+
+    const anchorFigureToPedestal = () => {
+      const charObj = fig.getObjectByName('miniatureChar');
+      if (!charObj) return;
+      const rootBone = charObj.getObjectByName('Root') || null;
+      const restRootY = rootBone ? rootBone.position.y : 0;
+      if (activeFigureRef.current && activeFigureRef.current.group === fig) {
+        activeFigureRef.current.hasGlbChar = true;
+        activeFigureRef.current.rootBone = rootBone;
+        activeFigureRef.current.restRootY = restRootY;
+      }
+      // Guarantee feet sit flush on the pedestal top (y = 0.075)
+      charObj.updateMatrixWorld(true);
+      charObj.traverse((c) => {
+        if (c instanceof THREE.SkinnedMesh && c.skeleton) {
+          c.skeleton.update();
+        }
+      });
+      const charBox = new THREE.Box3().setFromObject(charObj);
+      if (!charBox.isEmpty()) {
+        charObj.position.y += 0.075 - charBox.min.y;
+      }
+    };
 
     if (wantSkinGlb && skinGlbKey) {
       onLoadingChangeRef.current?.(true);
@@ -364,9 +395,7 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
         if (loaded) {
           apply3DModelToMiniature(fig, unit, () => {
             if (cancelled) return;
-            if (activeFigureRef.current && activeFigureRef.current.group === fig) {
-              activeFigureRef.current.hasGlbChar = true;
-            }
+            anchorFigureToPedestal();
             onLoadingChangeRef.current?.(false);
           });
         } else {
@@ -380,9 +409,7 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
         if (loaded) {
           apply3DModelToMiniature(fig, unit, () => {
             if (cancelled) return;
-            if (activeFigureRef.current && activeFigureRef.current.group === fig) {
-              activeFigureRef.current.hasGlbChar = true;
-            }
+            anchorFigureToPedestal();
             onLoadingChangeRef.current?.(false);
           });
         } else {

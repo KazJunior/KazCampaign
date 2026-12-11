@@ -316,8 +316,13 @@ function deepCloneModel(cached: CachedGlbModel): THREE.Group {
  * without overflowing its tile footprint (critical for wide/long creatures like spiders & salamanders).
  */
 function normalizeModel(modelGroup: THREE.Group, targetHeight = 0.72, maxFootprint = 0.92): THREE.Group {
-  // Ensure matrices are up to date
+  // Ensure matrices and SkinnedMesh skeletons are up to date before measuring bounds
   modelGroup.updateMatrixWorld(true);
+  modelGroup.traverse((child) => {
+    if (child instanceof THREE.SkinnedMesh && child.skeleton) {
+      child.skeleton.update();
+    }
+  });
 
   const box = new THREE.Box3().setFromObject(modelGroup);
   const size = new THREE.Vector3();
@@ -381,7 +386,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
             ? 0.94
             : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=39`;
+  const modelUrl = `/models/${avatarKey}.glb?v=40`;
 
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
@@ -445,7 +450,7 @@ export async function loadSkinModel(skinId: string): Promise<THREE.Group | null>
     return loaded ? deepCloneModel(loaded) : null;
   }
 
-  const modelUrl = `/models/skins/${skinId}.glb?v=9`;
+  const modelUrl = `/models/skins/${skinId}.glb?v=11`;
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
       modelUrl,
@@ -647,6 +652,17 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
       newModel.scale.multiply(new THREE.Vector3(0.96, 1.06, 0.96));
     } else if (lin === 'murideo') {
       newModel.scale.multiply(new THREE.Vector3(0.94, 0.94, 0.98));
+    }
+    // Re-anchor feet onto pedestal top (y = 0.075) after lineage vertical scaling
+    newModel.updateMatrixWorld(true);
+    newModel.traverse((child) => {
+      if (child instanceof THREE.SkinnedMesh && child.skeleton) {
+        child.skeleton.update();
+      }
+    });
+    const linBox = new THREE.Box3().setFromObject(newModel);
+    if (!linBox.isEmpty()) {
+      newModel.position.y += 0.075 - linBox.min.y;
     }
   }
 

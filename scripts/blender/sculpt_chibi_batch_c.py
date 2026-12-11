@@ -58,19 +58,20 @@ def sculpt_sniper():
     add_loft("cloak", [ring_ellipse((0, 0.14, 0.49), 0.18, 0.04, 10), ring_ellipse((0, 0.22, 0.32), 0.24, 0.04, 10), ring_ellipse((0, 0.26, 0.16), 0.28, 0.038, 10)], mat=m_tac)
 
     # Braced Two-Handed Long-Barrel Sniper Rifle aimed straight forward (-Y)!
-    r_hand = Vector((-0.14, -0.22, 0.38))
-    l_hand = Vector(( 0.06, -0.34, 0.39))
-    add_tube("arm_R", [(-0.18, 0, 0.45), (-0.24, -0.10, 0.40), (-0.16, -0.20, 0.38)], [0.062, 0.056, 0.052], mat=m_tac, n=12)
-    add_sphere("glove_R", r=0.052, loc=r_hand, mat=m_dark)
-    add_tube("arm_L", [( 0.18, 0, 0.45), ( 0.22, -0.18, 0.41), ( 0.08, -0.32, 0.39)], [0.062, 0.056, 0.052], mat=m_tac, n=12)
-    add_sphere("glove_L", r=0.052, loc=l_hand, mat=m_dark)
+    # Rifle aligned cleanly along x = -0.04; right hand on trigger grip, left hand cradling foregrip naturally
+    r_hand = Vector((-0.095, -0.215, 0.375))
+    l_hand = Vector((-0.035, -0.370, 0.362))
+    add_tube("arm_R", [(-0.185, -0.01, 0.445), (-0.215, -0.115, 0.395), (-0.115, -0.205, 0.378)], [0.060, 0.054, 0.048], mat=m_tac, n=12)
+    add_sphere("glove_R", r=0.048, loc=r_hand, mat=m_dark)
+    add_tube("arm_L", [( 0.185, -0.01, 0.445), ( 0.165, -0.195, 0.388), ( 0.010, -0.350, 0.365)], [0.060, 0.054, 0.048], mat=m_tac, n=12)
+    add_sphere("glove_L", r=0.048, loc=l_hand, mat=m_dark)
 
-    add_box("r_stock", (0.06, 0.26, 0.095), (-0.08, -0.12, 0.40), bevel=0.012, mat=m_dark)
-    add_box("r_body",  (0.072, 0.36, 0.090), (-0.04, -0.36, 0.41), bevel=0.012, mat=m_gun)
-    add_tube("r_barrel", [(-0.04, -0.52, 0.42), (-0.04, -0.92, 0.42)], [0.024, 0.020], mat=m_silv, n=10)
-    add_box("r_muzzle", (0.052, 0.085, 0.052), (-0.04, -0.94, 0.42), bevel=0.008, mat=m_gun)
-    add_tube("r_scope", [(-0.04, -0.24, 0.49), (-0.04, -0.48, 0.49)], [0.028, 0.034], mat=m_gun, n=10)
-    add_crystal("r_slens", (-0.04, -0.50, 0.49), scale=(0.026, 0.016, 0.026), mat=m_laser)
+    add_box("r_stock", (0.056, 0.24, 0.088), (-0.075, -0.145, 0.405), bevel=0.012, mat=m_dark)
+    add_box("r_body",  (0.066, 0.36, 0.082), (-0.040, -0.365, 0.415), bevel=0.012, mat=m_gun)
+    add_tube("r_barrel", [(-0.040, -0.52, 0.422), (-0.040, -0.92, 0.422)], [0.024, 0.020], mat=m_silv, n=10)
+    add_box("r_muzzle", (0.052, 0.085, 0.052), (-0.040, -0.94, 0.422), bevel=0.008, mat=m_gun)
+    add_tube("r_scope", [(-0.040, -0.24, 0.492), (-0.040, -0.48, 0.492)], [0.028, 0.034], mat=m_gun, n=10)
+    add_crystal("r_slens", (-0.040, -0.50, 0.492), scale=(0.026, 0.016, 0.026), mat=m_laser)
 
     # Focused Masked Sniper Face with Glowing Green Tactical Monocle Visor + Hood!
     add_sphere("head", r=0.218, loc=(0, 0, 0.695), scale=(1.02, 0.98, 0.92), segs=22, rings=16, mat=m_skin)

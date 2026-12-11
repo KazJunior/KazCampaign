@@ -522,10 +522,10 @@ def add_skin_accessories(features, anchors, m_cloth, m_armor, m_trim, m_glow, m_
         elif feat == "royal_cape":
             add_ribbon(
                 "sk_cape",
-                [(0, by + 0.02, sz + 0.03), (0, by + 0.09, sz - 0.12), (0, by + 0.15, sz - 0.30), (0, by + 0.19, 0.09)],
-                [0.24, 0.30, 0.35, 0.38], 0.024, mat=m_cloth
+                [(0, by - 0.01, sz + 0.025), (0, by + 0.06, sz - 0.12), (0, by + 0.12, sz - 0.30), (0, by + 0.16, 0.09)],
+                [0.23, 0.29, 0.34, 0.37], 0.022, mat=m_cloth
             )
-            add_box("sk_cape_clasp", (0.16, 0.04, 0.035), (0, by + 0.01, sz + 0.04), bevel=0.008, mat=m_trim)
+            add_box("sk_cape_clasp", (0.15, 0.036, 0.032), (0, by - 0.015, sz + 0.035), bevel=0.008, mat=m_trim)
 
         elif feat == "laurel_halo":
             halo_z = ht + 0.11
@@ -965,7 +965,7 @@ SKINS = [
 
     # 23. ALQUIMISTA
     # Toxicologista: jaleco grafite-escuro + avental verde-ácido + couro marrom + frascos/reagentes tóxicos
-    {"id": "alquimista_toxicologista","base": "alquimista","cloth_main": 0x27272A, "cloth_sub": 0x3F6212, "armor": 0x64748B, "trim": 0xA3E635, "leather": 0x4E2E1A, "weapon": 0x84CC16, "glow": 0xA3E635, "glow2": 0x22C55E, "features": ["tactical_pack", "orbit_orbs"]},
+    {"id": "alquimista_toxicologista","base": "alquimista","cloth_main": 0x27272A, "cloth_sub": 0x3F6212, "armor": 0x64748B, "trim": 0xA3E635, "leather": 0x4E2E1A, "weapon": 0x84CC16, "glow": 0xA3E635, "glow2": 0x22C55E, "features": ["ground_aura", "orbit_orbs"]},
     # Filosofal: jaleco branco-alquímico + colete rubi-filosofal + latão/ouro puro + reagentes rubi e ouro
     {"id": "alquimista_filosofal",    "base": "alquimista","cloth_main": 0xFEFCE8, "cloth_sub": 0x991B1B, "armor": 0xEAB308, "trim": 0xF59E0B, "leather": 0x5C2D16, "weapon": 0xFACC15, "glow": 0xFDE047, "glow2": 0xEF4444, "features": ["floating_prism", "laurel_halo"]},
 
@@ -1015,22 +1015,98 @@ def build_skin(cfg):
 
     clear_scene()
     bpy.ops.import_scene.gltf(filepath=base_glb)
+    bpy.context.view_layer.update()
+
+    # Strip any imported Armatures/animations/pose offsets so we always build on clean rest-pose meshes
+    for obj in list(bpy.data.objects):
+        if obj.type == "ARMATURE" and obj.pose:
+            for pb in obj.pose.bones:
+                pb.location = (0.0, 0.0, 0.0)
+                pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+                pb.rotation_euler = (0.0, 0.0, 0.0)
+                pb.scale = (1.0, 1.0, 1.0)
+    for act in list(bpy.data.actions):
+        bpy.data.actions.remove(act)
+    bpy.context.view_layer.update()
+
+    # Remove Blender glTF importer's hidden bone-shape collection ("glTF_not_exported")
+    for col in list(bpy.data.collections):
+        if "not_exported" in col.name.lower():
+            for o in list(col.objects):
+                bpy.data.objects.remove(o, do_unlink=True)
+            bpy.data.collections.remove(col)
+
+    scene_objs = set(bpy.context.scene.objects)
+    meshes = [
+        o for o in list(bpy.data.objects)
+        if o.type == "MESH" and o in scene_objs and "not_exported" not in o.name.lower() and not o.name.lower().startswith("icosphere")
+    ]
+    for m in meshes:
+        world_mat = m.matrix_world.copy()
+        m.parent = None
+        m.matrix_world = world_mat
+        m.modifiers.clear()
+        m.vertex_groups.clear()
+
+    mesh_set = set(meshes)
+    for obj in list(bpy.data.objects):
+        if obj not in mesh_set:
+            bpy.data.objects.remove(obj, do_unlink=True)
 
     # Apply transforms so world coordinates match mesh vertices cleanly
     bpy.context.view_layer.update()
-    for obj in list(bpy.data.objects):
-        if obj.type == "MESH":
-            obj.select_set(True)
-    if bpy.context.selected_objects:
-        bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.select_set(True)
+    if meshes:
+        bpy.context.view_layer.objects.active = meshes[0]
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         bpy.ops.object.select_all(action="DESELECT")
+
+    # Ensure base hero feet rest cleanly at Z = 0.0 before computing skin anchors
+    bpy.context.view_layer.update()
+    if meshes:
+        base_min_z = min((o.matrix_world @ Vector(c)).z for o in meshes for c in o.bound_box)
+        if abs(base_min_z) > 0.001:
+            for o in meshes:
+                o.location.z -= base_min_z
+            bpy.ops.object.select_all(action="DESELECT")
+            for o in meshes:
+                o.select_set(True)
+            bpy.context.view_layer.objects.active = meshes[0]
+            bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+            bpy.ops.object.select_all(action="DESELECT")
 
     # 1. Recolor outfit/armor/trim/leather with multi-color palette
     recolor_hero_materials(cfg)
 
     # 2. Apply dedicated weapon palette to weapon/shield meshes
     recolor_weapon_meshes(cfg)
+
+    # 2.5 Remove overlapping base accessories that this skin's 3D features explicitly replace
+    feats = set(cfg["features"])
+    to_remove = []
+    for o in list(bpy.data.objects):
+        if o.type != "MESH":
+            continue
+        oname = o.name.lower().split(".")[0]
+        if "royal_cape" in feats and (
+            oname in ("cape", "cloak", "rcape", "half_cape", "back_cloak")
+            or oname.startswith(("cape_", "cloak_"))
+        ) and oname not in ("capelet", "cloak_brooch"):
+            to_remove.append(o)
+        elif "tactical_pack" in feats and oname in ("cape", "cloak", "back_cloak"):
+            to_remove.append(o)
+        elif "spartan_crest" in feats and oname in ("rplume", "helm_plume", "plume_holder", "dhelm_plume"):
+            to_remove.append(o)
+        elif "sun_disc" in feats and (oname == "sun_halo" or oname.startswith("sray_")):
+            to_remove.append(o)
+        elif "crown" in feats and oname in ("helm_crown", "helm_sun", "omni_crown"):
+            to_remove.append(o)
+    for o in to_remove:
+        bpy.data.objects.remove(o, do_unlink=True)
+    if to_remove:
+        bpy.context.view_layer.update()
 
     # 3. Compute exact anchors on the imported hero
     anchors = get_hero_anchors()
