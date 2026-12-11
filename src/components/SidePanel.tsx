@@ -82,6 +82,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
 
   const activeShield = selectedUnit.statusEffects?.find((e) => e.type === 'shield' && e.value > 0);
   const activeBuffAtk = selectedUnit.statusEffects?.find((e) => e.type === 'buff_atk' && e.value > 0);
+  const activeFortalecido = selectedUnit.statusEffects?.find((e) => e.type === 'fortalecido' && e.duration > 0);
   const isStunned = selectedUnit.statusEffects?.some((e) => e.type === 'stun' && e.duration > 0);
   const slowEffect = selectedUnit.statusEffects?.find((e) => e.type === 'slow' && e.duration > 0);
   const isSlowed = !!slowEffect;
@@ -362,7 +363,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({
         )}
 
         {/* Status Effects List */}
-        {(selectedUnit.isUntargetable || hasAlchemistMixtures || isPoisoned || isBurned || isStunned || isSlowed || isFreezing || isGaled || isElectrified || hasStackOverflow || hasRollbackArmed || isDeadPixelUnit || isRebootTerminalUnit || activeShield || activeBuffAtk || isStealthed || isDefDebuffed || isAtkDebuffed || isStunImmuneConsecutive || isImmune || !!selectedUnit.timeAnchor) && (
+        {(selectedUnit.isUntargetable || hasAlchemistMixtures || isPoisoned || isBurned || isStunned || isSlowed || isFreezing || isGaled || isElectrified || hasStackOverflow || hasRollbackArmed || isDeadPixelUnit || isRebootTerminalUnit || activeShield || activeBuffAtk || activeFortalecido || isStealthed || isDefDebuffed || isAtkDebuffed || isStunImmuneConsecutive || isImmune || !!selectedUnit.timeAnchor) && (
           <div className="bg-[#10131C] p-2.5 rounded-xl border border-[#343B50] space-y-1.5">
             <div className="text-[10px] font-bold text-[#D4AD65] uppercase tracking-wider">
               Efeitos de Status Ativos
@@ -508,6 +509,11 @@ export const SidePanel: React.FC<SidePanelProps> = ({
               {activeBuffAtk && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#F97316]/20 border border-[#F97316]/40 text-[#F97316] flex items-center gap-1">
                   🔥 Fúria (+{activeBuffAtk.value}% Dano)
+                </span>
+              )}
+              {activeFortalecido && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#22C55E]/20 border border-[#22C55E]/40 text-[#4ADE80] flex items-center gap-1">
+                  🌿 Fortalecido (+{activeFortalecido.value || 20}% Dano, {activeFortalecido.duration}T)
                 </span>
               )}
               {buffMovEffect && (

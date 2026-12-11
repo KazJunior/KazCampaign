@@ -1168,6 +1168,295 @@ export function createLineageVisualFeatures3D(
       orbit.add(poisonGlobe);
     }
     linGroup.add(orbit);
+  } else if (lin === 'raiju') {
+    const thunderGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xeab308,
+      emissiveIntensity: 1.0,
+      roughness: 0.15,
+    });
+    const voltCyanMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 1.0,
+      roughness: 0.12,
+    });
+    const darkFurMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.5,
+    });
+
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.045 * fs, 0.14 * fs, 5), darkFurMat);
+      ear.position.set(side * (a.headHalfX * 0.72), a.crownMountY + 0.045, a.headCenterZ);
+      ear.rotation.z = -side * 0.32;
+      linGroup.add(ear);
+
+      const earSpark = new THREE.Mesh(new THREE.ConeGeometry(0.024 * fs, 0.10 * fs, 4), thunderGoldMat);
+      earSpark.position.set(side * (a.headHalfX * 0.72), a.crownMountY + 0.045, a.headCenterZ + 0.012);
+      earSpark.rotation.z = -side * 0.32;
+      linGroup.add(earSpark);
+    }
+
+    const lightningTail = new THREE.Mesh(new THREE.ConeGeometry(0.042 * fs, 0.30 * fs, 4), thunderGoldMat);
+    lightningTail.position.set(0, a.hipsY + 0.03, a.hipsBackZ - 0.08);
+    lightningTail.rotation.x = -Math.PI * 0.36;
+    lightningTail.rotation.z = 0.22;
+    linGroup.add(lightningTail);
+
+    const orbit = new THREE.Group();
+    orbit.name = 'lineageOrbit';
+    orbit.position.set(0, a.orbitY, 0);
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2;
+      const bolt = new THREE.Mesh(new THREE.OctahedronGeometry(0.036 * fs, 0), i % 2 === 0 ? thunderGoldMat : voltCyanMat);
+      bolt.scale.set(0.65, 1.55, 0.65);
+      bolt.position.set(Math.cos(ang) * a.orbitRadius, 0.06, Math.sin(ang) * a.orbitRadius);
+      orbit.add(bolt);
+    }
+    linGroup.add(orbit);
+  } else if (lin === 'golem') {
+    const stoneMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.72,
+      metalness: 0.25,
+    });
+    const runeMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 1.0,
+      roughness: 0.15,
+    });
+
+    for (const side of [-1, 1]) {
+      const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.11 * fs, 0.10 * fs, 0.11 * fs), stoneMat);
+      pauldron.position.set(side * (a.shoulderHalfX + 0.035), a.shoulderY + 0.02, 0);
+      pauldron.rotation.z = -side * 0.25;
+      linGroup.add(pauldron);
+
+      const runeInset = new THREE.Mesh(new THREE.OctahedronGeometry(0.030 * fs, 0), runeMat);
+      runeInset.position.set(side * (a.shoulderHalfX + 0.045), a.shoulderY + 0.03, 0.04);
+      linGroup.add(runeInset);
+    }
+
+    const backCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.075 * fs, 0), runeMat);
+    backCore.position.set(0, a.backY + 0.02, a.backZ - 0.055);
+    linGroup.add(backCore);
+
+    const runeHalo = new THREE.Mesh(new THREE.TorusGeometry(0.16 * fs, 0.016 * fs, 6, 6), runeMat);
+    runeHalo.name = 'lineageHalo';
+    runeHalo.rotation.x = Math.PI / 2;
+    runeHalo.position.set(0, a.haloY, a.headCenterZ);
+    linGroup.add(runeHalo);
+  } else if (lin === 'hidra') {
+    const scaleMat = new THREE.MeshStandardMaterial({
+      color: 0x0f766e,
+      roughness: 0.35,
+      metalness: 0.3,
+    });
+    const regenGlowMat = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      emissive: 0x0d9488,
+      emissiveIntensity: 0.95,
+      roughness: 0.15,
+    });
+
+    for (const side of [-1, 1]) {
+      const frill = new THREE.Mesh(new THREE.ConeGeometry(0.042 * fs, 0.15 * fs, 5), scaleMat);
+      frill.position.set(side * (a.headHalfX + 0.015), a.crownMountY + 0.01, a.headCenterZ - 0.02);
+      frill.rotation.z = -side * 0.65;
+      frill.rotation.x = -0.25;
+      linGroup.add(frill);
+
+      const finTip = new THREE.Mesh(new THREE.ConeGeometry(0.022 * fs, 0.09 * fs, 4), regenGlowMat);
+      finTip.position.set(side * (a.headHalfX + 0.035), a.crownMountY + 0.04, a.headCenterZ - 0.03);
+      finTip.rotation.z = -side * 0.55;
+      linGroup.add(finTip);
+    }
+
+    for (let s = 0; s < 3; s++) {
+      const spine = new THREE.Mesh(new THREE.ConeGeometry(0.030 * fs, 0.085 * fs, 5), s === 1 ? regenGlowMat : scaleMat);
+      spine.position.set(0, a.backY + (0.06 - s * 0.065) * fs, a.backZ - 0.05);
+      spine.rotation.x = -Math.PI * 0.45;
+      linGroup.add(spine);
+    }
+
+    const regenAura = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.014, 8, 24), regenGlowMat);
+    regenAura.rotation.x = Math.PI / 2;
+    regenAura.position.set(0, 0.09, 0);
+    linGroup.add(regenAura);
+
+    const orbit = new THREE.Group();
+    orbit.name = 'lineageOrbit';
+    orbit.position.set(0, a.orbitY, 0);
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI * 2;
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.032 * fs, 8, 8), regenGlowMat);
+      orb.position.set(Math.cos(ang) * a.orbitRadius, 0.03, Math.sin(ang) * a.orbitRadius);
+      orbit.add(orb);
+    }
+    linGroup.add(orbit);
+  } else if (lin === 'felino') {
+    const amberFurMat = new THREE.MeshStandardMaterial({
+      color: 0xfb923c,
+      roughness: 0.52,
+    });
+    const earInnerMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      roughness: 0.45,
+    });
+    const goldManeMat = new THREE.MeshStandardMaterial({
+      color: 0xd97706,
+      roughness: 0.45,
+      metalness: 0.15,
+    });
+
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.050 * fs, 0.12 * fs, 4), amberFurMat);
+      ear.position.set(side * (a.headHalfX * 0.72), a.crownMountY + 0.035, a.headCenterZ);
+      ear.rotation.z = -side * 0.28;
+      linGroup.add(ear);
+
+      const earIn = new THREE.Mesh(new THREE.ConeGeometry(0.028 * fs, 0.075 * fs, 4), earInnerMat);
+      earIn.position.set(side * (a.headHalfX * 0.72), a.crownMountY + 0.032, a.headCenterZ + 0.014);
+      earIn.rotation.z = -side * 0.28;
+      linGroup.add(earIn);
+    }
+
+    const maneCollar = new THREE.Mesh(new THREE.TorusGeometry(0.115 * fs, 0.026 * fs, 8, 16), goldManeMat);
+    maneCollar.rotation.x = Math.PI / 2;
+    maneCollar.position.set(0, a.shoulderY + 0.03, 0);
+    linGroup.add(maneCollar);
+
+    const catTail = new THREE.Mesh(new THREE.CapsuleGeometry(0.024 * fs, 0.26 * fs, 6, 8), amberFurMat);
+    catTail.position.set(0, a.hipsY + 0.02, a.hipsBackZ - 0.08);
+    catTail.rotation.x = -Math.PI * 0.35;
+    catTail.rotation.z = 0.25;
+    linGroup.add(catTail);
+  } else if (lin === 'corvideo') {
+    const ravenBlackMat = new THREE.MeshStandardMaterial({
+      color: 0x1e1b4b,
+      roughness: 0.38,
+      metalness: 0.25,
+    });
+    const indigoSheenMat = new THREE.MeshStandardMaterial({
+      color: 0x6366f1,
+      emissive: 0x4338ca,
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+    });
+
+    for (const side of [-1, 1]) {
+      const wingGroup = new THREE.Group();
+      wingGroup.name = side < 0 ? 'lineageWingL' : 'lineageWingR';
+      wingGroup.position.set(side * 0.09, a.backY + 0.02, wingZ);
+      wingGroup.rotation.y = side * 0.30;
+
+      for (let f = 0; f < 3; f++) {
+        const feather = new THREE.Mesh(
+          new THREE.CapsuleGeometry((0.034 - f * 0.004) * fs, (0.25 - f * 0.035) * fs, 6, 8),
+          f === 1 ? indigoSheenMat : ravenBlackMat
+        );
+        feather.position.set(side * (0.15 + f * 0.06) * fs, (0.11 - f * 0.055) * fs, -0.02);
+        feather.rotation.z = -side * (0.48 + f * 0.18);
+        wingGroup.add(feather);
+      }
+      linGroup.add(wingGroup);
+    }
+
+    const orbit = new THREE.Group();
+    orbit.name = 'lineageOrbit';
+    orbit.position.set(0, a.orbitY + 0.04, 0);
+    for (let i = 0; i < 3; i++) {
+      const ang = (i / 3) * Math.PI * 2;
+      const plume = new THREE.Mesh(new THREE.ConeGeometry(0.024 * fs, 0.10 * fs, 4), i === 0 ? indigoSheenMat : ravenBlackMat);
+      plume.position.set(Math.cos(ang) * a.orbitRadius, 0.04, Math.sin(ang) * a.orbitRadius);
+      plume.rotation.z = 0.4;
+      orbit.add(plume);
+    }
+    linGroup.add(orbit);
+  } else if (lin === 'driade') {
+    const barkMat = new THREE.MeshStandardMaterial({
+      color: 0x713f12,
+      roughness: 0.7,
+    });
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      emissive: 0x15803d,
+      emissiveIntensity: 0.85,
+      roughness: 0.25,
+    });
+    const blossomMat = new THREE.MeshStandardMaterial({
+      color: 0xf472b6,
+      emissive: 0xdb2777,
+      emissiveIntensity: 0.75,
+      roughness: 0.25,
+    });
+
+    const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.13 * fs, 0.016 * fs, 6, 20), barkMat);
+    wreath.rotation.x = Math.PI / 2;
+    wreath.position.set(0, a.crownMountY + 0.01, a.headCenterZ);
+    linGroup.add(wreath);
+
+    for (const side of [-1, 1]) {
+      const branch = new THREE.Mesh(new THREE.ConeGeometry(0.024 * fs, 0.17 * fs, 5), barkMat);
+      branch.position.set(side * (a.headHalfX * 0.65), a.crownMountY + 0.07, a.headCenterZ);
+      branch.rotation.z = -side * 0.45;
+      linGroup.add(branch);
+
+      const flower = new THREE.Mesh(new THREE.OctahedronGeometry(0.032 * fs, 0), blossomMat);
+      flower.position.set(side * (a.headHalfX * 0.92), a.crownMountY + 0.12, a.headCenterZ + 0.01);
+      linGroup.add(flower);
+    }
+
+    const orbit = new THREE.Group();
+    orbit.name = 'lineageOrbit';
+    orbit.position.set(0, a.orbitY, 0);
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2;
+      const leaf = new THREE.Mesh(new THREE.OctahedronGeometry(0.034 * fs, 0), i % 2 === 0 ? leafMat : blossomMat);
+      leaf.scale.set(1.2, 0.55, 0.8);
+      leaf.position.set(Math.cos(ang) * a.orbitRadius, 0.05, Math.sin(ang) * a.orbitRadius);
+      orbit.add(leaf);
+    }
+    linGroup.add(orbit);
+  } else if (lin === 'kobold') {
+    const koboldScaleMat = new THREE.MeshStandardMaterial({
+      color: 0xc2410c,
+      roughness: 0.48,
+    });
+    const hornMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      roughness: 0.35,
+    });
+    const gemMat = new THREE.MeshStandardMaterial({
+      color: 0xf97316,
+      emissive: 0xea580c,
+      emissiveIntensity: 0.95,
+      roughness: 0.15,
+    });
+
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.042 * fs, 0.16 * fs, 5), koboldScaleMat);
+      ear.position.set(side * (a.headHalfX + 0.05), a.crownMountY - 0.01, a.headCenterZ);
+      ear.rotation.z = -side * 1.15;
+      linGroup.add(ear);
+
+      const smallHorn = new THREE.Mesh(new THREE.ConeGeometry(0.020 * fs, 0.08 * fs, 5), hornMat);
+      smallHorn.position.set(side * (a.headHalfX * 0.45), a.crownMountY + 0.04, a.headCenterZ + 0.02);
+      smallHorn.rotation.z = -side * 0.25;
+      linGroup.add(smallHorn);
+    }
+
+    const relicCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.068 * fs, 0), gemMat);
+    relicCrystal.scale.set(0.85, 1.3, 0.85);
+    relicCrystal.position.set(0, a.backY + 0.02, a.backZ - 0.055);
+    linGroup.add(relicCrystal);
+
+    const lizardTail = new THREE.Mesh(new THREE.ConeGeometry(0.034 * fs, 0.30 * fs, 6), koboldScaleMat);
+    lizardTail.position.set(0, a.hipsY - 0.01, a.hipsBackZ - 0.075);
+    lizardTail.rotation.x = -Math.PI * 0.40;
+    linGroup.add(lizardTail);
   }
 
   return linGroup;

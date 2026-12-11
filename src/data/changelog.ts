@@ -15,10 +15,39 @@ export interface ChangelogEntry {
 
 export const GAME_CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v3.0',
+    date: '11 de Dezembro de 2026',
+    title: 'Grande Atualização 3.0: Redesign Completo de UI/UX, Guarda-Roupa 3D, Loja de Skins (116 Skins) & 7 Novas Linhagens',
+    isLatest: true,
+    tag: 'Grande Atualização 3.0',
+    changes: [
+      {
+        highlight: 'Nova Loja de Skins Diária, Moedas Arco-Íris & 116 Skins Exclusivas',
+        description: 'Inaugurada a Loja de Skins Diária com rotação automática à meia-noite (3 ofertas de Ouro + 2 ofertas Lendárias de Moedas Arco-Íris por dia) e preview 3D ao vivo. Foram adicionadas 116 novas skins exclusivas (4 por classe em todas as 29 classes), equipadas com paletas temáticas próprias, acabamento metálico premium e acessórios 3D exclusivos (coroas reais, halos rúnicos/solares, asas imperiais e dracônicas, lâminas orbitantes, brasões dorsais e auras duplas). Ganhe Moedas Arco-Íris na Fase Diária (+5/dia) e em Fases de Chefe (+2).',
+        type: 'new',
+      },
+      {
+        highlight: '7 Novas Linhagens Jogáveis & Missões de Desbloqueio (Total: 27 Linhagens)',
+        description: 'Adicionadas 7 novas linhagens com visuais 3D, avatares 2D e missões exclusivas: Raiju (arco elétrico de 25% em 1 inimigo adjacente em ataques/skills de alvo único), Golem (-10% dano mágico recebido e Escudo inicial de 15% HP), Hidra (regenera 5% HP/turno sem aplicar Cura Excessiva), Felino (+15% dano em inimigos isolados), Corvídeo (-1T nos cooldowns ativos ao abater), Dríade (invocações recebem o buff Fortalecido no 1º turno: +20% dano e Escudo de 10% HP) e Kobold (+20% dano em ataques a 4+ casas de distância).',
+        type: 'new',
+      },
+      {
+        highlight: 'Novo Guarda-Roupa 3D Interativo em 360°',
+        description: 'Nova tela de Guarda-Roupa 3D para inspecionar, girar e testar em tempo real todas as skins e linhagens desbloqueadas em cada herói, com pré-visualização imediata e refinamentos nos modelos 3D (.glb) das classes e skins.',
+        type: 'new',
+      },
+      {
+        highlight: 'Reformulação Completa de UI/UX & Bestiário 3D',
+        description: 'Redesign visual completo do Hub da Campanha, Seleção de Equipe, Seleção de Linhagens, Telas de Level-Up, Configurações e Bestiário — agora equipado com palco 3D interativo para visualizar monstros e chefes em tempo real e nova identidade de cores.',
+        type: 'new',
+      },
+    ],
+  },
+  {
     version: 'v2.8',
     date: '10 de Dezembro de 2026',
     title: 'Animações 3D em GLB, Mega Atualização de VFX, 15 Invocações 3D & Escalonamento Mágico do Invocador',
-    isLatest: true,
+    isLatest: false,
     tag: 'Animações, VFX & Invocações',
     changes: [
       {

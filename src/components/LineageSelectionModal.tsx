@@ -13,6 +13,9 @@ import {
   Zap,
   Lock,
   MapPin,
+  HeartPulse,
+  Feather,
+  TreePine,
 } from 'lucide-react';
 import { LINEAGES, getLineageById, type LineageDefinition } from '../data/lineages';
 import type { PlayerProgress } from '../types/game';
@@ -54,6 +57,14 @@ function getLineageIcon(iconName: string, size = 16) {
       return <Sun size={size} />;
     case 'Flame':
       return <Flame size={size} />;
+    case 'Zap':
+      return <Zap size={size} />;
+    case 'HeartPulse':
+      return <HeartPulse size={size} />;
+    case 'Feather':
+      return <Feather size={size} />;
+    case 'TreePine':
+      return <TreePine size={size} />;
     case 'Sparkles':
     default:
       return <Sparkles size={size} />;
@@ -202,6 +213,54 @@ function getLineageTags(lineage: LineageDefinition): { label: string; tone: stri
     tags.push({
       label: 'Veneno Potente (2% HP/T e -15% DEF)',
       tone: 'bg-lime-500/10 border-lime-500/25 text-lime-200',
+    });
+  }
+  if (lineage.chainLightningPercent) {
+    tags.push({
+      label: `Arco Elétrico (${lineage.chainLightningPercent}% dano em 1 adjacente)`,
+      tone: 'bg-yellow-500/10 border-yellow-500/25 text-yellow-200',
+    });
+  }
+  if (lineage.magicalDamageReductionPercent) {
+    tags.push({
+      label: `-${lineage.magicalDamageReductionPercent}% Dano Mágico Recebido`,
+      tone: 'bg-slate-400/10 border-slate-400/25 text-slate-200',
+    });
+  }
+  if (lineage.startShieldPercent) {
+    tags.push({
+      label: `Inicia com Escudo de ${lineage.startShieldPercent}% HP Máx`,
+      tone: 'bg-sky-500/10 border-sky-500/25 text-sky-200',
+    });
+  }
+  if (lineage.hpRegenPercent) {
+    tags.push({
+      label: `Regenera ${lineage.hpRegenPercent}% HP/Turno (Sem Cura Excessiva)`,
+      tone: 'bg-teal-500/10 border-teal-500/25 text-teal-200',
+    });
+  }
+  if (lineage.isolatedTargetDamageBonusPercent) {
+    tags.push({
+      label: `+${lineage.isolatedTargetDamageBonusPercent}% Dano em Alvos Isolados`,
+      tone: 'bg-orange-500/10 border-orange-500/25 text-orange-200',
+    });
+  }
+  if (lineage.killCooldownReduction) {
+    tags.push({
+      label: `-${lineage.killCooldownReduction}T Cooldown ao Abater`,
+      tone: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-200',
+    });
+  }
+  if (lineage.empowerSummonsFirstTurn) {
+    tags.push({
+      label: 'Invocações: Fortalecido (+20% Dano e 10% HP Escudo no 1ºT)',
+      tone: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200',
+    });
+  }
+  if (lineage.longRangeDamageBonus) {
+    tags.push({
+      label: `+${lineage.longRangeDamageBonus.bonusPercent}% Dano a ${lineage.longRangeDamageBonus.minDistance}+ Casas`,
+      tone: 'bg-amber-500/10 border-amber-500/25 text-amber-200',
     });
   }
 

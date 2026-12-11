@@ -104,6 +104,7 @@ import { getAttackableTiles, getAoETiles, getReachableTiles, getPathTo } from '.
 import {
   getDamagePreview,
   rollActualDamage,
+  isTargetIsolated,
   getAlchemistMixtureSummary,
   consumeAlchemistMixturesAttack,
   ALCHEMIST_MIXTURE_DEFAULT_ATTACKS,
@@ -3748,7 +3749,7 @@ export function App() {
               }
               : selectedUnit;
             const sampleTarget = trampledEnemies[0] || selectedUnit;
-            const preview = getDamagePreview(boostedAttacker, sampleTarget, activeSkill);
+            const preview = getDamagePreview(boostedAttacker, sampleTarget, activeSkill, units);
             preview.isGroundTarget = true;
             preview.groundTargetPoint = { x, y };
             preview.aoeTargetsCount = trampledEnemies.length;
@@ -3920,7 +3921,7 @@ export function App() {
               primaryTarget = selectedUnit;
             }
 
-            const preview = getDamagePreview(selectedUnit, primaryTarget, activeSkill);
+            const preview = getDamagePreview(selectedUnit, primaryTarget, activeSkill, units);
             preview.aoeTargetsCount = affectedTargets.length;
             preview.isGroundTarget = !clickedUnit || primaryTarget.id !== clickedUnit.id;
             preview.groundTargetPoint = { x, y };
@@ -4028,7 +4029,7 @@ export function App() {
                 ),
               }
               : selectedUnit;
-          const preview = getDamagePreview(previewAttacker, clickedUnit, effectiveSkill);
+          const preview = getDamagePreview(previewAttacker, clickedUnit, effectiveSkill, units);
           preview.isGroundTarget = false;
           preview.groundTargetPoint = undefined;
           preview.cavalryMomentumPercent = getCavalryMomentumPercent(previewAttacker);
@@ -5519,11 +5520,48 @@ export function App() {
             }
             : u
         );
-        updatedUnits.push(newCreature);
+        const applyDriadeSummonBuff = (summonUnit: Unit): Unit => {
+          if (!selectedUnit.lineageEmpowerSummonsFirstTurn) return summonUnit;
+          const shieldVal = Math.max(1, Math.round(summonUnit.maxHp * 0.10));
+          addFloatingNumber(summonUnit.x, summonUnit.y, `🌿 Fortalecido (+20% Dano, +${shieldVal} Escudo)!`, 'status', '#22C55E');
+          const baseEffects = (summonUnit.statusEffects || []).filter((e) => e.type !== 'fortalecido' && e.type !== 'shield');
+          return {
+            ...summonUnit,
+            statusEffects: [
+              ...baseEffects,
+              { type: 'fortalecido', duration: 1, value: 20, appliedTurn: turnNumberRef.current },
+              { type: 'shield', duration: 1, value: shieldVal, appliedTurn: turnNumberRef.current },
+            ],
+          };
+        };
+
+        updatedUnits.push(applyDriadeSummonBuff(newCreature));
         setUnits(updatedUnits);
 
         if (selectedUnit.faction === 'player' && !isTrainingMode) {
-          setProgress((prev) => incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1));
+          setProgress((prev) => {
+            let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
+            const prevStats = updated.lineageQuestStats || {};
+            updated = {
+              ...updated,
+              lineageQuestStats: {
+                ...prevStats,
+                skillsCast: (prevStats.skillsCast || 0) + 1,
+                summonsCreated: (prevStats.summonsCreated || 0) + 1,
+              },
+            };
+            const newLineages = checkLineageUnlockQuests(updated);
+            if (newLineages.length > 0) {
+              updated = {
+                ...updated,
+                unlockedLineages: Array.from(new Set([...(updated.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+              };
+              setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+            }
+            progressRef.current = updated;
+            savePlayerProgress(updated);
+            return updated;
+          });
         }
 
         setTargetTeleportPoint(null);
@@ -5809,7 +5847,22 @@ export function App() {
           return u;
         });
 
-        updatedUnits.push(newSkeleton);
+        const finalNewSkeleton: Unit = selectedUnit.lineageEmpowerSummonsFirstTurn
+          ? (() => {
+              const shieldVal = Math.max(1, Math.round(newSkeleton.maxHp * 0.10));
+              addFloatingNumber(newSkeleton.x, newSkeleton.y, `🌿 Fortalecido (+20% Dano, +${shieldVal} Escudo)!`, 'status', '#22C55E');
+              return {
+                ...newSkeleton,
+                statusEffects: [
+                  ...(newSkeleton.statusEffects || []).filter((e) => e.type !== 'fortalecido' && e.type !== 'shield'),
+                  { type: 'fortalecido', duration: 1, value: 20, appliedTurn: turnNumberRef.current },
+                  { type: 'shield', duration: 1, value: shieldVal, appliedTurn: turnNumberRef.current },
+                ],
+              };
+            })()
+          : newSkeleton;
+
+        updatedUnits.push(finalNewSkeleton);
         setUnits(updatedUnits);
         if (selectedUnit.faction === 'player' && !isTrainingMode) {
           setProgress((prev) => {
@@ -5820,6 +5873,7 @@ export function App() {
               lineageQuestStats: {
                 ...prevStats,
                 skillsCast: (prevStats.skillsCast || 0) + 1,
+                summonsCreated: (prevStats.summonsCreated || 0) + 1,
               },
             };
             const newLineages = checkLineageUnlockQuests(updated);
@@ -5935,7 +5989,22 @@ export function App() {
             : u
         );
 
-        setUnits([...updatedUnits, ...spawnedSkeletons]);
+        const empoweredSkeletons: Unit[] = selectedUnit.lineageEmpowerSummonsFirstTurn
+          ? spawnedSkeletons.map((sk) => {
+              const shieldVal = Math.max(1, Math.round(sk.maxHp * 0.10));
+              addFloatingNumber(sk.x, sk.y, `🌿 Fortalecido (+20% Dano, +${shieldVal} Escudo)!`, 'status', '#22C55E');
+              return {
+                ...sk,
+                statusEffects: [
+                  ...(sk.statusEffects || []).filter((e) => e.type !== 'fortalecido' && e.type !== 'shield'),
+                  { type: 'fortalecido', duration: 1, value: 20, appliedTurn: turnNumberRef.current },
+                  { type: 'shield', duration: 1, value: shieldVal, appliedTurn: turnNumberRef.current },
+                ],
+              };
+            })
+          : spawnedSkeletons;
+
+        setUnits([...updatedUnits, ...empoweredSkeletons]);
         if (selectedUnit.faction === 'player' && !isTrainingMode) {
           setProgress((prev) => {
             let updated = incrementClassStat(prev, selectedUnit.className, 'skill_uses', 1);
@@ -5945,6 +6014,7 @@ export function App() {
               lineageQuestStats: {
                 ...prevStats,
                 skillsCast: (prevStats.skillsCast || 0) + 1,
+                summonsCreated: (prevStats.summonsCreated || 0) + empoweredSkeletons.length,
               },
             };
             const newLineages = checkLineageUnlockQuests(updated);
@@ -6590,8 +6660,22 @@ export function App() {
 
           const getCloneStat = (val: number, ratio: number) => Math.max(1, Math.min(Math.max(1, val - 1), Math.round(val * ratio)));
           const nowTs = Date.now();
+          let timeClonesCreated = 0;
           freeTiles.forEach((pt, idx) => {
             addFloatingNumber(pt.x, pt.y, '⏳ Versão Paralela Manifestada!', 'status', '#DC2626');
+            const cloneMaxHp = getCloneStat(selectedUnit.maxHp, 0.5);
+            const cloneEffects: StatusEffect[] = [
+              { type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current },
+            ];
+            if (selectedUnit.lineageEmpowerSummonsFirstTurn) {
+              const shieldVal = Math.max(1, Math.round(cloneMaxHp * 0.10));
+              addFloatingNumber(pt.x, pt.y, `🌿 Fortalecido (+20% Dano, +${shieldVal} Escudo)!`, 'status', '#22C55E');
+              cloneEffects.push(
+                { type: 'fortalecido', duration: 1, value: 20, appliedTurn: turnNumberRef.current },
+                { type: 'shield', duration: 1, value: shieldVal, appliedTurn: turnNumberRef.current }
+              );
+            }
+            timeClonesCreated++;
             updatedUnits.push({
               id: `summon_dancarina_${nowTs}_${idx}`,
               name: `Versão Paralela ${idx + 1}`,
@@ -6604,8 +6688,8 @@ export function App() {
               level: selectedUnit.level,
               xp: 0,
               maxXp: 100,
-              maxHp: getCloneStat(selectedUnit.maxHp, 0.5),
-              currentHp: getCloneStat(selectedUnit.maxHp, 0.5),
+              maxHp: cloneMaxHp,
+              currentHp: cloneMaxHp,
               atk: getCloneStat(selectedUnit.atk, 0.8),
               mag: getCloneStat(selectedUnit.mag, 0.8),
               def: getCloneStat(selectedUnit.def, 0.5),
@@ -6622,11 +6706,34 @@ export function App() {
               skinId: selectedUnit.skinId,
               skills: [JSON.parse(JSON.stringify(SKILLS.estocada_clone_eco))],
               learnedSkillIds: ['estocada_clone_eco'],
-              statusEffects: [{ type: 'summon_lifetime', duration: 2, value: 2, appliedTurn: turnNumberRef.current }],
+              statusEffects: cloneEffects,
               damageDealt: 0,
               kills: 0,
             });
           });
+          if (timeClonesCreated > 0 && selectedUnit.faction === 'player' && !isTrainingMode) {
+            setProgress((prev) => {
+              const prevStats = prev.lineageQuestStats || {};
+              let p = {
+                ...prev,
+                lineageQuestStats: {
+                  ...prevStats,
+                  summonsCreated: (prevStats.summonsCreated || 0) + timeClonesCreated,
+                },
+              };
+              const newLineages = checkLineageUnlockQuests(p);
+              if (newLineages.length > 0) {
+                p = {
+                  ...p,
+                  unlockedLineages: Array.from(new Set([...(p.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+                };
+                setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+              }
+              progressRef.current = p;
+              savePlayerProgress(p);
+              return p;
+            });
+          }
 
           const globalShieldVal = Math.max(1, Math.round(selectedUnit.atk * (skill.allAlliesShieldPercentOfAtk || 0.70)));
           soundManager.playShield();
@@ -7315,7 +7422,7 @@ export function App() {
         );
       }
 
-      const { finalDamage, isKill, damageType } = rollActualDamage(effectiveAttackerForDamage, target, skill);
+      const { finalDamage, isKill, damageType } = rollActualDamage(effectiveAttackerForDamage, target, skill, units);
 
       if (damageType === 'healing') soundManager.playHeal();
       else if (damageType === 'magical') soundManager.playMagicSpell();
@@ -7596,18 +7703,26 @@ export function App() {
       let poisonInflictedCount = 0;
       let bleedInflictedCount = 0;
       let enemiesPushedCount = 0;
+      let longRangeHitsCount = 0;
+      let isolatedKillsCount = 0;
+      let executeKillsCount = 0;
+      const enemiesDamagedIds = new Set<string>();
       const killedMonsterTypeIds: string[] = [];
       let reactionCooldownReduction = 0;
       const reactionCasterEffects: StatusEffect[] = [];
       const pendingBurnSpreadOrigins: { x: number; y: number; sourceId: string }[] = [];
       const pendingReactionSplashHits: { x: number; y: number; sourceId: string; damage: number }[] = [];
+      const isSingleTargetAttackForRaiju =
+        !skill || (!skill.aoeRadius && !skill.aoeType && !skill.isLinePierce && !skill.chainCount && !skill.aoeCenteredOnCaster);
+      let pendingRaijuChainHit: { x: number; y: number; sourceId: string; damage: number } | null = null;
 
       for (const t of targetsToHit) {
         let currentEffects = [...(t.statusEffects || [])];
         const elementalReaction = evaluateOmnimagoReaction(selectedUnit, t, skill);
         const isMain = t.id === target.id;
-        const dmgResult = isMain ? { finalDamage, isKill, damageType } : rollActualDamage(effectiveAttackerForDamage, t, skill);
+        const dmgResult = isMain ? { finalDamage, isKill, damageType } : rollActualDamage(effectiveAttackerForDamage, t, skill, units);
         let actualDmg = dmgResult.finalDamage;
+        const rawRolledDamageBeforeShield = actualDmg;
         if (elementalReaction) {
           addFloatingNumber(t.x, t.y, `${elementalReaction.emoji} ${elementalReaction.name}!`, 'status', elementalReaction.color);
           if (elementalReaction.reduceCasterCooldowns) {
@@ -7824,9 +7939,33 @@ export function App() {
           if (actualDmg > 0) {
             const color = dmgResult.damageType === 'magical' ? '#B58AFF' : '#FF5252';
             addFloatingNumber(t.x, t.y, `-${actualDmg}`, dmgResult.damageType, color);
-            if (t.faction !== 'player' && actualDmg >= 400) {
-              massiveHitsCount++;
+            if (t.faction !== 'player') {
+              enemiesDamagedIds.add(t.id);
+              if (actualDmg >= 400) {
+                massiveHitsCount++;
+              }
+              const attackDistToTarget = Math.abs(selectedUnit.x - t.x) + Math.abs(selectedUnit.y - t.y);
+              if (attackDistToTarget >= 4) {
+                longRangeHitsCount++;
+              }
             }
+          }
+          if (
+            selectedUnit.faction === 'player' &&
+            selectedUnit.lineageChainLightningPercent &&
+            selectedUnit.lineageChainLightningPercent > 0 &&
+            isSingleTargetAttackForRaiju &&
+            targetsToHit.length === 1 &&
+            t.faction !== 'player' &&
+            rawRolledDamageBeforeShield > 0 &&
+            !pendingRaijuChainHit
+          ) {
+            pendingRaijuChainHit = {
+              x: t.x,
+              y: t.y,
+              sourceId: t.id,
+              damage: Math.max(1, Math.round(rawRolledDamageBeforeShield * (selectedUnit.lineageChainLightningPercent / 100))),
+            };
           }
           totalDmgDone += actualDmg;
           if (shinobiAttackState.isOverclockActive && t.faction === 'enemy' && actualDmg > 0) {
@@ -7878,8 +8017,16 @@ export function App() {
         } else if (newHp === 0) {
           soundManager.playDeath();
           totalKills++;
-          if (t.faction !== 'player' && t.monsterTypeId) {
-            killedMonsterTypeIds.push(t.monsterTypeId);
+          if (t.faction !== 'player') {
+            if (t.monsterTypeId) {
+              killedMonsterTypeIds.push(t.monsterTypeId);
+            }
+            if (isTargetIsolated(t, units)) {
+              isolatedKillsCount++;
+            }
+            if (t.maxHp > 0 && t.currentHp > 0 && t.currentHp <= t.maxHp * 0.30) {
+              executeKillsCount++;
+            }
           }
           if (boardRef.current) {
             await boardRef.current.playDeathAnimation(t.id);
@@ -8529,6 +8676,61 @@ export function App() {
         }
       }
 
+      // Linhagem Raiju: Sobrecarga em Cadeia (25% do dano salta em arco elétrico para 1 inimigo adjacente)
+      if (pendingRaijuChainHit) {
+        const chainOrigin = pendingRaijuChainHit;
+        const adjCandidate = updatedUnits.find((adj) => {
+          if (adj.faction !== 'enemy' || adj.isDead || adj.id === chainOrigin.sourceId) return false;
+          const dist = Math.abs(adj.x - chainOrigin.x) + Math.abs(adj.y - chainOrigin.y);
+          if (dist !== 1) return false;
+          if (adj.crystalsAlive || adj.statusEffects?.some((e) => (e.type === 'immune' || e.type === 'immune_magical') && e.duration > 0)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (adjCandidate) {
+          let chainDmg = chainOrigin.damage;
+          let adjEffs = [...(adjCandidate.statusEffects || [])];
+          for (let i = 0; i < adjEffs.length; i++) {
+            if (adjEffs[i].type === 'shield' && adjEffs[i].value > 0) {
+              const absorbed = Math.min(adjEffs[i].value, chainDmg);
+              adjEffs[i] = { ...adjEffs[i], value: adjEffs[i].value - absorbed };
+              chainDmg -= absorbed;
+              addFloatingNumber(adjCandidate.x, adjCandidate.y, `-${absorbed} (Escudo)`, 'shield', '#38BDF8');
+              if (chainDmg === 0) break;
+            }
+          }
+          adjEffs = adjEffs.filter((e) => e.type !== 'shield' || e.value > 0);
+          const nextChainHp = Math.max(0, adjCandidate.currentHp - chainDmg);
+          const chainDead = nextChainHp === 0;
+          if (chainDmg > 0) {
+            totalDmgDone += chainDmg;
+            enemiesDamagedIds.add(adjCandidate.id);
+            addFloatingNumber(adjCandidate.x, adjCandidate.y, `-${chainDmg} ⚡ Raiju`, 'magical', '#FACC15');
+          }
+          updatedUnits = updatedUnits.map((u) =>
+            u.id === adjCandidate.id
+              ? { ...u, currentHp: nextChainHp, isDead: chainDead, statusEffects: adjEffs }
+              : u
+          );
+          if (chainDead) {
+            soundManager.playDeath();
+            totalKills++;
+            if (adjCandidate.monsterTypeId) killedMonsterTypeIds.push(adjCandidate.monsterTypeId);
+            if (isTargetIsolated(adjCandidate, units)) {
+              isolatedKillsCount++;
+            }
+            if (adjCandidate.maxHp > 0 && adjCandidate.currentHp > 0 && adjCandidate.currentHp <= adjCandidate.maxHp * 0.30) {
+              executeKillsCount++;
+            }
+            if (boardRef.current) {
+              await boardRef.current.playDeathAnimation(adjCandidate.id);
+            }
+          }
+        }
+      }
+
       // Parallel Version Action Mirroring (Zeta: O Fim do Tempo)
       const parallelClones = updatedUnits.filter(
         (u) =>
@@ -8547,7 +8749,7 @@ export function App() {
                 if (boardRef.current) {
                   boardRef.current.playAttackAnimation(parallelClone.id, currentT.id, skill?.damageType || 'physical', 0, skill);
                 }
-                const cloneDmgResult = rollActualDamage(parallelClone, currentT, skill);
+                const cloneDmgResult = rollActualDamage(parallelClone, currentT, skill, updatedUnits);
                 const mirrorDmg = Math.max(1, cloneDmgResult.finalDamage);
                 const nextHp = Math.max(0, currentT.currentHp - mirrorDmg);
                 currentT.currentHp = nextHp;
@@ -9016,15 +9218,21 @@ export function App() {
             addFloatingNumber(finalAttackerX, finalAttackerY, '🦊 Astúcia da Kitsune (Cooldown Restaurado)!', 'status', '#F472B6');
           }
 
-          const reduceAllCooldownsBy =
+          const corvideoCdReduction =
+            totalKills > 0 && u.lineageKillCooldownReduction ? u.lineageKillCooldownReduction * totalKills : 0;
+          const skillKillCdReduction =
             totalKills > 0 && skill?.reducesAllCooldownsOnKill ? skill.reducesAllCooldownsOnKill : 0;
-          if (reduceAllCooldownsBy > 0) {
-            addFloatingNumber(finalAttackerX, finalAttackerY, `⏳ Abate! -${reduceAllCooldownsBy} Cooldown em Todas!`, 'status', '#FBBF24');
+          const reduceAllCooldownsBy = skillKillCdReduction + corvideoCdReduction;
+          if (skillKillCdReduction > 0) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, `⏳ Abate! -${skillKillCdReduction} Cooldown em Todas!`, 'status', '#FBBF24');
+          }
+          if (corvideoCdReduction > 0) {
+            addFloatingNumber(finalAttackerX, finalAttackerY, `🪶 Embalo do Corvo (-${corvideoCdReduction}T Cooldown)!`, 'status', '#6366F1');
           }
           if (reactionCooldownReduction > 0) {
             addFloatingNumber(finalAttackerX, finalAttackerY, `⚡❄️ Supercondutor (-${reactionCooldownReduction}T Cooldown)!`, 'status', '#FACC15');
           }
-          const totalOtherCooldownReduction = Math.max(reduceAllCooldownsBy, reactionCooldownReduction);
+          const totalOtherCooldownReduction = reduceAllCooldownsBy + reactionCooldownReduction;
 
           const isLayingRubras = skill?.id === 'lagrimas_rubras' || Boolean(skill?.requiredSkillUses && skill.requiredSkillUses > 0);
           const nextSkillUsesCount = isLayingRubras
@@ -9197,6 +9405,7 @@ export function App() {
           const lowHpKillsEarned = attackerWasLowHp ? totalKills : 0;
           const basicKillsEarned = !skill ? totalKills : 0;
           const skillsCastEarned = skill ? 1 : 0;
+          const multiHitActionsEarned = enemiesDamagedIds.size >= 2 ? 1 : 0;
           if (
             totalHealDone > 0 ||
             massiveHitsCount > 0 ||
@@ -9206,7 +9415,11 @@ export function App() {
             poisonInflictedCount > 0 ||
             bleedInflictedCount > 0 ||
             enemiesPushedCount > 0 ||
-            skillsCastEarned > 0
+            skillsCastEarned > 0 ||
+            multiHitActionsEarned > 0 ||
+            isolatedKillsCount > 0 ||
+            executeKillsCount > 0 ||
+            longRangeHitsCount > 0
           ) {
             const prevStats = p.lineageQuestStats || {};
             p = {
@@ -9222,6 +9435,10 @@ export function App() {
                 bleedInflicted: (prevStats.bleedInflicted || 0) + bleedInflictedCount,
                 enemiesPushed: (prevStats.enemiesPushed || 0) + enemiesPushedCount,
                 skillsCast: (prevStats.skillsCast || 0) + skillsCastEarned,
+                multiHitActions: (prevStats.multiHitActions || 0) + multiHitActionsEarned,
+                isolatedKills: (prevStats.isolatedKills || 0) + isolatedKillsCount,
+                executeKills: (prevStats.executeKills || 0) + executeKillsCount,
+                longRangeHits: (prevStats.longRangeHits || 0) + longRangeHitsCount,
               },
             };
           }
@@ -11597,6 +11814,30 @@ export function App() {
                     }
                     currentEffects = currentEffects.filter((e) => e.type !== 'shield' || e.value > 0);
 
+                    if (absorbedDamage > 0 && t.faction === 'player' && !isTrainingMode) {
+                      setProgress((prev) => {
+                        const prevStats = prev.lineageQuestStats || {};
+                        let p = {
+                          ...prev,
+                          lineageQuestStats: {
+                            ...prevStats,
+                            shieldAbsorbed: (prevStats.shieldAbsorbed || 0) + absorbedDamage,
+                          },
+                        };
+                        const newLineages = checkLineageUnlockQuests(p);
+                        if (newLineages.length > 0) {
+                          p = {
+                            ...p,
+                            unlockedLineages: Array.from(new Set([...(p.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+                          };
+                          setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+                        }
+                        progressRef.current = p;
+                        savePlayerProgress(p);
+                        return p;
+                      });
+                    }
+
                     if (absorbedDamage > 0 && reflectPercent > 0) {
                       const reflectedDmg = Math.max(1, Math.round(absorbedDamage * reflectPercent));
                       finalMonsterHp = Math.max(0, finalMonsterHp - reflectedDmg);
@@ -12540,7 +12781,7 @@ export function App() {
       }, 500);
     }
 
-    // Lineage: Celestial HP Regeneration at turn start
+    // Lineage: Passive HP Regeneration at turn start (e.g. Hidra 5% HP — nunca aplica nem sofre Cura Excessiva)
     setUnits((latest) =>
       latest.map((u) => {
         if (u.faction === 'player' && !u.isDead && u.lineageHpRegenPercent && u.lineageHpRegenPercent > 0) {
@@ -12549,7 +12790,7 @@ export function App() {
             const nextHp = Math.min(u.maxHp, u.currentHp + regenAmt);
             const diff = nextHp - u.currentHp;
             if (diff > 0) {
-              addFloatingNumber(u.x, u.y, `+${diff} (Celestial)`, 'healing', '#FFD700');
+              addFloatingNumber(u.x, u.y, `+${diff} (${u.lineageName || 'Regeneração'})`, 'healing', u.lineageColor || '#14B8A6');
               return { ...u, currentHp: nextHp };
             }
           }
@@ -12557,6 +12798,33 @@ export function App() {
         return u;
       })
     );
+
+    if (!isTrainingMode) {
+      const turnsEarned = units.filter((u) => u.faction === 'player' && !u.isDead && !u.isSummoned).length;
+      if (turnsEarned > 0) {
+        setProgress((prev) => {
+          const prevStats = prev.lineageQuestStats || {};
+          let p = {
+            ...prev,
+            lineageQuestStats: {
+              ...prevStats,
+              turnsSurvived: (prevStats.turnsSurvived || 0) + turnsEarned,
+            },
+          };
+          const newLineages = checkLineageUnlockQuests(p);
+          if (newLineages.length > 0) {
+            p = {
+              ...p,
+              unlockedLineages: Array.from(new Set([...(p.unlockedLineages || INITIAL_UNLOCKED_LINEAGES), ...newLineages])),
+            };
+            setPendingUnlockLineages((prevPending) => Array.from(new Set([...prevPending, ...newLineages])));
+          }
+          progressRef.current = p;
+          savePlayerProgress(p);
+          return p;
+        });
+      }
+    }
 
     setPhase('player_turn');
     soundManager.playTurnStart(true);

@@ -176,6 +176,20 @@ export function applyLineageBodyScale(charMesh: THREE.Group, unit: Unit): void {
     charMesh.scale.multiply(new THREE.Vector3(0.96, 1.06, 0.96));
   } else if (lin === 'murideo') {
     charMesh.scale.multiply(new THREE.Vector3(0.94, 0.94, 0.98));
+  } else if (lin === 'raiju') {
+    charMesh.scale.multiply(new THREE.Vector3(0.98, 1.03, 0.98));
+  } else if (lin === 'golem') {
+    charMesh.scale.multiply(new THREE.Vector3(1.14, 1.08, 1.14));
+  } else if (lin === 'hidra') {
+    charMesh.scale.multiply(new THREE.Vector3(1.06, 1.05, 1.06));
+  } else if (lin === 'felino') {
+    charMesh.scale.multiply(new THREE.Vector3(0.97, 1.03, 0.97));
+  } else if (lin === 'corvideo') {
+    charMesh.scale.multiply(new THREE.Vector3(0.96, 1.04, 0.96));
+  } else if (lin === 'driade') {
+    charMesh.scale.multiply(new THREE.Vector3(0.96, 1.04, 0.96));
+  } else if (lin === 'kobold') {
+    charMesh.scale.multiply(new THREE.Vector3(0.92, 0.90, 0.94));
   }
 }
 

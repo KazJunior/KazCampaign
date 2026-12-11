@@ -60,7 +60,8 @@ export type StatusEffectType =
   | 'summon_lifetime'
   | 'freezing'
   | 'gale'
-  | 'stack_overflow';
+  | 'stack_overflow'
+  | 'fortalecido';
 
 export const DEBUFF_STATUS_TYPES: ReadonlySet<StatusEffectType> = new Set([
   'poison',
@@ -346,6 +347,12 @@ export interface Unit {
   hasUsedKitsuneReset?: boolean;
   lineagePhysicalDamageReductionPercent?: number;
   lineagePotentPoison?: boolean;
+  lineageChainLightningPercent?: number;
+  lineageMagicalDamageReductionPercent?: number;
+  lineageIsolatedTargetDamageBonusPercent?: number;
+  lineageKillCooldownReduction?: number;
+  lineageEmpowerSummonsFirstTurn?: boolean;
+  lineageLongRangeDamageBonus?: { minDistance: number; bonusPercent: number };
   malakorEra?: 1 | 2 | 3 | 4; // Era atual de Malakor (Fase 50: 100%, 75%, 50%, 25% HP)
   malakorOrbBonusDamagePercent?: number; // Bônus permanente de dano de Malakor por Orbes absorvidos e Era IV
   malakorAbsorbedOrbsCount?: number; // Contador de Orbes das Eras absorvidos por Malakor
@@ -580,6 +587,13 @@ export interface PlayerProgress {
     skillsCast?: number;
     heroesFallen?: number;
     poisonInflicted?: number;
+    multiHitActions?: number;
+    shieldAbsorbed?: number;
+    turnsSurvived?: number;
+    isolatedKills?: number;
+    executeKills?: number;
+    summonsCreated?: number;
+    longRangeHits?: number;
   };
 }
 

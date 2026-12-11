@@ -668,6 +668,20 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
       newModel.scale.multiply(new THREE.Vector3(0.96, 1.06, 0.96));
     } else if (lin === 'murideo') {
       newModel.scale.multiply(new THREE.Vector3(0.94, 0.94, 0.98));
+    } else if (lin === 'raiju') {
+      newModel.scale.multiply(new THREE.Vector3(0.98, 1.03, 0.98));
+    } else if (lin === 'golem') {
+      newModel.scale.multiply(new THREE.Vector3(1.14, 1.08, 1.14));
+    } else if (lin === 'hidra') {
+      newModel.scale.multiply(new THREE.Vector3(1.06, 1.05, 1.06));
+    } else if (lin === 'felino') {
+      newModel.scale.multiply(new THREE.Vector3(0.97, 1.03, 0.97));
+    } else if (lin === 'corvideo') {
+      newModel.scale.multiply(new THREE.Vector3(0.96, 1.04, 0.96));
+    } else if (lin === 'driade') {
+      newModel.scale.multiply(new THREE.Vector3(0.96, 1.04, 0.96));
+    } else if (lin === 'kobold') {
+      newModel.scale.multiply(new THREE.Vector3(0.92, 0.90, 0.94));
     }
     // Re-anchor feet onto pedestal top (y = 0.075) after lineage vertical scaling
     newModel.updateMatrixWorld(true);

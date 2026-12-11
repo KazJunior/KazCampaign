@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, Check, Flame, Swords, Skull, Sun, Dna, Footprints, Shield, Target } from 'lucide-react';
+import { Sparkles, Check, Flame, Swords, Skull, Sun, Dna, Footprints, Shield, Target, Zap, HeartPulse, Feather, TreePine } from 'lucide-react';
 import { getLineageById } from '../data/lineages';
 import { soundManager } from '../utils/audio';
 import { ClassLineageAvatar } from './ClassLineageAvatar';
@@ -44,6 +44,14 @@ export const LineageUnlockCelebrationModal: React.FC<LineageUnlockCelebrationMod
         return <Shield size={30} className="text-[#F59E0B]" />;
       case 'Target':
         return <Target size={30} className="text-[#10B981]" />;
+      case 'Zap':
+        return <Zap size={30} className="text-[#FACC15]" />;
+      case 'HeartPulse':
+        return <HeartPulse size={30} className="text-[#14B8A6]" />;
+      case 'Feather':
+        return <Feather size={30} className="text-[#6366F1]" />;
+      case 'TreePine':
+        return <TreePine size={30} className="text-[#22C55E]" />;
       case 'Sparkles':
         return <Sparkles size={30} style={{ color: lineage.color }} />;
       default:

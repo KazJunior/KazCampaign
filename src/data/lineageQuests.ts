@@ -18,7 +18,14 @@ export type LineageQuestType =
   | 'eggs_hatched'
   | 'skills_cast'
   | 'heroes_fallen'
-  | 'poison_inflicted';
+  | 'poison_inflicted'
+  | 'multi_hit_actions'
+  | 'shield_absorbed'
+  | 'turns_survived'
+  | 'isolated_kills'
+  | 'execute_kills'
+  | 'summons_created'
+  | 'long_range_hits';
 
 export interface LineageUnlockQuest {
   id: string;
@@ -226,6 +233,83 @@ export const LINEAGE_UNLOCK_QUESTS: LineageUnlockQuest[] = [
     hintLevel: 'Usar habilidades que apliquem veneno (Veneno Mortal, Chuva Tóxica, etc.)',
     iconName: 'Skull',
   },
+  {
+    id: 'quest_lineage_raiju',
+    lineageId: 'raiju',
+    questType: 'multi_hit_actions',
+    title: 'Tempestade Encadeada',
+    description: 'Cause dano em 2 ou mais inimigos na mesma ação 150 vezes para despertar a Linhagem Raiju.',
+    unitLabel: 'Ações Atingindo 2+ Inimigos',
+    targetCount: 150,
+    hintLevel: 'Usar habilidades em área, linha, cone ou cadeia contra grupos de inimigos',
+    iconName: 'Zap',
+  },
+  {
+    id: 'quest_lineage_golem',
+    lineageId: 'golem',
+    questType: 'shield_absorbed',
+    title: 'Muralha de Pedra Viva',
+    description: 'Absorva um total acumulado de 25.000 de dano utilizando escudos em combate para liberar a Linhagem Golem.',
+    unitLabel: 'Dano Absorvido por Escudos',
+    targetCount: 25000,
+    hintLevel: 'Bloquear ataques inimigos usando habilidades ou passivas de escudo',
+    iconName: 'Shield',
+  },
+  {
+    id: 'quest_lineage_hidra',
+    lineageId: 'hidra',
+    questType: 'turns_survived',
+    title: 'Vitalidade Interminável',
+    description: 'Acumule 500 turnos sobrevividos pelos seus heróis vivos em combate para despertar a Linhagem Hidra.',
+    unitLabel: 'Turnos Sobrevividos por Heróis',
+    targetCount: 500,
+    hintLevel: 'Manter seus heróis vivos ao longo dos turnos de combate',
+    iconName: 'HeartPulse',
+  },
+  {
+    id: 'quest_lineage_felino',
+    lineageId: 'felino',
+    questType: 'isolated_kills',
+    title: 'Caçada à Presa Solitária',
+    description: 'Elimine 150 inimigos isolados (sem outros inimigos adjacentes no momento do abate) para liberar a Linhagem Felino.',
+    unitLabel: 'Inimigos Isolados Abatidos',
+    targetCount: 150,
+    hintLevel: 'Abater inimigos que estejam afastados de outros inimigos (ou empurrá-los antes)',
+    iconName: 'Swords',
+  },
+  {
+    id: 'quest_lineage_corvideo',
+    lineageId: 'corvideo',
+    questType: 'execute_kills',
+    title: 'Ceifa do Corvo Negro',
+    description: 'Elimine 100 inimigos que já estavam abaixo de 30% da vida máxima antes do golpe fatal para liberar a Linhagem Corvídeo.',
+    unitLabel: 'Finalizações em Alvos Abaixo de 30% HP',
+    targetCount: 100,
+    hintLevel: 'Finalizar inimigos gravemente feridos (≤ 30% de vida)',
+    iconName: 'Feather',
+  },
+  {
+    id: 'quest_lineage_driade',
+    lineageId: 'driade',
+    questType: 'summons_created',
+    title: 'Despertar do Bosque Vivo',
+    description: 'Invoque criaturas, esqueletos, totens, drones ou clones 150 vezes em combate para liberar a Linhagem Dríade.',
+    unitLabel: 'Invocações Criadas em Combate',
+    targetCount: 150,
+    hintLevel: 'Usar habilidades de invocação (Invocador, Necromante, Xamã, Artífice, Dançarina)',
+    iconName: 'TreePine',
+  },
+  {
+    id: 'quest_lineage_kobold',
+    lineageId: 'kobold',
+    questType: 'long_range_hits',
+    title: 'Emboscada das Cavernas Profundas',
+    description: 'Acerte 200 ataques ou habilidades em inimigos a 4 ou mais casas de distância para liberar a Linhagem Kobold.',
+    unitLabel: 'Golpes Acertados a 4+ Casas de Distância',
+    targetCount: 200,
+    hintLevel: 'Atacar inimigos à longa distância com Arqueiro, Sniper, Magos ou Canhoneiro',
+    iconName: 'Target',
+  },
 ];
 
 export const LINEAGE_UNLOCK_QUESTS_BY_ID: Record<string, LineageUnlockQuest> = Object.fromEntries(
@@ -303,6 +387,27 @@ export function getLineageQuestCurrentValue(progress: PlayerProgress, quest: Lin
     }
     case 'poison_inflicted': {
       return lStats.poisonInflicted || 0;
+    }
+    case 'multi_hit_actions': {
+      return lStats.multiHitActions || 0;
+    }
+    case 'shield_absorbed': {
+      return lStats.shieldAbsorbed || 0;
+    }
+    case 'turns_survived': {
+      return lStats.turnsSurvived || 0;
+    }
+    case 'isolated_kills': {
+      return lStats.isolatedKills || 0;
+    }
+    case 'execute_kills': {
+      return lStats.executeKills || 0;
+    }
+    case 'summons_created': {
+      return lStats.summonsCreated || 0;
+    }
+    case 'long_range_hits': {
+      return lStats.longRangeHits || 0;
     }
     default:
       return 0;

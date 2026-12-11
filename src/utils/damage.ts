@@ -120,10 +120,22 @@ export function isMagicalClass(unit: Unit): boolean {
   );
 }
 
+export function isTargetIsolated(target: Unit, allUnits?: Unit[]): boolean {
+  if (!allUnits || allUnits.length === 0) return false;
+  return !allUnits.some(
+    (u) =>
+      u.id !== target.id &&
+      !u.isDead &&
+      u.faction === target.faction &&
+      Math.abs(u.x - target.x) + Math.abs(u.y - target.y) === 1
+  );
+}
+
 export function calculateBaseDamage(
   attacker: Unit,
   target: Unit,
-  skill?: Skill
+  skill?: Skill,
+  allUnits?: Unit[]
 ): { base: number; damageType: DamageType } {
   const isSkill = !!skill;
 
@@ -193,6 +205,10 @@ export function calculateBaseDamage(
     if (atkBuff) {
       attackStat = Math.round(attackStat * (1 + atkBuff.value / 100));
     }
+    const fortalecidoBuff = attacker.statusEffects?.find((e) => e.type === 'fortalecido' && e.duration > 0);
+    if (fortalecidoBuff) {
+      attackStat = Math.round(attackStat * (1 + (fortalecidoBuff.value || 20) / 100));
+    }
     if (attacker.malakorOrbBonusDamagePercent && attacker.malakorOrbBonusDamagePercent > 0) {
       attackStat = Math.round(attackStat * (1 + attacker.malakorOrbBonusDamagePercent / 100));
     }
@@ -255,6 +271,15 @@ export function calculateBaseDamage(
     if (attacker.lineageBleedBonusDamagePercent && isTargetBleeding) {
       attackStat = Math.round(attackStat * (1 + attacker.lineageBleedBonusDamagePercent / 100));
     }
+    if (attacker.lineageIsolatedTargetDamageBonusPercent && isTargetIsolated(target, allUnits)) {
+      attackStat = Math.round(attackStat * (1 + attacker.lineageIsolatedTargetDamageBonusPercent / 100));
+    }
+    if (attacker.lineageLongRangeDamageBonus) {
+      const attackDist = Math.abs(attacker.x - target.x) + Math.abs(attacker.y - target.y);
+      if (attackDist >= attacker.lineageLongRangeDamageBonus.minDistance) {
+        attackStat = Math.round(attackStat * (1 + attacker.lineageLongRangeDamageBonus.bonusPercent / 100));
+      }
+    }
 
     const elementalReaction = evaluateOmnimagoReaction(attacker, target, skill);
     if (elementalReaction && elementalReaction.damageBonusPercent > 0) {
@@ -288,6 +313,9 @@ export function calculateBaseDamage(
     let base = Math.max(1, Math.round(attackStat - targetDef));
     if (damageType === 'physical' && target.lineagePhysicalDamageReductionPercent) {
       base = Math.max(1, Math.round(base * (1 - target.lineagePhysicalDamageReductionPercent / 100)));
+    }
+    if (damageType === 'magical' && target.lineageMagicalDamageReductionPercent) {
+      base = Math.max(1, Math.round(base * (1 - target.lineageMagicalDamageReductionPercent / 100)));
     }
     return { base, damageType };
   }
@@ -336,6 +364,10 @@ export function calculateBaseDamage(
   if (atkBuff) {
     attackStat = Math.round(attackStat * (1 + atkBuff.value / 100));
   }
+  const fortalecidoBuff = attacker.statusEffects?.find((e) => e.type === 'fortalecido' && e.duration > 0);
+  if (fortalecidoBuff) {
+    attackStat = Math.round(attackStat * (1 + (fortalecidoBuff.value || 20) / 100));
+  }
   if (attacker.malakorOrbBonusDamagePercent && attacker.malakorOrbBonusDamagePercent > 0) {
     attackStat = Math.round(attackStat * (1 + attacker.malakorOrbBonusDamagePercent / 100));
   }
@@ -374,6 +406,15 @@ export function calculateBaseDamage(
   if (attacker.lineageBleedBonusDamagePercent && isTargetBleeding) {
     attackStat = Math.round(attackStat * (1 + attacker.lineageBleedBonusDamagePercent / 100));
   }
+  if (attacker.lineageIsolatedTargetDamageBonusPercent && isTargetIsolated(target, allUnits)) {
+    attackStat = Math.round(attackStat * (1 + attacker.lineageIsolatedTargetDamageBonusPercent / 100));
+  }
+  if (attacker.lineageLongRangeDamageBonus) {
+    const attackDist = Math.abs(attacker.x - target.x) + Math.abs(attacker.y - target.y);
+    if (attackDist >= attacker.lineageLongRangeDamageBonus.minDistance) {
+      attackStat = Math.round(attackStat * (1 + attacker.lineageLongRangeDamageBonus.bonusPercent / 100));
+    }
+  }
 
   let targetDef = damageType === 'physical' ? target.def : target.res;
   const defDebuff = target.statusEffects?.find((e) => e.type === 'debuff_def' && e.duration > 0);
@@ -405,6 +446,9 @@ export function calculateBaseDamage(
   if (damageType === 'physical' && target.lineagePhysicalDamageReductionPercent) {
     base = Math.max(1, Math.round(base * (1 - target.lineagePhysicalDamageReductionPercent / 100)));
   }
+  if (damageType === 'magical' && target.lineageMagicalDamageReductionPercent) {
+    base = Math.max(1, Math.round(base * (1 - target.lineageMagicalDamageReductionPercent / 100)));
+  }
 
   return { base, damageType };
 }
@@ -424,9 +468,10 @@ export function getBossMinimumDamage(target: Unit): number {
 export function getDamagePreview(
   attacker: Unit,
   target: Unit,
-  skill?: Skill
+  skill?: Skill,
+  allUnits?: Unit[]
 ): DamagePreview {
-  const { base, damageType } = calculateBaseDamage(attacker, target, skill);
+  const { base, damageType } = calculateBaseDamage(attacker, target, skill, allUnits);
 
   if (damageType === 'healing') {
     return {
@@ -501,9 +546,10 @@ export function getDamagePreview(
 export function rollActualDamage(
   attacker: Unit,
   target: Unit,
-  skill?: Skill
+  skill?: Skill,
+  allUnits?: Unit[]
 ): CalculatedDamage {
-  const { base, damageType } = calculateBaseDamage(attacker, target, skill);
+  const { base, damageType } = calculateBaseDamage(attacker, target, skill, allUnits);
 
   if (damageType === 'healing') {
     return {

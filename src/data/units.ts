@@ -1109,5 +1109,11 @@ export function createPlayerUnit(
     hasUsedKitsuneReset: false,
     lineagePhysicalDamageReductionPercent: lineage.physicalDamageReductionPercent,
     lineagePotentPoison: Boolean(lineage.potentPoison),
+    lineageChainLightningPercent: lineage.chainLightningPercent,
+    lineageMagicalDamageReductionPercent: lineage.magicalDamageReductionPercent,
+    lineageIsolatedTargetDamageBonusPercent: lineage.isolatedTargetDamageBonusPercent,
+    lineageKillCooldownReduction: lineage.killCooldownReduction,
+    lineageEmpowerSummonsFirstTurn: Boolean(lineage.empowerSummonsFirstTurn),
+    lineageLongRangeDamageBonus: lineage.longRangeDamageBonus,
   };
 }

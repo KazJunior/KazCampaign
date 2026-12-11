@@ -688,6 +688,7 @@ export const MobileBattleHUD: React.FC<MobileBattleHUDProps> = ({
                           {eff.type === 'freezing' && `❄️ Congelando (-${eff.value || 20}% DEF/RES, ${eff.duration}T)`}
                           {eff.type === 'gale' && `🌪️ Ventania (-${eff.value || 1} Mov, ${eff.duration}T)`}
                           {eff.type === 'buff_atk' && `⚔️ Buff ATK +${eff.value}%`}
+                          {eff.type === 'fortalecido' && `🌿 Fortalecido (+${eff.value || 20}% Dano, ${eff.duration}T)`}
                           {eff.type === 'buff_mov' && `💨 Movimento +${eff.value} (${eff.duration}T)`}
                           {eff.type === 'invisible' && `👁️ Invisível (${eff.duration}T)`}
                           {eff.type === 'debuff_def' && `🛡️ Defesa -${eff.value}%`}

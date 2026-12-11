@@ -353,6 +353,70 @@ export const ClassLineageAvatar: React.FC<ClassLineageAvatarProps> = ({
             />
           </g>
         )}
+
+        {/* RAIJU: Orelhas Elétricas & Raios Voltaicos Laterais */}
+        {linId === 'raiju' && (
+          <g>
+            <polygon points="18,32 8,4 34,18" fill="#1E293B" stroke="#FACC15" strokeWidth="2.2" />
+            <polygon points="82,32 92,4 66,18" fill="#1E293B" stroke="#FACC15" strokeWidth="2.2" />
+            <polyline points="8,44 2,54 12,56 4,70" fill="none" stroke="#38BDF8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline points="92,44 98,54 88,56 96,70" fill="none" stroke="#FACC15" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        )}
+
+        {/* GOLEM: Ombreiras de Pedra Rúnica */}
+        {linId === 'golem' && (
+          <g>
+            <rect x="2" y="34" width="18" height="24" rx="4" fill="#64748B" stroke="#38BDF8" strokeWidth="2" />
+            <rect x="80" y="34" width="18" height="24" rx="4" fill="#64748B" stroke="#38BDF8" strokeWidth="2" />
+            <circle cx="11" cy="46" r="3.5" fill="#38BDF8" />
+            <circle cx="89" cy="46" r="3.5" fill="#38BDF8" />
+          </g>
+        )}
+
+        {/* HIDRA: Cristas Dracônicas Turquesa */}
+        {linId === 'hidra' && (
+          <g>
+            <path d="M22,36 L4,16 L16,44 L2,54 L20,58 Z" fill="#0F766E" stroke="#2DD4BF" strokeWidth="2" />
+            <path d="M78,36 L96,16 L84,44 L98,54 L80,58 Z" fill="#0F766E" stroke="#2DD4BF" strokeWidth="2" />
+          </g>
+        )}
+
+        {/* FELINO: Orelhas Felinas & Cauda Áurea */}
+        {linId === 'felino' && (
+          <g>
+            <polygon points="18,32 10,8 34,20" fill="#FB923C" stroke="#FEF3C7" strokeWidth="2" />
+            <polygon points="82,32 90,8 66,20" fill="#FB923C" stroke="#FEF3C7" strokeWidth="2" />
+            <path d="M76,70 C96,72 100,52 90,42" fill="none" stroke="#FB923C" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* CORVÍDEO: Asas Negras de Corvo */}
+        {linId === 'corvideo' && (
+          <g>
+            <path d="M24,42 C6,30 -2,16 10,12 C12,24 18,30 24,34 C6,42 2,58 18,62 Z" fill="#1E1B4B" stroke="#6366F1" strokeWidth="2" />
+            <path d="M76,42 C94,30 102,16 90,12 C88,24 82,30 76,34 C94,42 98,58 82,62 Z" fill="#1E1B4B" stroke="#6366F1" strokeWidth="2" />
+          </g>
+        )}
+
+        {/* DRÍADE: Galhos Floridos Laterais */}
+        {linId === 'driade' && (
+          <g>
+            <path d="M22,28 C12,18 6,12 10,4 M14,18 L4,20" fill="none" stroke="#713F12" strokeWidth="3.5" strokeLinecap="round" />
+            <path d="M78,28 C88,18 94,12 90,4 M86,18 L96,20" fill="none" stroke="#713F12" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="10" cy="6" r="4.5" fill="#22C55E" stroke="#F472B6" strokeWidth="1.5" />
+            <circle cx="90" cy="6" r="4.5" fill="#22C55E" stroke="#F472B6" strokeWidth="1.5" />
+          </g>
+        )}
+
+        {/* KOBOLD: Orelhas Pontudas Largas & Cristal Rubi */}
+        {linId === 'kobold' && (
+          <g>
+            <polygon points="22,38 -2,26 18,52" fill="#C2410C" stroke="#FDBA74" strokeWidth="2" />
+            <polygon points="78,38 102,26 82,52" fill="#C2410C" stroke="#FDBA74" strokeWidth="2" />
+            <path d="M76,72 C94,74 100,64 96,54" fill="none" stroke="#EA580C" strokeWidth="3.5" strokeLinecap="round" />
+          </g>
+        )}
       </svg>
 
       {/* === CORPO DO AVATAR DA CLASSE COM FUNDO MESCLADO PELA LINHAGEM === */}
@@ -636,6 +700,51 @@ export const ClassLineageAvatar: React.FC<ClassLineageAvatarProps> = ({
               />
               <rect x="43.5" y="81" width="5.5" height="10.5" rx="1.5" fill="#FEFCE8" stroke="#374151" strokeWidth="1.5" />
               <rect x="51" y="81" width="5.5" height="10.5" rx="1.5" fill="#FEFCE8" stroke="#374151" strokeWidth="1.5" />
+            </g>
+          )}
+
+          {/* RAIJU: Raio Frontal */}
+          {linId === 'raiju' && (
+            <polygon points="52,-4 42,10 50,10 46,20 58,6 50,6" fill="#FACC15" stroke="#FEF9C3" strokeWidth="1.4" />
+          )}
+
+          {/* GOLEM: Runa Hexagonal na Testa */}
+          {linId === 'golem' && (
+            <polygon points="50,0 58,6 58,14 50,20 42,14 42,6" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
+          )}
+
+          {/* HIDRA: Gema Regenerativa Turquesa */}
+          {linId === 'hidra' && (
+            <polygon points="50,-2 57,8 50,18 43,8" fill="#2DD4BF" stroke="#CCFBF1" strokeWidth="1.8" />
+          )}
+
+          {/* FELINO: Marca de Garras Douradas */}
+          {linId === 'felino' && (
+            <g stroke="#FEF3C7" strokeWidth="2" strokeLinecap="round">
+              <line x1="42" y1="4" x2="46" y2="14" />
+              <line x1="50" y1="2" x2="50" y2="15" />
+              <line x1="58" y1="4" x2="54" y2="14" />
+            </g>
+          )}
+
+          {/* CORVÍDEO: Pena Índigo */}
+          {linId === 'corvideo' && (
+            <path d="M50,-3 C56,4 56,12 50,17 C44,12 44,4 50,-3 Z" fill="#6366F1" stroke="#E0E7FF" strokeWidth="1.6" />
+          )}
+
+          {/* DRÍADE: Flor do Bosque */}
+          {linId === 'driade' && (
+            <g>
+              <circle cx="50" cy="8" r="6" fill="#22C55E" stroke="#DCFCE7" strokeWidth="1.5" />
+              <circle cx="50" cy="8" r="2.8" fill="#F472B6" />
+            </g>
+          )}
+
+          {/* KOBOLD: Chifres Pequenos de Caverna */}
+          {linId === 'kobold' && (
+            <g>
+              <polygon points="38,14 34,0 44,12" fill="#FEF3C7" stroke="#9A3412" strokeWidth="1.4" />
+              <polygon points="62,14 66,0 56,12" fill="#FEF3C7" stroke="#9A3412" strokeWidth="1.4" />
             </g>
           )}
         </svg>

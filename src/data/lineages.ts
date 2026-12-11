@@ -48,6 +48,12 @@ export interface LineageDefinition {
   kitsuneFreeSkillReset?: boolean;
   physicalDamageReductionPercent?: number;
   potentPoison?: boolean;
+  chainLightningPercent?: number;
+  magicalDamageReductionPercent?: number;
+  isolatedTargetDamageBonusPercent?: number;
+  killCooldownReduction?: number;
+  empowerSummonsFirstTurn?: boolean;
+  longRangeDamageBonus?: { minDistance: number; bonusPercent: number };
 }
 
 export const LINEAGES: LineageDefinition[] = [
@@ -351,6 +357,112 @@ export const LINEAGES: LineageDefinition[] = [
       hp: 5,
     },
     potentPoison: true,
+  },
+  {
+    id: 'raiju',
+    name: 'Raiju',
+    title: 'Fera do Trovão & Arco Voltaico',
+    description: 'Espíritos tempestuosos envoltos em relâmpagos vivos. Cada golpe certeiro descarrega faíscas voltaicas que saltam para inimigos próximos.',
+    bonusTitle: 'Sobrecarga em Cadeia',
+    bonusDescription: 'Ao acertar um inimigo com ataque básico ou habilidade de alvo único, 25% do dano salta em arco elétrico para 1 inimigo adjacente (distância 1). +8 de dano físico e +8 de dano mágico.',
+    iconName: 'Zap',
+    color: '#FACC15',
+    stats: {
+      atk: 8,
+      mag: 8,
+    },
+    chainLightningPercent: 25,
+  },
+  {
+    id: 'golem',
+    name: 'Golem',
+    title: 'Construto de Runas & Casco Antimágico',
+    description: 'Titãs de pedra viva esculpidos com runas antigas. Sua carapaça mineral dissipa energias arcanas e já entra em batalha revestida por uma barreira sólida.',
+    bonusTitle: 'Casco Antimágico',
+    bonusDescription: 'Recebe 10% a menos de dano mágico de todas as fontes e inicia o combate com um escudo de 15% da vida máxima. +20 de vida máxima e +10 de armadura.',
+    iconName: 'Shield',
+    color: '#94A3B8',
+    stats: {
+      hp: 20,
+      def: 10,
+    },
+    magicalDamageReductionPercent: 10,
+    startShieldPercent: 15,
+  },
+  {
+    id: 'hidra',
+    name: 'Hidra',
+    title: 'Regeneração Primordial & Escamas Vivas',
+    description: 'Descendentes das serpentes imortais dos pântanos antigos. Seus tecidos se reconstituem continuamente a cada turno de combate.',
+    bonusTitle: 'Sangue Regenerativo',
+    bonusDescription: 'Recupera 5% da vida máxima no início de cada turno (não aplica nem sofre Cura Excessiva). +20 de vida máxima e +5 de resistência.',
+    iconName: 'HeartPulse',
+    color: '#14B8A6',
+    stats: {
+      hp: 20,
+      res: 5,
+    },
+    hpRegenPercent: 5,
+  },
+  {
+    id: 'felino',
+    name: 'Felino',
+    title: 'Caçador Solitário & Agilidade Áurea',
+    description: 'Predadores ágeis e implacáveis que espreitam presas desgarradas. Quando encontram um alvo isolado, seus golpes atingem pontos vitais com precisão mortal.',
+    bonusTitle: 'Instinto Predatório',
+    bonusDescription: 'Causa +15% de dano em inimigos isolados (sem outros inimigos adjacentes). +10 de dano físico e +1 de movimento.',
+    iconName: 'Swords',
+    color: '#FB923C',
+    stats: {
+      atk: 10,
+      mov: 1,
+    },
+    isolatedTargetDamageBonusPercent: 15,
+  },
+  {
+    id: 'corvideo',
+    name: 'Corvídeo',
+    title: 'Mensageiro das Sombras & Ritmo Letal',
+    description: 'Guerreiros alados de plumagem negra que se alimentam do embalo de cada abate, recarregando suas técnicas num bater de asas.',
+    bonusTitle: 'Embalo do Corvo',
+    bonusDescription: 'Ao abater um inimigo, reduz em 1 turno os cooldowns ativos de todas as suas habilidades. +8 de dano físico e +8 de dano mágico.',
+    iconName: 'Feather',
+    color: '#6366F1',
+    stats: {
+      atk: 8,
+      mag: 8,
+    },
+    killCooldownReduction: 1,
+  },
+  {
+    id: 'driade',
+    name: 'Dríade',
+    title: 'Guardiã do Bosque & Vínculo Floral',
+    description: 'Espíritos da floresta viva cuja seiva mágica desperta o vigor máximo de toda criatura, totem ou constructo que trazem ao campo de batalha.',
+    bonusTitle: 'Sopro da Floresta Viva',
+    bonusDescription: 'Invocações criadas por esta unidade recebem o buff Fortalecido no seu 1º turno (+20% de dano e começa com 10% da vida máxima como escudo). +10 de vida máxima e +10 de dano mágico.',
+    iconName: 'TreePine',
+    color: '#22C55E',
+    stats: {
+      hp: 10,
+      mag: 10,
+    },
+    empowerSummonsFirstTurn: true,
+  },
+  {
+    id: 'kobold',
+    name: 'Kobold',
+    title: 'Atirador Astuto & Alcance Letal',
+    description: 'Criaturas esguias e perspicazes das cavernas profundas, especialistas em emboscadas à longa distância e disparos calculados fora do alcance inimigo.',
+    bonusTitle: 'Emboscada à Distância',
+    bonusDescription: 'Ataques e habilidades executados a 4 ou mais casas de distância causam +20% de dano adicional. +1 de movimento e +10 de vida máxima.',
+    iconName: 'Target',
+    color: '#EA580C',
+    stats: {
+      mov: 1,
+      hp: 10,
+    },
+    longRangeDamageBonus: { minDistance: 4, bonusPercent: 20 },
   },
 ];
 
