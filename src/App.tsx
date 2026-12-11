@@ -137,10 +137,10 @@ import { EquipmentModal } from './components/EquipmentModal';
 import { ItemBestiaryModal } from './components/ItemBestiaryModal';
 import { BaseUpgradeModal } from './components/BaseUpgradeModal';
 import { ChangelogModal } from './components/ChangelogModal';
-import { GAME_CHANGELOG } from './data/changelog';
 import { PetModal } from './components/PetModal';
 import { CouponModal } from './components/CouponModal';
 import { ClassMissionsModal } from './components/ClassMissionsModal';
+import { Wardrobe3DModal } from './components/Wardrobe3DModal';
 import { getEquippedSkin, incrementClassStat, incrementPartyStats } from './data/classQuests';
 import { TrainingModeModal, type TrainingModeConfig } from './components/TrainingModeModal';
 import { DailyDungeonModal } from './components/DailyDungeonModal';
@@ -152,7 +152,7 @@ import { getPetById, calculatePetPassives, createNewEgg, MAX_EGGS_LIMIT } from '
 import type { PetActiveSkill, PetEgg } from './types/game';
 import { fetchCurrentUser, fetchCloudProgress, logout, saveCloudProgress, submitScore } from './utils/api';
 import type { AuthUser } from './utils/api';
-import { LogOut, Trophy, User as UserIcon, Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 function getGlobalHeroBonus(prog: PlayerProgress) {
   const equippedPet = getPetById(prog.equippedPetId);
@@ -257,7 +257,20 @@ export function App() {
   const [dailyInventory, setDailyInventory] = useState<string[]>([]);
   const [dailyEquipment, setDailyEquipment] = useState<Record<string, EquipmentSlots>>({});
   const [showClassMissionsModal, setShowClassMissionsModal] = useState(false);
+  const [classMissionsInitialClass, setClassMissionsInitialClass] = useState<string | undefined>(undefined);
+  const [wardrobeModalState, setWardrobeModalState] = useState<{ classKey?: string; skinId?: string } | null>(null);
   const [showClassUnlockQuestsModal, setShowClassUnlockQuestsModal] = useState(false);
+
+  const handleOpenWardrobe = (classKey?: string, skinId?: string) => {
+    setShowClassMissionsModal(false);
+    setWardrobeModalState({ classKey, skinId });
+  };
+
+  const handleOpenClassMissionsForClass = (classKey?: string) => {
+    setWardrobeModalState(null);
+    setClassMissionsInitialClass(classKey);
+    setShowClassMissionsModal(true);
+  };
   const [isTrainingMode, setIsTrainingMode] = useState(false);
   const [trainingConfig, setTrainingConfig] = useState<TrainingModeConfig | null>(null);
   const [showLiveTrainingSkillPicker, setShowLiveTrainingSkillPicker] = useState(false);
@@ -12889,9 +12902,16 @@ export function App() {
       const todayStr = getTodayDateString();
       const alreadyCompletedToday = latestProg.dailyDungeon?.lastCompletedDate === todayStr;
 
-      // Recompensa de 20 mil de ouro ao passar a fase diária
+      // Recompensa de 20 mil de ouro + 1 Ovo garantido (100%) ao concluir o Desafio Diário
       const rewardGold = alreadyCompletedToday ? 0 : 20000;
       const updatedGold = latestProg.gold + rewardGold;
+      const updatedDailyEggs = [...(latestProg.eggs || [])];
+      const dailyDroppedEggs: PetEgg[] = [];
+      if (!alreadyCompletedToday && updatedDailyEggs.length < MAX_EGGS_LIMIT) {
+        const dailyEgg = createNewEgg();
+        updatedDailyEggs.push(dailyEgg);
+        dailyDroppedEggs.push(dailyEgg);
+      }
       const dailyPartyUnits = finalUnitsState.filter((u) => u.faction === 'player' && !u.isSummoned);
       const aliveDailyCount = dailyPartyUnits.filter((u) => !u.isDead && u.currentHp > 0).length;
       const isFlawlessDaily = dailyPartyUnits.length >= 4 && aliveDailyCount === dailyPartyUnits.length;
@@ -12919,6 +12939,7 @@ export function App() {
       let updatedProgress: PlayerProgress = {
         ...dailyProgWithMissions,
         gold: updatedGold,
+        eggs: updatedDailyEggs,
         dailyDungeon: {
           lastCompletedDate: todayStr,
           totalWins: (latestProg.dailyDungeon?.totalWins || 0) + 1,
@@ -12964,7 +12985,7 @@ export function App() {
         goldGained: rewardGold,
         survivingUnits: partyUnits,
         levelUps: [],
-        droppedEggs: [],
+        droppedEggs: dailyDroppedEggs,
       });
       return;
     }
@@ -13178,7 +13199,7 @@ export function App() {
       };
     }
 
-    // Drop de ovos de companheiro: 1% para monstros normais, 25% para mini-chefes, 100% para chefes reais
+    // Drop de ovos de companheiro: 2% por abate para monstros normais, 100% para mini-chefes e chefes
     let updatedEggs = [...(latestProg.eggs || [])];
     const newDroppedEggs: PetEgg[] = [];
 
@@ -13188,9 +13209,8 @@ export function App() {
     const eggChanceMultiplier = (hasLagomorfo ? 2 : 1) * (hasCeifador ? 2 : 1);
 
     currentLevel.enemySpawns.forEach((spawn) => {
-      const isBoss = Boolean(spawn.isBoss && !spawn.isMiniBoss);
-      const isMiniBoss = Boolean(spawn.isMiniBoss);
-      const baseDropChance = isBoss ? 1.0 : isMiniBoss ? 0.25 : 0.01;
+      const isBossOrMiniBoss = Boolean(spawn.isBoss || spawn.isMiniBoss);
+      const baseDropChance = isBossOrMiniBoss ? 1.0 : 0.02;
       const dropChance = Math.min(1.0, baseDropChance * eggChanceMultiplier);
       if (Math.random() < dropChance) {
         if (updatedEggs.length < MAX_EGGS_LIMIT) {
@@ -13667,43 +13687,9 @@ export function App() {
   if (currentView === 'level_select') {
     return (
       <>
-        <div className="fixed top-2 right-2 sm:top-3 sm:right-3 z-40 flex items-center gap-1 sm:gap-2 bg-[#1B2030]/90 backdrop-blur border border-[#343B50] rounded-xl p-1 sm:p-1.5 shadow-lg text-xs font-sans max-w-[calc(100vw-1rem)]">
-          <span className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 text-[#F3F4F8] font-semibold truncate max-w-[120px] sm:max-w-none">
-            <UserIcon size={14} className="text-[#4C8DFF] shrink-0" /> <span className="truncate">{authUser.username}</span>
-            {authUser.id === 0 && (
-              <span className="text-[9px] sm:text-[10px] bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/30 px-1 py-0.2 rounded font-normal shrink-0">
-                Offline
-              </span>
-            )}
-          </span>
-          <button
-            id="open-changelog"
-            onClick={() => setShowChangelog(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10B981]/10 text-[#10B981] font-bold hover:bg-[#10B981]/20 transition-colors"
-          >
-            <Sparkles size={14} /> Atualizações
-            <span className="bg-[#10B981]/20 text-[#10B981] px-1.5 py-0.2 rounded-full text-[10px] font-black border border-[#10B981]/30">
-              {GAME_CHANGELOG[0]?.version || 'v1.7'}
-            </span>
-          </button>
-          <button
-            id="open-leaderboard"
-            onClick={() => setShowLeaderboard(true)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#D4AD65]/10 text-[#D4AD65] font-bold hover:bg-[#D4AD65]/20 transition-colors"
-          >
-            <Trophy size={14} /> Ranking
-          </button>
-          <button
-            id="logout"
-            onClick={handleLogout}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[#A7B0C4] hover:text-[#FF7A7A] hover:bg-[#FF5252]/10 transition-colors"
-          >
-            <LogOut size={14} /> Sair
-          </button>
-        </div>
-
         <LevelSelect
           progress={progress}
+          authUser={authUser}
           onStartAdventure={handleStartNewAdventure}
           onContinueAdventure={handleContinueAdventure}
           onAbandonAdventure={handleAbandonAdventure}
@@ -13720,10 +13706,25 @@ export function App() {
           onOpenPets={() => setShowPetsModal(true)}
           onOpenCoupons={() => setShowCouponModal(true)}
           onOpenTrainingMode={() => setShowTrainingModal(true)}
-          onOpenClassMissions={() => setShowClassMissionsModal(true)}
+          onOpenClassMissions={() => handleOpenClassMissionsForClass()}
+          onOpenWardrobe={() => handleOpenWardrobe()}
           onOpenDailyDungeon={() => setShowDailyDungeonModal(true)}
           onOpenClassUnlockQuests={() => setShowClassUnlockQuestsModal(true)}
+          onOpenLeaderboard={() => setShowLeaderboard(true)}
+          onOpenSettings={() => setShowSettings(true)}
+          onLogout={handleLogout}
         />
+
+        {showSettings && (
+          <SettingsModal
+            settings={audioSettings}
+            onUpdateSettings={(newSets) => setAudioSettings((prev) => ({ ...prev, ...newSets }))}
+            onResetProgress={handleResetProgress}
+            onClose={() => setShowSettings(false)}
+            authUser={authUser}
+            onLogout={handleLogout}
+          />
+        )}
 
         {showDailyDungeonModal && (
           <DailyDungeonModal
@@ -13844,8 +13845,23 @@ export function App() {
         {showClassMissionsModal && (
           <ClassMissionsModal
             progress={progress}
+            initialClassKey={classMissionsInitialClass}
             onUpdateProgress={handleUpdateProgressWithSkins}
-            onClose={() => setShowClassMissionsModal(false)}
+            onOpenWardrobe={(cKey, skinId) => handleOpenWardrobe(cKey, skinId)}
+            onClose={() => {
+              setShowClassMissionsModal(false);
+              setClassMissionsInitialClass(undefined);
+            }}
+          />
+        )}
+        {wardrobeModalState && (
+          <Wardrobe3DModal
+            progress={progress}
+            initialClassKey={wardrobeModalState.classKey}
+            initialSkinId={wardrobeModalState.skinId}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onOpenClassMission={(cKey) => handleOpenClassMissionsForClass(cKey)}
+            onClose={() => setWardrobeModalState(null)}
           />
         )}
       </>
@@ -13865,7 +13881,8 @@ export function App() {
           equippedClassSkins={progress.equippedClassSkins}
           onBuyClass={handleBuyClass}
           onConfirmParty={handleConfirmParty}
-          onOpenClassMissions={() => setShowClassMissionsModal(true)}
+          onOpenClassMissions={() => handleOpenClassMissionsForClass()}
+          onOpenWardrobe={(cKey) => handleOpenWardrobe(cKey)}
           onClose={() => setCurrentView('level_select')}
         />
         {pendingUnlockLineages.length > 0 && (
@@ -13883,8 +13900,23 @@ export function App() {
         {showClassMissionsModal && (
           <ClassMissionsModal
             progress={progress}
+            initialClassKey={classMissionsInitialClass}
             onUpdateProgress={handleUpdateProgressWithSkins}
-            onClose={() => setShowClassMissionsModal(false)}
+            onOpenWardrobe={(cKey, skinId) => handleOpenWardrobe(cKey, skinId)}
+            onClose={() => {
+              setShowClassMissionsModal(false);
+              setClassMissionsInitialClass(undefined);
+            }}
+          />
+        )}
+        {wardrobeModalState && (
+          <Wardrobe3DModal
+            progress={progress}
+            initialClassKey={wardrobeModalState.classKey}
+            initialSkinId={wardrobeModalState.skinId}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onOpenClassMission={(cKey) => handleOpenClassMissionsForClass(cKey)}
+            onClose={() => setWardrobeModalState(null)}
           />
         )}
       </>
@@ -14242,18 +14274,28 @@ export function App() {
 
         {pendingStatChoices.length > 0 && (
           <StatChoiceModal
+            key={`${pendingStatChoices[0].unit.id}-stat-${pendingStatChoices[0].newLevel}-${pendingStatChoices.length}`}
             unit={pendingStatChoices[0].unit}
             newLevel={pendingStatChoices[0].newLevel}
             onChooseStat={handleChooseStat}
+            partyClasses={progress.activeAdventure?.partyClasses || progress.selectedPartyClasses}
+            partyLineages={progress.activeAdventure?.partyLineages || progress.selectedPartyLineages}
+            equippedClassSkins={progress.equippedClassSkins}
+            queueRemaining={pendingStatChoices.length}
           />
         )}
 
         {pendingStatChoices.length === 0 && currentSkillChoiceUnit && (
           <SkillChoiceModal
+            key={`${currentSkillChoiceUnit.id}-skill-${currentSkillChoiceUnit.level}-${pendingSkillChoices.length}`}
             unit={currentSkillChoiceUnit}
             unlockedClassSkillIds={progress.unlockedClassSkillIds || []}
             onChooseSkill={handleLearnOrEvolveSkill}
             onSkip={() => setPendingSkillChoices((prev) => prev.slice(1))}
+            partyClasses={progress.activeAdventure?.partyClasses || progress.selectedPartyClasses}
+            partyLineages={progress.activeAdventure?.partyLineages || progress.selectedPartyLineages}
+            equippedClassSkins={progress.equippedClassSkins}
+            queueRemaining={pendingSkillChoices.length}
           />
         )}
 
@@ -14376,8 +14418,23 @@ export function App() {
         {showClassMissionsModal && (
           <ClassMissionsModal
             progress={progress}
+            initialClassKey={classMissionsInitialClass}
             onUpdateProgress={handleUpdateProgressWithSkins}
-            onClose={() => setShowClassMissionsModal(false)}
+            onOpenWardrobe={(cKey, skinId) => handleOpenWardrobe(cKey, skinId)}
+            onClose={() => {
+              setShowClassMissionsModal(false);
+              setClassMissionsInitialClass(undefined);
+            }}
+          />
+        )}
+        {wardrobeModalState && (
+          <Wardrobe3DModal
+            progress={progress}
+            initialClassKey={wardrobeModalState.classKey}
+            initialSkinId={wardrobeModalState.skinId}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onOpenClassMission={(cKey) => handleOpenClassMissionsForClass(cKey)}
+            onClose={() => setWardrobeModalState(null)}
           />
         )}
         {isTrainingMode && showLiveTrainingSkillPicker && (

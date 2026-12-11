@@ -199,32 +199,32 @@ def build_cleric():
         ring_ellipse((0, 0.0, 0.505), 0.160, 0.148, n=18),
     ], mat=m_ivory)
     # Gold hem trim ring around bottom of robe
-    add_ring("robe_hem_gold", (0, 0.0, 0.055), 0.252, 0.016, segs=18, rot=(0, 0, 0), mat=m_gold)
-    # Emerald-Mint Front Liturgical Stole with embossed Golden Cross
-    add_box("stole_front", (0.125, 0.032, 0.36), (0, -0.205, 0.24), rot=(0.14, 0, 0), bevel=0.008, mat=m_mint)
-    add_box("stole_cross_v", (0.024, 0.018, 0.095), (0, -0.225, 0.19), rot=(0.14, 0, 0), bevel=0.004, mat=m_gold)
-    add_box("stole_cross_h", (0.068, 0.018, 0.024), (0, -0.225, 0.205), rot=(0.14, 0, 0), bevel=0.004, mat=m_gold)
-    # Golden sash belt & glowing emerald clasp
+    add_ring("robe_hem_gold", (0, 0.0, 0.055), 0.254, 0.016, segs=18, rot=(0, 0, 0), mat=m_gold)
+    # Emerald-Mint Front Liturgical Stole cleanly flaring along outer robe contour below belt
+    add_box("stole_front", (0.122, 0.024, 0.230), (0, -0.218, 0.195), rot=(-0.17, 0, 0), bevel=0.007, mat=m_mint)
+    add_box("stole_cross_v", (0.024, 0.014, 0.088), (0, -0.236, 0.185), rot=(-0.17, 0, 0), bevel=0.003, mat=m_gold)
+    add_box("stole_cross_h", (0.064, 0.014, 0.022), (0, -0.233, 0.200), rot=(-0.17, 0, 0), bevel=0.003, mat=m_gold)
+    # Golden sash belt & glowing emerald clasp (cleanly clear of robe_body)
     add_loft("sash", [
-        ring_ellipse((0, 0.0, 0.295), 0.208, 0.190, n=16),
-        ring_ellipse((0, 0.0, 0.340), 0.208, 0.190, n=16),
+        ring_ellipse((0, 0.0, 0.295), 0.218, 0.202, n=18),
+        ring_ellipse((0, 0.0, 0.342), 0.218, 0.202, n=18),
     ], mat=m_gold)
-    add_crystal("sash_gem", (0, -0.202, 0.318), scale=(0.032, 0.018, 0.042), mat=m_vital)
+    add_crystal("sash_gem", (0, -0.214, 0.318), scale=(0.030, 0.016, 0.040), mat=m_vital)
 
-    # Soft Emerald-Mint & Ivory Shoulder Capelet
+    # Soft Emerald-Mint Shoulder Capelet with clean outer clearance above robe_body
     add_loft("capelet", [
-        ring_ellipse((0, 0.01, 0.39), 0.245, 0.215, n=18),
-        ring_ellipse((0, 0.0,  0.49), 0.180, 0.165, n=18),
-        ring_ellipse((0, 0.0,  0.52), 0.145, 0.138, n=18),
+        ring_ellipse((0, 0.0, 0.375), 0.218, 0.200, n=18),
+        ring_ellipse((0, 0.0, 0.450), 0.198, 0.182, n=18),
+        ring_ellipse((0, 0.0, 0.515), 0.172, 0.160, n=18),
     ], mat=m_mint)
-    add_crystal("clasp_gem", (0, -0.188, 0.455), scale=(0.030, 0.018, 0.040), mat=m_gold)
+    add_crystal("clasp_gem", (0, -0.194, 0.450), scale=(0.028, 0.016, 0.038), mat=m_gold)
 
     # =========================================================================
     # 2. CHIBI ARMS, GOLDEN WINGED HEALING STAFF & TOME OF VITALITY
     # =========================================================================
-    # Right Arm (-X): Gripping ornate Golden Winged Healing Staff solidly!
+    # Right Arm (-X): Emerging cleanly from beneath capelet and gripping Healing Staff
     r_hand = Vector((-0.275, -0.145, 0.375))
-    add_tube("arm_R", [(-0.180, 0.0, 0.46), (-0.245, -0.065, 0.41), (-0.268, -0.125, 0.38)], [0.064, 0.062, 0.066], mat=m_ivory, n=12)
+    add_tube("arm_R", [(-0.198, 0.0, 0.425), (-0.250, -0.068, 0.400), (-0.268, -0.125, 0.380)], [0.056, 0.058, 0.064], mat=m_ivory, n=12)
     add_sphere("hand_R", r=0.052, loc=r_hand, mat=m_skin)
 
     # Golden Winged Healing Staff planted on the ground (Z=0) passing right through r_hand!
@@ -247,7 +247,7 @@ def build_cleric():
 
     # Left Arm (+X): Cradling Gilded Ivory Tome of Vitality!
     l_hand = Vector((0.265, -0.165, 0.395))
-    add_tube("arm_L", [(0.180, 0.0, 0.46), (0.240, -0.075, 0.42), (0.258, -0.145, 0.40)], [0.064, 0.062, 0.066], mat=m_ivory, n=12)
+    add_tube("arm_L", [(0.198, 0.0, 0.425), (0.245, -0.078, 0.410), (0.258, -0.145, 0.398)], [0.056, 0.058, 0.064], mat=m_ivory, n=12)
     add_sphere("hand_L", r=0.052, loc=l_hand, mat=m_skin)
     # Gilded Book of Vitality resting securely in left hand
     book_c = l_hand + Vector((0.02, -0.04, 0.05))
@@ -275,21 +275,21 @@ def build_cleric():
     add_sphere("hair_cap", r=0.232, loc=(0, 0.020, 0.735), scale=(1.04, 1.00, 0.88), segs=20, rings=14, mat=m_hair)
     for sx in (-1, 1):
         add_tube(f"bob_lock_{sx}", [(sx * 0.195, -0.04, 0.74), (sx * 0.205, -0.06, 0.61), (sx * 0.175, -0.07, 0.52)], [0.056, 0.052, 0.036], mat=m_hair, n=10)
-    # Soft parted bangs
-    for bx, bz in ((-0.10, 0.81), (-0.03, 0.825), (0.05, 0.82), (0.11, 0.805)):
-        add_sphere(f"bang_{bx}", r=0.052, loc=(bx, -0.188, bz), scale=(1.15, 0.78, 0.85), mat=m_hair)
+    # Soft parted bangs nestled cleanly below the golden circlet
+    for bx, bz in ((-0.10, 0.788), (-0.03, 0.800), (0.05, 0.798), (0.11, 0.786)):
+        add_sphere(f"bang_{bx}", r=0.048, loc=(bx, -0.188, bz), scale=(1.12, 0.75, 0.80), mat=m_hair)
 
-    # Ceremonial Ivory-and-Gold Healer Veil draped softly over crown & back (+Y)
-    add_ring("veil_band", (0, 0.01, 0.845), 0.234, 0.022, segs=18, rot=(0.15, 0, 0), mat=m_gold)
-    add_crystal("veil_gem", (0, -0.232, 0.855), scale=(0.030, 0.018, 0.044), mat=m_vital)
+    # Ceremonial Ivory-and-Gold Healer Veil resting cleanly atop crown & draped behind head (+Y)
+    add_ring("veil_band", (0, 0.015, 0.878), 0.214, 0.019, segs=18, rot=(0.10, 0, 0), mat=m_gold)
+    add_crystal("veil_gem", (0, -0.208, 0.862), scale=(0.028, 0.016, 0.042), mat=m_vital)
     add_loft("veil_drape", [
-        ring_ellipse((0, 0.08, 0.85), 0.22, 0.19, n=14),
-        ring_ellipse((0, 0.19, 0.64), 0.26, 0.12, n=14),
-        ring_ellipse((0, 0.25, 0.42), 0.29, 0.08, n=14),
+        ring_ellipse((0, 0.15, 0.85), 0.20, 0.09, n=14),
+        ring_ellipse((0, 0.22, 0.64), 0.24, 0.08, n=14),
+        ring_ellipse((0, 0.27, 0.42), 0.27, 0.07, n=14),
     ], mat=m_ivory)
 
-    # Radiant Floating Golden Vital Halo behind head (+Y)
-    add_ring("vital_halo", (0, 0.17, 0.86), 0.275, 0.016, segs=20, rot=(math.pi * 0.5, 0, 0), mat=m_gold)
+    # Radiant Floating Golden Vital Halo cleanly behind head (+Y)
+    add_ring("vital_halo", (0, 0.21, 0.86), 0.275, 0.016, segs=22, rot=(math.pi * 0.5, 0, 0), mat=m_gold)
 
     # =========================================================================
     # 4. NORMALIZE TO 1.05 HEIGHT, GROUND AT Z=0 & EXPORT COMPACT .GLB
@@ -326,6 +326,9 @@ def build_cleric():
     )
     tri_count = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
     print(f"[CLERIC CHIBI GLB] {os.path.basename(OUT_GLB)} ({os.path.getsize(OUT_GLB):,} bytes, {tri_count:,} tris)")
+
+    if os.environ.get("SKIP_PREVIEW"):
+        return
 
     # =========================================================================
     # 5. RENDER MULTI-ANGLE EEVEE PREVIEWS

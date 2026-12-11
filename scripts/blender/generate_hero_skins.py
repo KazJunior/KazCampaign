@@ -417,36 +417,67 @@ def get_hero_anchors():
     mx = Vector((-1e9, -1e9, -1e9))
     head_top = None
     head_center = None
+    torso_back_y = 0.16
+    has_existing_halo = False
+    halo_center = None
+
+    head_keywords = (
+        "head", "chelm", "helm", "hair", "hood", "hat", "what_", "veil_band",
+        "crown", "turban", "bandana", "cap", "beret", "feather_cr",
+    )
+    weapon_keywords = ("staff", "sword", "blade", "lance", "spear", "scythe", "bow", "cannon", "gun", "rifle", "wand", "tome", "shield")
 
     for o in meshes:
-        for c in o.bound_box:
-            w = o.matrix_world @ Vector(c)
+        oname = o.name.lower().split(".")[0]
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        for w in pts:
             mn.x, mn.y, mn.z = min(mn.x, w.x), min(mn.y, w.y), min(mn.z, w.z)
             mx.x, mx.y, mx.z = max(mx.x, w.x), max(mx.y, w.y), max(mx.z, w.z)
-        if o.name.lower().split(".")[0] in ("head", "chelm", "helm_dome"):
-            pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+
+        if "halo" in oname:
+            has_existing_halo = True
+            halo_center = sum(pts, Vector()) / len(pts)
+
+        is_weapon = any(wk in oname for wk in weapon_keywords)
+        if not is_weapon and any(hk in oname for hk in head_keywords) and "halo" not in oname and "drape" not in oname:
             hz_max = max(p.z for p in pts)
             hc = sum(pts, Vector()) / len(pts)
             if head_top is None or hz_max > head_top:
                 head_top = hz_max
+            if oname in ("head", "chelm", "helm_dome", "head_base"):
                 head_center = hc
 
     h = max(0.5, mx.z - mn.z)
     if head_top is None:
-        head_top = mn.z + h * 0.90
+        head_top = mn.z + h * 0.92
     if head_center is None:
-        head_center = Vector((0.0, 0.0, mn.z + h * 0.72))
+        head_center = Vector((0.0, 0.0, mn.z + h * 0.70))
+
+    # Measure true back surface depth across torso/veil/cape region (ignoring wide weapons)
+    for o in meshes:
+        oname = o.name.lower().split(".")[0]
+        if any(wk in oname for wk in weapon_keywords):
+            continue
+        pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        oz_min = min(p.z for p in pts)
+        oz_max = max(p.z for p in pts)
+        if oz_max > mn.z + h * 0.28 and oz_min < mn.z + h * 0.78:
+            oy_max = max(p.y for p in pts)
+            if oy_max < 0.34:
+                torso_back_y = max(torso_back_y, oy_max)
 
     return {
         "min": mn,
         "max": mx,
         "h": h,
-        "head_top": min(head_top, mx.z - 0.02),
+        "head_top": min(head_top, mx.z + 0.01),
         "head_z": head_center.z,
         "shoulder_z": mn.z + h * 0.50,
         "waist_z": mn.z + h * 0.33,
-        "back_y": min(mx.y * 0.62, 0.24),
+        "back_y": min(max(torso_back_y, 0.18), 0.30),
         "shoulder_x": min((mx.x - mn.x) * 0.30, 0.24),
+        "has_existing_halo": has_existing_halo,
+        "halo_center": halo_center,
     }
 
 
@@ -497,13 +528,33 @@ def add_skin_accessories(features, anchors, m_cloth, m_armor, m_trim, m_glow, m_
             add_box("sk_cape_clasp", (0.16, 0.04, 0.035), (0, by + 0.01, sz + 0.04), bevel=0.008, mat=m_trim)
 
         elif feat == "laurel_halo":
-            add_torus("sk_halo", 0.15, 0.016, loc=(0, 0.0, ht + 0.09), mat=m_trim)
+            halo_z = ht + 0.11
+            if anchors.get("has_existing_halo"):
+                # Elevate cleanly above existing vertical halo so rings never intersect
+                halo_z = max(halo_z, anchors["max"].z + 0.05)
+            add_torus("sk_halo", 0.145, 0.015, loc=(0, 0.0, halo_z), mat=m_trim)
             for k in range(6):
                 a = k * math.pi / 3.0
                 add_crystal(
                     f"sk_halo_pip_{k}",
-                    loc=(math.cos(a) * 0.15, math.sin(a) * 0.15, ht + 0.10),
-                    scale=(0.016, 0.016, 0.026), mat=m_glow
+                    loc=(math.cos(a) * 0.145, math.sin(a) * 0.145, halo_z + 0.012),
+                    scale=(0.015, 0.015, 0.024), mat=m_glow
+                )
+
+        elif feat == "sun_rays_halo":
+            # Radial dawn rays framing an existing vertical back halo without intersecting it
+            hc = anchors.get("halo_center") or Vector((0.0, by + 0.02, anchors["head_z"] + 0.12))
+            ray_y = max(hc.y + 0.015, by + 0.02)
+            for k in range(7):
+                a = math.pi * 0.12 + k * (math.pi * 0.76 / 6.0)
+                rx = math.cos(a) * 0.295
+                rz = math.sin(a) * 0.295
+                add_crystal(
+                    f"sk_sun_ray_{k}",
+                    loc=(rx, ray_y, hc.z + rz),
+                    scale=(0.018, 0.012, 0.052),
+                    rot=(0.0, math.pi * 0.5 - a, 0.0),
+                    mat=m_glow if k % 2 == 0 else m_trim,
                 )
 
         elif feat == "crown":
@@ -585,20 +636,21 @@ def add_skin_accessories(features, anchors, m_cloth, m_armor, m_trim, m_glow, m_
                 )
 
         elif feat == "angel_wings":
+            wing_y = by + 0.035
             for sx in (-1, 1):
                 for tier, (dz, length, w) in enumerate([
-                    (0.06, 0.28, 0.070),
-                    (-0.01, 0.23, 0.056),
-                    (-0.08, 0.17, 0.044),
+                    (0.07, 0.28, 0.068),
+                    (0.00, 0.23, 0.054),
+                    (-0.07, 0.17, 0.042),
                 ]):
                     add_ribbon(
                         f"sk_wing_{sx}_{tier}",
                         [
-                            (sx * 0.08, by + 0.02, sz + dz),
-                            (sx * (0.08 + length * 0.55), by + 0.08, sz + dz + 0.05),
-                            (sx * (0.08 + length), by + 0.12, sz + dz + 0.02),
+                            (sx * 0.09, wing_y, sz + dz),
+                            (sx * (0.10 + length * 0.55), wing_y + 0.065, sz + dz + 0.05),
+                            (sx * (0.10 + length), wing_y + 0.105, sz + dz + 0.02),
                         ],
-                        [w * 0.6, w, w * 0.25], 0.018, mat=m_glow if tier == 0 else m_trim
+                        [w * 0.6, w, w * 0.25], 0.016, mat=m_glow if tier == 0 else m_trim
                     )
 
         elif feat == "dragon_wings":
@@ -664,31 +716,48 @@ def add_skin_accessories(features, anchors, m_cloth, m_armor, m_trim, m_glow, m_
                 )
 
         elif feat == "orbit_shards":
-            for k in range(3):
-                a = k * 2.0 * math.pi / 3.0 + 0.4
+            # Graceful rear-flanking crystal arc (never obscures face or clips front weapons)
+            shard_positions = [
+                (-0.37, by + 0.04, sz + 0.12),
+                ( 0.37, by + 0.04, sz + 0.14),
+                ( 0.00, by + 0.15, sz + 0.28),
+            ]
+            for k, (px, py, pz) in enumerate(shard_positions):
                 add_crystal(
                     f"sk_shard_{k}",
-                    loc=(math.cos(a) * 0.30, math.sin(a) * 0.26, sz + 0.02 + (k - 1) * 0.05),
-                    scale=(0.028, 0.028, 0.058), rot=(0.2, 0.15 * k, a), mat=m_glow if k % 2 == 0 else m_glow2
+                    loc=(px, py, pz),
+                    scale=(0.026, 0.026, 0.054),
+                    rot=(0.15, (k - 1) * 0.22, k * 0.8),
+                    mat=m_glow if k % 2 == 0 else m_glow2
                 )
 
         elif feat == "orbit_orbs":
-            for k in range(3):
-                a = k * 2.0 * math.pi / 3.0 + 0.2
+            # Rear-flanking orb trio framing the hero silhouette cleanly
+            orb_positions = [
+                (-0.37, by + 0.03, sz + 0.12),
+                ( 0.37, by + 0.03, sz + 0.14),
+                ( 0.00, by + 0.14, sz + 0.26),
+            ]
+            for k, (px, py, pz) in enumerate(orb_positions):
                 add_sphere(
-                    f"sk_orb_{k}", r=0.036,
-                    loc=(math.cos(a) * 0.30, math.sin(a) * 0.26, sz + 0.04 + (k % 2) * 0.06),
+                    f"sk_orb_{k}", r=0.034,
+                    loc=(px, py, pz),
                     segs=12, rings=8, mat=m_glow if k % 2 == 0 else m_glow2
                 )
 
         elif feat == "orbit_elements":
             el_cols = [0xEF4444, 0x38BDF8, 0xFACC15, 0x22C55E]
-            for k, col in enumerate(el_cols):
-                a = k * math.pi * 0.5 + math.pi * 0.25
+            elem_positions = [
+                (-0.39, by + 0.01, sz + 0.06),
+                (-0.26, by + 0.12, sz + 0.26),
+                ( 0.26, by + 0.12, sz + 0.26),
+                ( 0.39, by + 0.01, sz + 0.06),
+            ]
+            for k, (col, (px, py, pz)) in enumerate(zip(el_cols, elem_positions)):
                 m_el = make_mat(f"sk_el_{k}", col, roughness=0.14, emission_hex=col, emission_strength=2.2)
                 add_sphere(
-                    f"sk_el_orb_{k}", r=0.040,
-                    loc=(math.cos(a) * 0.32, math.sin(a) * 0.28, sz + 0.05),
+                    f"sk_el_orb_{k}", r=0.038,
+                    loc=(px, py, pz),
                     segs=12, rings=8, mat=m_el
                 )
 
@@ -782,9 +851,9 @@ SKINS = [
 
     # 4. CURANDEIRO
     # Aurora: batina marfim creme + estola dourado-âmbar + ouro + sapatos couro claro + cajado dourado
-    {"id": "curandeiro_aurora",   "base": "cleric",  "cloth_main": 0xFFFBEB, "cloth_sub": 0xD97706, "armor": 0xF59E0B, "trim": 0xF59E0B, "leather": 0x854D27, "weapon": 0xFBBF24, "weapon_accent": 0xFEF3C7, "glow": 0xFDE047, "features": ["laurel_halo", "orbit_shards"]},
+    {"id": "curandeiro_aurora",   "base": "cleric",  "cloth_main": 0xFFFBEB, "cloth_sub": 0xD97706, "armor": 0xF59E0B, "trim": 0xF59E0B, "leather": 0x854D27, "weapon": 0xFBBF24, "weapon_accent": 0xFEF3C7, "glow": 0xFDE047, "features": ["sun_rays_halo", "orbit_shards"]},
     # Celeste: batina branca pura + estola azul celeste + prata/ouro branco + cajado de prata e safira
-    {"id": "curandeiro_celeste",  "base": "cleric",  "cloth_main": 0xF8FAFC, "cloth_sub": 0x0284C7, "armor": 0xCBD5E1, "trim": 0xE2E8F0, "leather": 0x475569, "weapon": 0x7DD3FC, "weapon_accent": 0x0369A1, "glow": 0x38BDF8, "hair": 0xE0F2FE, "features": ["angel_wings", "laurel_halo"]},
+    {"id": "curandeiro_celeste",  "base": "cleric",  "cloth_main": 0xF8FAFC, "cloth_sub": 0x0284C7, "armor": 0xCBD5E1, "trim": 0xE2E8F0, "leather": 0x475569, "weapon": 0x7DD3FC, "weapon_accent": 0x0369A1, "glow": 0x38BDF8, "hair": 0xE0F2FE, "features": ["angel_wings", "ground_aura"]},
 
     # 5. ASSASSINO
     # Fantasma: traje azul-petróleo escuro + faixas ciano-gelo + adagas de prata espectral + couro carvão

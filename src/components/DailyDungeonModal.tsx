@@ -132,8 +132,8 @@ export const DailyDungeonModal: React.FC<DailyDungeonModalProps> = ({
               </div>
             </div>
 
-            {/* Caixa com o valor em Ouro */}
-            <div className="bg-[#10131C] border border-[#D4AD65]/40 rounded-xl px-5 py-3 text-center shrink-0 shadow-md">
+            {/* Caixa com o valor em Ouro + Ovo Garantido */}
+            <div className="bg-[#10131C] border border-[#D4AD65]/40 rounded-xl px-5 py-3 text-center shrink-0 shadow-md space-y-0.5">
               <div className="text-[10px] uppercase font-bold text-[#A7B0C4] tracking-wider">
                 Recompensa
               </div>
@@ -141,7 +141,7 @@ export const DailyDungeonModal: React.FC<DailyDungeonModalProps> = ({
                 <Coins size={22} className="text-[#FFD700]" />
                 <span>+20.000</span>
               </div>
-              <div className="text-[10px] font-bold text-[#A7B0C4]">Ouro para sua Conta</div>
+              <div className="text-[10px] font-bold text-[#A7B0C4]">Ouro + 1 Ovo (100%)</div>
             </div>
           </div>
         </div>

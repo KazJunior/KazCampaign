@@ -251,8 +251,8 @@ def sculpt_xama():
         ring_ellipse((0, 0, 0.360), 0.198, 0.180, 18),
         ring_ellipse((0, 0, 0.505), 0.165, 0.150, 18),
     ], mat=m_wood)
-    add_ring("robe_hem", (0, 0, 0.055), 0.250, 0.018, segs=18, rot=(0, 0, 0), mat=m_teal)
-    add_box("stole", (0.125, 0.032, 0.35), (0, -0.205, 0.24), rot=(0.14, 0, 0), bevel=0.008, mat=m_teal)
+    add_ring("robe_hem", (0, 0, 0.055), 0.252, 0.018, segs=18, rot=(0, 0, 0), mat=m_teal)
+    add_box("stole", (0.122, 0.024, 0.245), (0, -0.216, 0.205), rot=(-0.17, 0, 0), bevel=0.007, mat=m_teal)
     # Bone Necklace Beads around collar
     for k in range(7):
         a = -math.pi * 0.80 + k * (math.pi * 0.60 / 6)

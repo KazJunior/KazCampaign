@@ -618,9 +618,9 @@ export const PetModal: React.FC<PetModalProps> = ({
                     Você não possui ovos no momento. Derrote monstros nas fases para encontrar novos ovos!
                   </p>
                   <div className="text-xs text-[#A7B0C4] bg-[#10131C] max-w-sm mx-auto p-3 rounded-xl border border-[#343B50]/60 space-y-1 text-left">
-                    <p className="font-bold text-[#F3F4F8]">• Monstros comuns: 1% de chance de ovo</p>
-                    <p className="font-bold text-[#60A5FA]">• Monstros Mini-Chefes: 25% de chance de ovo</p>
-                    <p className="font-bold text-[#D4AD65]">• Monstros Chefes: 100% de chance de ovo!</p>
+                    <p className="font-bold text-[#F3F4F8]">• Monstros normais: 2% de chance por abate</p>
+                    <p className="font-bold text-[#60A5FA]">• Mini-Chefes e Chefes: 100% de chance de ovo!</p>
+                    <p className="font-bold text-[#D4AD65]">• Desafio Diário: 100% de chance de ovo!</p>
                   </div>
                 </div>
               ) : (

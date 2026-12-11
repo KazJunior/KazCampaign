@@ -39,19 +39,23 @@ def _chibi_robe_base(m_robe, m_trim, m_stole, m_belt, m_buckle, m_shoe, m_mantle
         ring_ellipse((0, 0, 0.360), 0.196, 0.178, 18),
         ring_ellipse((0, 0, 0.505), 0.162, 0.148, 18),
     ], mat=m_robe)
-    add_ring("robe_hem", (0, 0, 0.055), 0.250, 0.016, segs=18, rot=(0, 0, 0), mat=m_trim)
-    add_box("stole", (0.12, 0.030, 0.35), (0, -0.204, 0.24), rot=(0.14, 0, 0), bevel=0.008, mat=m_stole)
-    add_loft("belt", [ring_ellipse((0, 0, 0.285), 0.208, 0.190, 16), ring_ellipse((0, 0, 0.335), 0.208, 0.190, 16)], mat=m_belt)
-    add_box("buckle", (0.088, 0.040, 0.064), (0, -0.195, 0.310), bevel=0.010, mat=m_buckle)
-    add_loft("mantle", [ring_ellipse((0, 0.01, 0.39), 0.242, 0.215, 18), ring_ellipse((0, 0, 0.49), 0.180, 0.165, 18), ring_ellipse((0, 0, 0.52), 0.146, 0.138, 18)], mat=m_mantle)
+    add_ring("robe_hem", (0, 0, 0.055), 0.252, 0.016, segs=18, rot=(0, 0, 0), mat=m_trim)
+    add_box("stole", (0.120, 0.024, 0.225), (0, -0.216, 0.192), rot=(-0.17, 0, 0), bevel=0.007, mat=m_stole)
+    add_loft("belt", [ring_ellipse((0, 0, 0.285), 0.216, 0.200, 18), ring_ellipse((0, 0, 0.335), 0.216, 0.200, 18)], mat=m_belt)
+    add_box("buckle", (0.088, 0.036, 0.062), (0, -0.206, 0.310), bevel=0.010, mat=m_buckle)
+    add_loft("mantle", [
+        ring_ellipse((0, 0.0, 0.375), 0.216, 0.198, 18),
+        ring_ellipse((0, 0.0, 0.450), 0.196, 0.180, 18),
+        ring_ellipse((0, 0.0, 0.515), 0.172, 0.160, 18),
+    ], mat=m_mantle)
 
 
 def _caster_arms(m_sleeve, m_hand):
     r_hand = Vector((-0.278, -0.145, 0.375))
     l_hand = Vector(( 0.275, -0.170, 0.415))
-    add_tube("arm_R", [(-0.182, 0, 0.46), (-0.248, -0.068, 0.41), (-0.270, -0.125, 0.38)], [0.064, 0.062, 0.066], mat=m_sleeve, n=12)
+    add_tube("arm_R", [(-0.198, 0, 0.425), (-0.250, -0.068, 0.400), (-0.270, -0.125, 0.380)], [0.055, 0.058, 0.064], mat=m_sleeve, n=12)
     add_sphere("hand_R", r=0.052, loc=r_hand, mat=m_hand)
-    add_tube("arm_L", [( 0.182, 0, 0.46), ( 0.245, -0.080, 0.43), ( 0.268, -0.150, 0.418)], [0.064, 0.062, 0.066], mat=m_sleeve, n=12)
+    add_tube("arm_L", [( 0.198, 0, 0.425), ( 0.248, -0.080, 0.418), ( 0.268, -0.150, 0.415)], [0.055, 0.058, 0.064], mat=m_sleeve, n=12)
     add_sphere("hand_L", r=0.052, loc=l_hand, mat=m_hand)
     return r_hand, l_hand
 

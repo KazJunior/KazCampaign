@@ -302,15 +302,19 @@ def sculpt_cartomante():
         ring_ellipse((0, 0, 0.505), 0.158, 0.146, 18),
     ], mat=m_violet)
     add_ring("gown_hem", (0, 0, 0.055), 0.258, 0.016, segs=18, rot=(0, 0, 0), mat=m_gold)
-    add_loft("belt", [ring_ellipse((0, 0, 0.285), 0.204, 0.186, 16), ring_ellipse((0, 0, 0.330), 0.204, 0.186, 16)], mat=m_gold)
-    add_loft("mantle", [ring_ellipse((0, 0.01, 0.39), 0.238, 0.212, 18), ring_ellipse((0, 0, 0.49), 0.178, 0.162, 18), ring_ellipse((0, 0, 0.52), 0.145, 0.136, 18)], mat=m_mid)
+    add_loft("belt", [ring_ellipse((0, 0, 0.285), 0.212, 0.196, 18), ring_ellipse((0, 0, 0.330), 0.212, 0.196, 18)], mat=m_gold)
+    add_loft("mantle", [
+        ring_ellipse((0, 0.0, 0.375), 0.214, 0.196, 18),
+        ring_ellipse((0, 0.0, 0.450), 0.194, 0.178, 18),
+        ring_ellipse((0, 0.0, 0.515), 0.170, 0.158, 18),
+    ], mat=m_mid)
 
     # Graceful Open Hands conducting a Floating Arc of 5 Glowing Tarot Cards cleanly in front!
     r_hand = Vector((-0.26, -0.18, 0.41))
     l_hand = Vector(( 0.26, -0.18, 0.41))
-    add_tube("arm_R", [(-0.18, 0, 0.46), (-0.24, -0.09, 0.43), (-0.26, -0.16, 0.41)], [0.060, 0.058, 0.062], mat=m_violet, n=12)
+    add_tube("arm_R", [(-0.196, 0, 0.425), (-0.242, -0.09, 0.418), (-0.26, -0.16, 0.41)], [0.054, 0.056, 0.060], mat=m_violet, n=12)
     add_sphere("hand_R", r=0.050, loc=r_hand, mat=m_skin)
-    add_tube("arm_L", [( 0.18, 0, 0.46), ( 0.24, -0.09, 0.43), ( 0.26, -0.16, 0.41)], [0.060, 0.058, 0.062], mat=m_violet, n=12)
+    add_tube("arm_L", [( 0.196, 0, 0.425), ( 0.242, -0.09, 0.418), ( 0.26, -0.16, 0.41)], [0.054, 0.056, 0.060], mat=m_violet, n=12)
     add_sphere("hand_L", r=0.050, loc=l_hand, mat=m_skin)
 
     for k in range(5):
@@ -370,16 +374,20 @@ def sculpt_invocador():
         ring_ellipse((0, 0, 0.505), 0.162, 0.148, 18),
     ], mat=m_emr)
     add_ring("robe_hem", (0, 0, 0.055), 0.250, 0.016, segs=18, rot=(0, 0, 0), mat=m_gold)
-    add_loft("belt", [ring_ellipse((0, 0, 0.285), 0.208, 0.190, 16), ring_ellipse((0, 0, 0.335), 0.208, 0.190, 16)], mat=m_slate)
-    add_box("buckle", (0.088, 0.040, 0.064), (0, -0.195, 0.310), bevel=0.010, mat=m_gold)
-    add_loft("mantle", [ring_ellipse((0, 0.01, 0.39), 0.242, 0.215, 18), ring_ellipse((0, 0, 0.49), 0.180, 0.165, 18), ring_ellipse((0, 0, 0.52), 0.146, 0.138, 18)], mat=m_slate)
+    add_loft("belt", [ring_ellipse((0, 0, 0.285), 0.216, 0.200, 18), ring_ellipse((0, 0, 0.335), 0.216, 0.200, 18)], mat=m_slate)
+    add_box("buckle", (0.088, 0.036, 0.062), (0, -0.206, 0.310), bevel=0.010, mat=m_gold)
+    add_loft("mantle", [
+        ring_ellipse((0, 0.0, 0.375), 0.216, 0.198, 18),
+        ring_ellipse((0, 0.0, 0.450), 0.196, 0.180, 18),
+        ring_ellipse((0, 0.0, 0.515), 0.172, 0.160, 18),
+    ], mat=m_slate)
 
     # Arms + Summoning Staff + Gilded Grimoire
     r_hand = Vector((-0.278, -0.145, 0.375))
     l_hand = Vector(( 0.268, -0.165, 0.400))
-    add_tube("arm_R", [(-0.182, 0, 0.46), (-0.248, -0.068, 0.41), (-0.270, -0.125, 0.38)], [0.064, 0.062, 0.066], mat=m_emr, n=12)
+    add_tube("arm_R", [(-0.198, 0, 0.425), (-0.250, -0.068, 0.400), (-0.270, -0.125, 0.380)], [0.055, 0.058, 0.064], mat=m_emr, n=12)
     add_sphere("hand_R", r=0.052, loc=r_hand, mat=m_skin)
-    add_tube("arm_L", [( 0.182, 0, 0.46), ( 0.242, -0.075, 0.42), ( 0.260, -0.145, 0.40)], [0.064, 0.062, 0.066], mat=m_emr, n=12)
+    add_tube("arm_L", [( 0.198, 0, 0.425), ( 0.245, -0.075, 0.412), ( 0.260, -0.145, 0.400)], [0.055, 0.058, 0.064], mat=m_emr, n=12)
     add_sphere("hand_L", r=0.052, loc=l_hand, mat=m_skin)
 
     add_tube("sum_staff", [(-0.290, -0.148, 0.005), (-0.278, -0.145, 0.375), (-0.290, -0.148, 0.94)], [0.024, 0.024, 0.026], mat=m_slate, n=10)

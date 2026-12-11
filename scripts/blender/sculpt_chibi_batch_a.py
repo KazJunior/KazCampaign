@@ -182,7 +182,7 @@ def sculpt_paladin():
         ring_ellipse((0, 0, 0.47), 0.232, 0.205, 16),
         ring_ellipse((0, 0, 0.53), 0.175, 0.160, 16),
     ], mat=m_ivory)
-    add_box("tabard", (0.14, 0.032, 0.24), (0, -0.205, 0.23), rot=(0.08, 0, 0), bevel=0.008, mat=m_ivory)
+    add_box("tabard", (0.138, 0.026, 0.185), (0, -0.208, 0.175), rot=(-0.08, 0, 0), bevel=0.007, mat=m_ivory)
     add_box("cross_v", (0.026, 0.020, 0.11), (0, -0.225, 0.39), bevel=0.004, mat=m_gold)
     add_box("cross_h", (0.080, 0.020, 0.026), (0, -0.225, 0.41), bevel=0.004, mat=m_gold)
     add_loft("belt", [ring_ellipse((0, 0, 0.262), 0.226, 0.206, 16), ring_ellipse((0, 0, 0.318), 0.226, 0.206, 16)], mat=m_gold)

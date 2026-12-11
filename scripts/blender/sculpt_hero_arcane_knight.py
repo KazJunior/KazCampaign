@@ -226,7 +226,7 @@ def build_arcane_knight():
         ring_ellipse((0, 0.0, 0.312), 0.214, 0.194, n=16),
     ], mat=m_navy)
     add_box("buckle", (0.088, 0.042, 0.068), (0, -0.195, 0.286), bevel=0.012, mat=m_gold)
-    add_box("tabard_front", (0.135, 0.032, 0.17), (0, -0.192, 0.18), rot=(0.10, 0, 0), bevel=0.008, mat=m_teal)
+    add_box("tabard_front", (0.135, 0.026, 0.175), (0, -0.198, 0.175), rot=(-0.08, 0, 0), bevel=0.007, mat=m_teal)
     # Side hip tassets
     for sx in (-1, 1):
         add_box(f"tasset_{sx}", (0.085, 0.145, 0.13), (sx * 0.205, 0.0, 0.22), rot=(0, sx * -0.22, 0), bevel=0.014, mat=m_silver)
@@ -364,6 +364,9 @@ def build_arcane_knight():
     )
     tri_count = sum(len(p.vertices) - 2 for o in meshes for p in o.data.polygons)
     print(f"[ARCANE KNIGHT CHIBI GLB] {os.path.basename(OUT_GLB)} ({os.path.getsize(OUT_GLB):,} bytes, {tri_count:,} tris)")
+
+    if os.environ.get("SKIP_PREVIEW"):
+        return
 
     # =========================================================================
     # 6. RENDER MULTI-ANGLE EEVEE PREVIEWS

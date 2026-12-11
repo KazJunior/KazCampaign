@@ -53,27 +53,27 @@ def build_mage():
         ring_ellipse((0, 0.0, 0.360), 0.198, 0.180, n=18),
         ring_ellipse((0, 0.0, 0.505), 0.162, 0.150, n=18),
     ], mat=m_crimson)
-    # Flame-gold hem trim & front charcoal ceremonial panel
-    add_ring("robe_hem", (0, 0.0, 0.055), 0.252, 0.018, segs=18, rot=(0, 0, 0), mat=m_gold)
-    add_box("front_panel", (0.12, 0.032, 0.35), (0, -0.205, 0.24), rot=(0.14, 0, 0), bevel=0.008, mat=m_charcoal)
-    add_crystal("panel_ember", (0, -0.222, 0.20), scale=(0.028, 0.016, 0.048), mat=m_fire)
+    # Flame-gold hem trim & front charcoal ceremonial panel cleanly flaring below belt
+    add_ring("robe_hem", (0, 0.0, 0.055), 0.254, 0.018, segs=18, rot=(0, 0, 0), mat=m_gold)
+    add_box("front_panel", (0.120, 0.024, 0.230), (0, -0.218, 0.195), rot=(-0.17, 0, 0), bevel=0.007, mat=m_charcoal)
+    add_crystal("panel_ember", (0, -0.235, 0.195), scale=(0.026, 0.014, 0.046), rot=(-0.17, 0, 0), mat=m_fire)
 
-    # Belt, gold buckle & charcoal shoulder mantle
+    # Belt, gold buckle & charcoal shoulder mantle (clean clearance above robe_body)
     add_loft("belt", [
-        ring_ellipse((0, 0.0, 0.285), 0.210, 0.192, n=16),
-        ring_ellipse((0, 0.0, 0.335), 0.210, 0.192, n=16),
+        ring_ellipse((0, 0.0, 0.285), 0.218, 0.202, n=18),
+        ring_ellipse((0, 0.0, 0.335), 0.218, 0.202, n=18),
     ], mat=m_charcoal)
-    add_box("buckle", (0.092, 0.042, 0.068), (0, -0.196, 0.310), bevel=0.012, mat=m_gold)
+    add_box("buckle", (0.090, 0.036, 0.064), (0, -0.208, 0.310), bevel=0.010, mat=m_gold)
     add_loft("mantle", [
-        ring_ellipse((0, 0.01, 0.39), 0.245, 0.218, n=18),
-        ring_ellipse((0, 0.0,  0.49), 0.182, 0.168, n=18),
-        ring_ellipse((0, 0.0,  0.52), 0.148, 0.140, n=18),
+        ring_ellipse((0, 0.0, 0.375), 0.218, 0.200, n=18),
+        ring_ellipse((0, 0.0, 0.450), 0.198, 0.182, n=18),
+        ring_ellipse((0, 0.0, 0.515), 0.174, 0.162, n=18),
     ], mat=m_charcoal)
-    add_crystal("mantle_clasp", (0, -0.190, 0.455), scale=(0.030, 0.018, 0.042), mat=m_gold)
+    add_crystal("mantle_clasp", (0, -0.194, 0.450), scale=(0.028, 0.016, 0.040), mat=m_gold)
 
     # 2. CHIBI ARMS, PYROMANCER STAFF & CONJURED FIREBALL
     r_hand = Vector((-0.280, -0.145, 0.375))
-    add_tube("arm_R", [(-0.185, 0.0, 0.46), (-0.250, -0.065, 0.41), (-0.272, -0.125, 0.38)], [0.066, 0.064, 0.068], mat=m_crimson, n=12)
+    add_tube("arm_R", [(-0.200, 0.0, 0.425), (-0.252, -0.068, 0.400), (-0.272, -0.125, 0.380)], [0.056, 0.058, 0.066], mat=m_crimson, n=12)
     add_sphere("hand_R", r=0.054, loc=r_hand, mat=m_skin)
 
     # Gnarled Pyromancer Staff grounded at Z=0 passing through r_hand
@@ -85,7 +85,7 @@ def build_mage():
 
     # Left Arm (+X): Raised palm conjuring a blazing Fireball!
     l_hand = Vector((0.275, -0.170, 0.415))
-    add_tube("arm_L", [(0.185, 0.0, 0.46), (0.245, -0.080, 0.43), (0.268, -0.150, 0.418)], [0.066, 0.064, 0.068], mat=m_crimson, n=12)
+    add_tube("arm_L", [(0.200, 0.0, 0.425), (0.248, -0.080, 0.418), (0.268, -0.150, 0.415)], [0.056, 0.058, 0.066], mat=m_crimson, n=12)
     add_sphere("hand_L", r=0.052, loc=l_hand, mat=m_skin)
     fb_c = l_hand + Vector((0.01, -0.02, 0.11))
     add_sphere("fireball_core", r=0.078, loc=fb_c, segs=12, rings=8, mat=m_fire, smooth=False)

@@ -32,17 +32,24 @@ import {
   Coins,
   Palette,
   X,
-  Check, PawPrint, FlaskConical, Clock, Wrench, Bomb } from 'lucide-react';
+  Check,
+  Shirt,
+  Eye,
+  PawPrint, FlaskConical, Clock, Wrench, Bomb } from 'lucide-react';
 
 interface ClassMissionsModalProps {
   progress: PlayerProgress;
+  initialClassKey?: string;
   onUpdateProgress: (updated: PlayerProgress) => void;
+  onOpenWardrobe?: (classKey: string, skinId?: string) => void;
   onClose: () => void;
 }
 
 export const ClassMissionsModal: React.FC<ClassMissionsModalProps> = ({
   progress,
+  initialClassKey,
   onUpdateProgress,
+  onOpenWardrobe,
   onClose,
 }) => {
   const allClasses = Object.keys(CLASS_DEFINITIONS).filter((cKey) => {
@@ -53,7 +60,11 @@ export const ClassMissionsModal: React.FC<ClassMissionsModalProps> = ({
     }
     return true;
   });
-  const [selectedClass, setSelectedClass] = useState<string>(() => allClasses[0] || 'guerreiro');
+  const [selectedClass, setSelectedClass] = useState<string>(() =>
+    initialClassKey && allClasses.includes(initialClassKey)
+      ? initialClassKey
+      : allClasses[0] || 'guerreiro'
+  );
   const currentClassKey = allClasses.includes(selectedClass) ? selectedClass : (allClasses[0] || 'guerreiro');
   const [activeTab, setActiveTab] = useState<'missions' | 'skins'>('missions');
   const [claimCelebration, setClaimCelebration] = useState<string | null>(null);
@@ -66,6 +77,7 @@ export const ClassMissionsModal: React.FC<ClassMissionsModalProps> = ({
   const completedMissionIds = progress.classMissionsProgress?.[currentClassKey]?.completedMissions || [];
   const unlockedSkins = progress.unlockedClassSkins || [];
   const equippedSkin = getEquippedSkin(currentClassKey, progress.equippedClassSkins);
+  const isCurrentClassUnlocked = Boolean(progress.unlockedClasses?.includes(currentClassKey));
 
   // Claim Mission Reward
   const handleClaimReward = (missionId: string) => {
@@ -257,28 +269,42 @@ export const ClassMissionsModal: React.FC<ClassMissionsModalProps> = ({
               </div>
             </div>
 
-            {/* Tab Buttons */}
-            <div className="flex items-center gap-1 bg-[#1B2030] p-1 rounded-xl border border-[#343B50] self-stretch sm:self-auto">
-              <button
-                onClick={() => setActiveTab('missions')}
-                className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeTab === 'missions'
-                    ? 'bg-gradient-to-r from-[#D4AD65] to-[#B88E43] text-[#10131C] shadow-sm'
-                    : 'text-[#A7B0C4] hover:text-[#F3F4F8]'
-                }`}
-              >
-                <Award size={14} /> Missões ({completedMissionIds.length}/3)
-              </button>
-              <button
-                onClick={() => setActiveTab('skins')}
-                className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                  activeTab === 'skins'
-                    ? 'bg-gradient-to-r from-[#D4AD65] to-[#B88E43] text-[#10131C] shadow-sm'
-                    : 'text-[#A7B0C4] hover:text-[#F3F4F8]'
-                }`}
-              >
-                <Palette size={14} /> Guarda-Roupa ({skins.length} Skins)
-              </button>
+            {/* Tab Buttons + Open 3D Wardrobe CTA */}
+            <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto">
+              {onOpenWardrobe && isCurrentClassUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => onOpenWardrobe(currentClassKey)}
+                  className="px-3.5 py-2 rounded-xl bg-[#D4AD65]/15 hover:bg-[#D4AD65]/25 border border-[#D4AD65]/50 text-[#F7E3B5] font-black text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  title="Inspecionar e equipar skins em 3D no Guarda-Roupa"
+                >
+                  <Shirt size={14} className="text-[#E5C27E]" />
+                  <span>Abrir no Guarda-Roupa 3D</span>
+                </button>
+              )}
+
+              <div className="flex items-center gap-1 bg-[#1B2030] p-1 rounded-xl border border-[#343B50] flex-1 sm:flex-none">
+                <button
+                  onClick={() => setActiveTab('missions')}
+                  className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === 'missions'
+                      ? 'bg-gradient-to-r from-[#D4AD65] to-[#B88E43] text-[#10131C] shadow-sm'
+                      : 'text-[#A7B0C4] hover:text-[#F3F4F8]'
+                  }`}
+                >
+                  <Award size={14} /> Missões ({completedMissionIds.length}/3)
+                </button>
+                <button
+                  onClick={() => setActiveTab('skins')}
+                  className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    activeTab === 'skins'
+                      ? 'bg-gradient-to-r from-[#D4AD65] to-[#B88E43] text-[#10131C] shadow-sm'
+                      : 'text-[#A7B0C4] hover:text-[#F3F4F8]'
+                  }`}
+                >
+                  <Palette size={14} /> Guarda-Roupa ({skins.length} Skins)
+                </button>
+              </div>
             </div>
           </div>
 
@@ -377,20 +403,41 @@ export const ClassMissionsModal: React.FC<ClassMissionsModalProps> = ({
 
                         {rewardSkin && (
                           <div
-                            className="flex items-center gap-2 font-bold px-2 py-1 rounded-lg border"
+                            onClick={
+                              onOpenWardrobe && isCurrentClassUnlocked
+                                ? () => onOpenWardrobe(currentClassKey, rewardSkin.id)
+                                : undefined
+                            }
+                            className={`flex items-center justify-between gap-2 font-bold px-2 py-1 rounded-lg border ${
+                              onOpenWardrobe && isCurrentClassUnlocked
+                                ? 'cursor-pointer hover:brightness-110 transition-all'
+                                : ''
+                            }`}
                             style={{
                               backgroundColor: `${rewardSkin.color}15`,
                               borderColor: `${rewardSkin.color}35`,
                               color: rewardSkin.color,
                             }}
+                            title={
+                              onOpenWardrobe && isCurrentClassUnlocked
+                                ? `Visualizar ${rewardSkin.name} em 3D no Guarda-Roupa`
+                                : undefined
+                            }
                           >
-                            <Palette size={13} className="shrink-0" />
-                            <div className="truncate">
-                              <span className="text-[10px] opacity-80 block font-normal leading-none">
-                                Skin Exclusiva:
-                              </span>
-                              <span className="text-xs">{rewardSkin.name}</span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Palette size={13} className="shrink-0" />
+                              <div className="truncate">
+                                <span className="text-[10px] opacity-80 block font-normal leading-none">
+                                  Skin Exclusiva:
+                                </span>
+                                <span className="text-xs">{rewardSkin.name}</span>
+                              </div>
                             </div>
+                            {onOpenWardrobe && isCurrentClassUnlocked && (
+                              <span className="inline-flex items-center gap-1 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/40 border border-white/10 shrink-0">
+                                <Eye size={10} /> 3D
+                              </span>
+                            )}
                           </div>
                         )}
 
@@ -531,7 +578,16 @@ export const ClassMissionsModal: React.FC<ClassMissionsModalProps> = ({
                       </div>
 
                       {/* Action Button */}
-                      <div>
+                      <div className="space-y-2">
+                        {onOpenWardrobe && isCurrentClassUnlocked && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenWardrobe(currentClassKey, skin.id)}
+                            className="w-full py-2 rounded-xl bg-[#10131C] hover:bg-[#D4AD65]/15 border border-[#343B50] hover:border-[#D4AD65]/50 text-[#D7DCE8] hover:text-[#F7E3B5] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                          >
+                            <Eye size={13} /> Visualizar em 3D
+                          </button>
+                        )}
                         {isEquipped ? (
                           <button
                             disabled

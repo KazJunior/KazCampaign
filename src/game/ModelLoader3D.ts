@@ -381,7 +381,7 @@ export async function loadUnitModel(avatarKey: string, isBoss = false): Promise<
             ? 0.94
             : 1.05;
   const maxFootprint = isBoss ? 1.65 : 0.92;
-  const modelUrl = `/models/${avatarKey}.glb?v=38`;
+  const modelUrl = `/models/${avatarKey}.glb?v=39`;
 
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
@@ -445,7 +445,7 @@ export async function loadSkinModel(skinId: string): Promise<THREE.Group | null>
     return loaded ? deepCloneModel(loaded) : null;
   }
 
-  const modelUrl = `/models/skins/${skinId}.glb?v=8`;
+  const modelUrl = `/models/skins/${skinId}.glb?v=9`;
   const loadPromise = new Promise<CachedGlbModel | null>((resolve) => {
     gltfLoader.load(
       modelUrl,

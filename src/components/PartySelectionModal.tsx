@@ -1,36 +1,28 @@
-import React, { useState } from 'react';
-import { CLASS_DEFINITIONS, CLASS_UNLOCK_CONDITIONS, CHALLENGE_CLASS_UNLOCK_CONDITIONS } from '../data/units';
+import React, { useState, useMemo, useEffect } from 'react';
+import {
+  CLASS_DEFINITIONS,
+  CLASS_UNLOCK_CONDITIONS,
+  CHALLENGE_CLASS_UNLOCK_CONDITIONS,
+} from '../data/units';
 import type { PlayerProgress } from '../types/game';
 import { ClassUnlockQuestsModal } from './ClassUnlockQuestsModal';
 import { getEquippedSkin } from '../data/classQuests';
 import { LineageSelectionModal } from './LineageSelectionModal';
 import { getLineageById, DEFAULT_CLASS_LINEAGES } from '../data/lineages';
-import { ClassLineageAvatar } from './ClassLineageAvatar';
 import { soundManager } from '../utils/audio';
+import { HeroClassCard } from './party/HeroClassCard';
+import { PartyFooterDock } from './party/PartyFooterDock';
 import {
-  Shield,
-  Swords,
-  HeartPulse,
-  Footprints,
-  Target,
-  Check,
-  Play,
   Sparkles,
-  Skull,
-  BookOpen,
-  Flame,
-  HelpCircle,
   Coins,
-  Music,
-  Snowflake,
-  Sun,
-  Crosshair,
-  TreePine,
-  Wind,
-  Zap,
-  X,
+  Flame,
   Palette,
-  Lock, PawPrint, FlaskConical, Clock, Wrench, Bomb } from 'lucide-react';
+  Lock,
+  X,
+  Search,
+  Users,
+  Shirt,
+} from 'lucide-react';
 
 interface PartySelectionModalProps {
   progress?: PlayerProgress;
@@ -43,8 +35,11 @@ interface PartySelectionModalProps {
   onBuyClass?: (className: string, cost: number) => void;
   onConfirmParty: (selectedClasses: string[], partyLineages: Record<string, string>) => void;
   onOpenClassMissions?: () => void;
+  onOpenWardrobe?: (classKey?: string) => void;
   onClose?: () => void;
 }
+
+type PartyFilter = 'all' | 'unlocked' | 'purchasable' | 'locked' | 'secret';
 
 export const PartySelectionModal: React.FC<PartySelectionModalProps> = ({
   initialSelected,
@@ -57,6 +52,7 @@ export const PartySelectionModal: React.FC<PartySelectionModalProps> = ({
   onBuyClass,
   onConfirmParty,
   onOpenClassMissions,
+  onOpenWardrobe,
   onClose,
 }) => {
   const isAdventureActive = Boolean(isAdventureActiveProp ?? progress?.activeAdventure);
@@ -67,32 +63,123 @@ export const PartySelectionModal: React.FC<PartySelectionModalProps> = ({
       : ['guerreiro', 'arqueiro', 'mago', 'curandeiro']
   );
 
-  const [partyLineages, setPartyLineages] = useState<Record<string, string>>(() => {
-    const init = { ...DEFAULT_CLASS_LINEAGES, ...(initialLineages || {}) };
-    return init;
-  });
+  const [partyLineages, setPartyLineages] = useState<Record<string, string>>(() => ({
+    ...DEFAULT_CLASS_LINEAGES,
+    ...(initialLineages || {}),
+  }));
+
   const [lineageModalClass, setLineageModalClass] = useState<string | null>(null);
   const [showUnlockQuestsModal, setShowUnlockQuestsModal] = useState<boolean>(false);
+  const [activeFilter, setActiveFilter] = useState<PartyFilter>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const allClasses = Object.keys(CLASS_DEFINITIONS);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !lineageModalClass && !showUnlockQuestsModal && onClose) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lineageModalClass, showUnlockQuestsModal, onClose]);
+
+  const allClasses = useMemo(() => Object.keys(CLASS_DEFINITIONS), []);
+
+  const enrichedClasses = useMemo(() => {
+    return allClasses.map((cKey) => {
+      const classDef = CLASS_DEFINITIONS[cKey];
+      const isUnlocked = unlockedClasses.includes(cKey);
+      const challengeCondition = CHALLENGE_CLASS_UNLOCK_CONDITIONS[cKey];
+      const unlockCondition = CLASS_UNLOCK_CONDITIONS[cKey] || challengeCondition;
+      const isSecret = Boolean(classDef.isSecret);
+      const goldCost = classDef.goldCost;
+      const isPurchasable = typeof goldCost === 'number';
+      const isDropOnly = Boolean(classDef.isDropOnly) || cKey === 'sniper';
+      const isDailyReward = Boolean(classDef.isDailyReward) || cKey === 'cartomante';
+
+      return {
+        cKey,
+        classDef,
+        isUnlocked,
+        isSecret,
+        goldCost,
+        isPurchasable,
+        isDropOnly,
+        isDailyReward,
+        hasChallengeCondition: Boolean(challengeCondition),
+        unlockDescription: unlockCondition?.description,
+      };
+    });
+  }, [allClasses, unlockedClasses]);
+
+  const filterCounts = useMemo(() => {
+    let unlocked = 0;
+    let purchasable = 0;
+    let locked = 0;
+    let secret = 0;
+
+    for (const item of enrichedClasses) {
+      if (item.isUnlocked) unlocked++;
+      if (!item.isUnlocked && item.isPurchasable) purchasable++;
+      if (!item.isUnlocked && !item.isPurchasable && !item.isSecret) locked++;
+      if (item.isSecret) secret++;
+    }
+
+    return {
+      all: enrichedClasses.length,
+      unlocked,
+      purchasable,
+      locked,
+      secret,
+    };
+  }, [enrichedClasses]);
+
+  const filteredClasses = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return enrichedClasses.filter((item) => {
+      // Category filter
+      if (activeFilter === 'unlocked' && !item.isUnlocked) return false;
+      if (activeFilter === 'purchasable' && (item.isUnlocked || !item.isPurchasable)) return false;
+      if (activeFilter === 'locked' && (item.isUnlocked || item.isPurchasable || item.isSecret)) {
+        return false;
+      }
+      if (activeFilter === 'secret' && !item.isSecret) return false;
+
+      // Search query (never leaks hidden secret class names)
+      if (query) {
+        if (!item.isUnlocked && item.isSecret) {
+          return '??? oculta classe secreta'.includes(query);
+        }
+        const haystack = `${item.classDef.name} ${item.classDef.role}`.toLowerCase();
+        return haystack.includes(query);
+      }
+
+      return true;
+    });
+  }, [enrichedClasses, activeFilter, searchQuery]);
 
   const toggleClass = (className: string) => {
-    // Cannot change party roster during an active adventure
     if (isAdventureActive) {
       soundManager.playError();
       return;
     }
 
-    // Cannot select locked classes
     if (!unlockedClasses.includes(className)) return;
 
     if (selected.includes(className)) {
       setSelected(selected.filter((c) => c !== className));
-    } else {
-      if (selected.length < 4) {
-        setSelected([...selected, className]);
-      }
+    } else if (selected.length < 4) {
+      setSelected([...selected, className]);
     }
+  };
+
+  const handleRemoveHero = (className: string) => {
+    if (isAdventureActive) {
+      soundManager.playError();
+      return;
+    }
+    setSelected((prev) => prev.filter((c) => c !== className));
   };
 
   const handleOpenLineageModal = (className: string) => {
@@ -105,556 +192,296 @@ export const PartySelectionModal: React.FC<PartySelectionModalProps> = ({
 
   const isComplete = selected.length === 4;
 
+  const filterPills: { id: PartyFilter; label: string; count: number }[] = [
+    { id: 'all', label: 'Todas', count: filterCounts.all },
+    { id: 'unlocked', label: 'Desbloqueadas', count: filterCounts.unlocked },
+    { id: 'purchasable', label: 'Recrutáveis (Ouro)', count: filterCounts.purchasable },
+    { id: 'locked', label: 'Bloqueadas / Missões', count: filterCounts.locked },
+    { id: 'secret', label: 'Ocultas', count: filterCounts.secret },
+  ];
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 select-none font-sans">
-      <div className="bg-[#1B2030] border-2 border-[#D4AD65] rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 max-w-5xl w-full shadow-2xl text-[#F3F4F8] space-y-4 sm:space-y-5 max-h-[92vh] overflow-y-auto relative">
-        {onClose && (
-          <button
-            onClick={onClose}
-            className="absolute top-3.5 sm:top-5 right-3.5 sm:right-5 p-1.5 sm:p-2 rounded-xl bg-[#10131C] border border-[#343B50] text-[#A7B0C4] hover:text-white hover:border-[#D4AD65] transition-all cursor-pointer"
-            title="Fechar Seleção"
-          >
-            <X size={18} />
-          </button>
-        )}
+    <>
+      <div
+        className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 select-none font-sans"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Seleção da Equipe de Heróis & Recrutamento"
+      >
+        <div className="flex flex-col max-h-[92vh] w-full max-w-7xl overflow-hidden rounded-2xl sm:rounded-3xl bg-[#0D1018] border border-white/[0.11] shadow-2xl shadow-black/75 text-[#F3F4F8] relative">
+          {/* Subtle top gold hairline */}
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#D4AD65]/55 to-transparent z-20" />
 
-        {/* Header */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center gap-2 bg-[#D4AD65]/10 border border-[#D4AD65]/30 text-[#D4AD65] px-3 sm:px-4 py-1 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-widest">
-            <Sparkles size={14} /> Seleção da Equipe de Heróis & Recrutamento
-          </div>
-          <h2 className="text-xl sm:text-3xl font-extrabold text-[#F3F4F8]">
-            {isAdventureActive ? 'Equipe da Aventura em Andamento' : 'Escolha 4 Heróis para a Campanha'}
-          </h2>
-          <p className="text-[11px] sm:text-xs text-[#A7B0C4]">
-            {isAdventureActive
-              ? 'A composição e linhagens da equipe estão travadas durante a expedição ativa.'
-              : 'Monte seu grupo tático ou recrute novos heróis lendários por 100.000 de Ouro cada!'}
-          </p>
-        </div>
-
-        {/* Banner de Aventura Ativa */}
-        {isAdventureActive && (
-          <div className="p-2.5 sm:p-3 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/40 text-[#FBBF24] text-xs flex items-center justify-center gap-2 font-bold shadow-inner">
-            <Lock size={14} className="shrink-0" />
-            <span>
-              Aventura ativa em andamento: a troca de classes e linhagens está bloqueada até o fim ou abandono da expedição.
-            </span>
-          </div>
-        )}
-
-        {/* Counter & Gold Badges */}
-        <div className="flex justify-center items-center gap-2 sm:gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10131C] border border-[#F0B44D]/50 text-[#F0B44D] font-black text-xs sm:text-sm shadow-inner">
-            <Coins size={14} />
-            <span>Ouro: {playerGold.toLocaleString('pt-BR')}</span>
-          </div>
-
-          <span
-            className={`px-3 py-1 rounded-full font-bold text-xs sm:text-sm border flex items-center gap-1.5 ${
-              isComplete
-                ? 'bg-[#43C878]/20 border-[#43C878] text-[#43C878]'
-                : 'bg-[#F0B44D]/20 border-[#F0B44D] text-[#F0B44D]'
-            }`}
-          >
-            <Shield size={14} /> {selected.length} / 4 Heróis
-          </span>
-
-          <span className="px-2.5 py-1 rounded-full font-bold text-[11px] sm:text-xs bg-[#10131C] border border-[#343B50] text-[#D4AD65]">
-            {unlockedClasses.length} de {allClasses.length} Desbloqueadas
-          </span>
-
-          <button
-            onClick={() => setShowUnlockQuestsModal(true)}
-            className="px-3 py-1 rounded-full font-bold text-[11px] sm:text-xs bg-amber-500/20 border border-amber-400 text-amber-300 hover:bg-amber-500/30 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-            title="Abrir Missões de Desbloqueio de Linhagens Ancestrais"
-          >
-            <Flame size={13} className="text-[#FF5722]" />
-            <span>Missões de Linhagens</span>
-          </button>
-
-          {onOpenClassMissions && (
-            <button
-              onClick={onOpenClassMissions}
-              className="px-3 py-1 rounded-full font-bold text-[11px] sm:text-xs bg-purple-500/20 border border-purple-400 text-purple-300 hover:bg-purple-500/30 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
-              title="Abrir Missões de Classe & Guarda-Roupa"
-            >
-              <Palette size={13} />
-              <span>Missões & Skins</span>
-            </button>
-          )}
-        </div>
-
-        {/* Selected Party & Lineages Bar */}
-        <div className="bg-[#10131C] border border-[#343B50] rounded-2xl p-3 sm:p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-[#FFD700]" />
-              <h3 className="text-xs sm:text-sm font-black text-white uppercase tracking-wider">
-                Equipe Escolhida & Linhagens Ancestrais ({selected.length}/4)
-              </h3>
-            </div>
-            {isAdventureActive ? (
-              <span className="text-[11px] text-[#FBBF24] hidden sm:inline-flex items-center gap-1 font-bold">
-                <Lock size={12} /> Linhagens travadas na aventura em andamento
-              </span>
-            ) : (
-              <span className="text-[11px] text-[#A7B0C4] hidden sm:inline">
-                Clique na Linhagem para alterá-la antes de iniciar a aventura
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {[0, 1, 2, 3].map((slotIdx) => {
-              const cKey = selected[slotIdx];
-              if (!cKey) {
-                return (
-                  <div
-                    key={slotIdx}
-                    className="p-3 rounded-xl border border-dashed border-[#343B50] bg-[#161B26]/50 flex items-center justify-center text-xs text-[#A7B0C4]/60 font-bold"
-                  >
-                    + Vaga #{slotIdx + 1} Livre
+          {/* 1. FIXED HEADER */}
+          <header className="shrink-0 bg-[#111521]/95 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-4 space-y-3.5 relative z-10">
+            {/* Top Row: Title + Compact Status/Shortcuts + Close */}
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-3 min-w-0">
+                <div className="space-y-1 min-w-0">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D4AD65]/12 border border-[#D4AD65]/30 text-[#E5C27E] text-[10px] font-bold uppercase tracking-[0.14em]">
+                    <Sparkles size={12} />
+                    <span>Seleção de Equipe & Recrutamento</span>
                   </div>
-                );
-              }
-
-              const cDef = CLASS_DEFINITIONS[cKey];
-              const linId = partyLineages[cKey] || DEFAULT_CLASS_LINEAGES[cKey] || 'humano';
-              const lineage = getLineageById(linId);
-
-              return (
-                <div
-                  key={cKey}
-                  className="bg-[#1B2030] border-2 rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-sm transition-all"
-                  style={{ borderColor: `${cDef.color}60` }}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <ClassLineageAvatar lineageId={linId} classColor={cDef.color} size="sm">
-                      {getClassIcon(cDef.avatarKey, 16)}
-                    </ClassLineageAvatar>
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs text-white truncate">{cDef.name}</div>
-                      <div className="text-[10px] text-[#A7B0C4] truncate">{cDef.role.split('&')[0]}</div>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenLineageModal(cKey);
-                    }}
-                    disabled={isAdventureActive}
-                    className={`px-2 py-1 rounded-lg border text-left flex flex-col shrink-0 transition-all ${
-                      isAdventureActive
-                        ? 'opacity-85 cursor-not-allowed'
-                        : 'hover:scale-105 active:scale-95 cursor-pointer'
-                    }`}
-                    style={{
-                      backgroundColor: `${lineage.color}15`,
-                      borderColor: `${lineage.color}50`,
-                    }}
-                    title={
-                      isAdventureActive
-                        ? `Linhagem ${lineage.name} travada durante a aventura. Conclua ou abandone para alterar.`
-                        : `Linhagem ${lineage.name}: ${lineage.bonusDescription} (Clique para trocar)`
-                    }
-                  >
-                    <span className="text-[9px] uppercase font-bold flex items-center gap-1" style={{ color: lineage.color }}>
-                      {isAdventureActive && <Lock size={9} />} Linhagem
-                    </span>
-                    <span className="text-[10px] font-black text-white flex items-center gap-1">
-                      🧬 {lineage.name}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Class Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-          {allClasses.map((cKey) => {
-            const classDef = CLASS_DEFINITIONS[cKey];
-            const isUnlocked = unlockedClasses.includes(cKey);
-            const isSelected = selected.includes(cKey);
-            const challengeCondition = CHALLENGE_CLASS_UNLOCK_CONDITIONS[cKey];
-            const unlockCondition = CLASS_UNLOCK_CONDITIONS[cKey] || challengeCondition;
-            const isSecret = !!classDef.isSecret;
-            const goldCost = classDef.goldCost;
-            const isPurchasable = typeof goldCost === 'number';
-            const canAfford = isPurchasable && playerGold >= goldCost;
-            const isDropOnly = !!(classDef as any).isDropOnly || cKey === 'sniper';
-            const isDailyReward = !!(classDef as any).isDailyReward || cKey === 'cartomante';
-            const equippedSkin = getEquippedSkin(cKey, equippedClassSkins);
-            const cardLineageId = partyLineages[cKey] || DEFAULT_CLASS_LINEAGES[cKey] || 'humano';
-            const cardLineage = getLineageById(cardLineageId);
-
-            return (
-              <div
-                key={cKey}
-                onClick={() => toggleClass(cKey)}
-                className={`p-4 rounded-2xl border-2 transition-all flex flex-col justify-between relative ${
-                  !isUnlocked
-                    ? isSecret
-                      ? 'bg-[#120D1D]/90 border-[#7B2CBF]/40 opacity-75 cursor-not-allowed shadow-inner shadow-[#7B2CBF]/10'
-                      : isDropOnly
-                      ? 'bg-[#081b24]/90 border-[#06B6D4]/40 shadow-sm shadow-[#06B6D4]/10'
-                      : isPurchasable
-                      ? 'bg-[#161B26]/95 border-[#F0B44D]/40 hover:border-[#F0B44D] shadow-sm shadow-[#F0B44D]/10'
-                      : 'bg-[#0B0D13]/90 border-[#343B50]/50 opacity-60 cursor-not-allowed'
-                    : isSelected
-                    ? isSecret
-                      ? `bg-[#181126] border-[#9D4EDD] shadow-lg shadow-[#9D4EDD]/30 scale-[1.02] ${isAdventureActive ? 'cursor-default' : 'cursor-pointer'}`
-                      : `bg-[#10131C] border-[#4C8DFF] shadow-lg shadow-[#4C8DFF]/20 scale-[1.02] ${isAdventureActive ? 'cursor-default' : 'cursor-pointer'}`
-                    : isSecret
-                    ? `bg-[#140E20]/80 border-[#7B2CBF]/60 hover:border-[#9D4EDD] opacity-95 shadow-sm shadow-[#7B2CBF]/20 ${isAdventureActive ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`
-                    : `bg-[#10131C]/60 border-[#343B50] hover:border-[#D4AD65]/60 opacity-90 ${isAdventureActive ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`
-                }`}
-                title={isAdventureActive && isUnlocked ? 'A composição da equipe está travada durante a aventura.' : undefined}
-              >
-                <div className="space-y-2.5">
-                  {/* Top Status & Badge Header */}
-                  <div className="flex items-center justify-between min-h-[22px] gap-1">
-                    <div>
-                      {!isUnlocked ? (
-                        isSecret ? (
-                          <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#7B2CBF]/30 border border-[#9D4EDD]/60 text-[#C77DFF]">
-                            Oculta
-                          </span>
-                        ) : isDailyReward ? (
-                          <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#8B5CF6]/20 border border-[#8B5CF6]/60 text-[#C084FC]">
-                            Missão Diária (10%)
-                          </span>
-                        ) : isDropOnly ? (
-                          <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#06B6D4]/20 border border-[#06B6D4]/60 text-[#38BDF8]">
-                            Drop Raro (2%)
-                          </span>
-                        ) : isPurchasable ? (
-                          <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#F0B44D]/20 border border-[#F0B44D]/60 text-[#F0B44D]">
-                            {goldCost.toLocaleString('pt-BR')} 🪙
-                          </span>
-                        ) : challengeCondition ? (
-                          <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#F59E0B]/20 border border-[#F59E0B]/60 text-[#FBBF24]">
-                            Desafio
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#E65353]/20 border border-[#E65353]/50 text-[#E65353]">
-                            Bloqueada
-                          </span>
-                        )
-                      ) : isSecret ? (
-                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-[#9D4EDD]/20 border border-[#9D4EDD]/60 text-[#C77DFF]">
-                          Secreta
-                        </span>
-                      ) : (
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#A7B0C4]/70">
-                          {classDef.role.split('&')[0].trim()}
-                        </span>
-                      )}
-                    </div>
-
-                    {isSelected && (
-                      <div
-                        className={`text-white p-1 rounded-full shadow flex items-center justify-center ${
-                          isSecret ? 'bg-[#9D4EDD]' : 'bg-[#4C8DFF]'
-                        }`}
-                        title="Herói Selecionado"
-                      >
-                        <Check size={12} strokeWidth={3} />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Class Identity: Avatar + Name & Subtitle */}
-                  <div className="flex items-center gap-3">
-                    {!isUnlocked ? (
-                      <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold text-white shadow border border-white/20 shrink-0 ${
-                          isSecret
-                            ? 'bg-[#3C096C]/80 text-[#C77DFF]'
-                            : isPurchasable
-                            ? 'brightness-90'
-                            : 'grayscale brightness-75'
-                        }`}
-                        style={{
-                          backgroundColor: isSecret ? undefined : classDef.color,
-                        }}
-                      >
-                        {isSecret ? <HelpCircle size={22} /> : getClassIcon(classDef.avatarKey, 22)}
-                      </div>
-                    ) : (
-                      <ClassLineageAvatar
-                        lineageId={cardLineageId}
-                        classColor={equippedSkin ? equippedSkin.color : classDef.color}
-                        size="lg"
-                      >
-                        {getClassIcon(classDef.avatarKey, 22)}
-                      </ClassLineageAvatar>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-sm text-[#F3F4F8] leading-tight" title={classDef.name}>
-                        {!isUnlocked && isSecret ? '??? — Oculta' : classDef.name}
-                      </h3>
-                      <span
-                        className={`text-[10px] font-bold block leading-tight mt-0.5 truncate ${
-                          isSecret ? 'text-[#C77DFF]' : isPurchasable ? 'text-[#F0B44D]' : 'text-[#D4AD65]'
-                        }`}
-                      >
-                        {!isUnlocked && isSecret ? 'Classe Secreta' : classDef.role}
-                      </span>
-                    </div>
-                  </div>
-
-                  {isUnlocked && (
-                    <div className="flex items-center justify-between gap-1.5">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleOpenLineageModal(cKey);
-                        }}
-                        disabled={isAdventureActive}
-                        className={`flex-1 flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-bold transition-all ${
-                          isAdventureActive
-                            ? 'opacity-85 cursor-not-allowed'
-                            : 'hover:scale-[1.02] cursor-pointer'
-                        }`}
-                        style={{
-                          backgroundColor: `${cardLineage.color}18`,
-                          borderColor: `${cardLineage.color}55`,
-                          color: cardLineage.color,
-                        }}
-                        title={
-                          isAdventureActive
-                            ? `Linhagem ${cardLineage.name} travada durante a aventura. Conclua ou abandone para alterar.`
-                            : `Visual e Bônus da Linhagem ${cardLineage.name}: ${cardLineage.bonusDescription} (Clique para alterar)`
-                        }
-                      >
-                        <span className="truncate flex items-center gap-1">
-                          {isAdventureActive && <Lock size={10} />}
-                          🧬 Linhagem: <strong className="text-white">{cardLineage.name}</strong>
-                        </span>
-                        <span className="text-[9px] underline opacity-85 shrink-0">
-                          {isAdventureActive ? 'Travada' : 'Trocar'}
-                        </span>
-                      </button>
-                    </div>
-                  )}
-
-                  {isUnlocked && equippedSkin && (
-                    <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/40 border border-white/5 text-[9px]">
-                      <span
-                        className="font-black tracking-wider uppercase px-1 rounded text-[8px]"
-                        style={{
-                          backgroundColor: `${equippedSkin.color}25`,
-                          color: equippedSkin.color,
-                          border: `1px solid ${equippedSkin.color}50`,
-                        }}
-                      >
-                        {equippedSkin.badge}
-                      </span>
-                      <span className="text-[#F3F4F8] truncate font-medium">
-                        {equippedSkin.name}
-                      </span>
-                    </div>
-                  )}
-
-                  <p className="text-xs text-[#A7B0C4] leading-relaxed line-clamp-2">
-                    {!isUnlocked && isSecret
-                      ? 'Uma entidade envolta em mistério. Há rumores de um enigma nas profundezas do Abismo...'
-                      : classDef.description}
+                  <h2 className="text-lg sm:text-2xl font-black tracking-tight text-white leading-tight">
+                    {isAdventureActive
+                      ? 'Equipe da Aventura em Andamento'
+                      : 'Escolha 4 Heróis para a Campanha'}
+                  </h2>
+                  <p className="text-xs text-[#9EA8BE]">
+                    {isAdventureActive
+                      ? 'A composição e linhagens da equipe estão travadas durante a expedição ativa.'
+                      : 'Monte sua formação tática ou recrute heróis lendários por 100.000 de Ouro cada.'}
                   </p>
                 </div>
 
-                {/* Unlock condition hint or purchase button */}
-                {!isUnlocked && (
-                  <div className="mt-3">
-                    {isPurchasable ? (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (canAfford && onBuyClass) {
-                            onBuyClass(cKey, goldCost);
-                          }
-                        }}
-                        disabled={!canAfford}
-                        className={`w-full py-2 px-2.5 rounded-xl font-black text-[11px] uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-md transition-all ${
-                          canAfford
-                            ? 'bg-gradient-to-r from-[#F0B44D] to-[#D4AD65] hover:from-[#FFF0B3] hover:to-[#F0B44D] text-[#10131C] active:scale-95 cursor-pointer ring-2 ring-[#F0B44D]/50'
-                            : 'bg-[#10131C] border border-[#343B50] text-[#A7B0C4]/40 cursor-not-allowed'
-                        }`}
-                      >
-                        <Coins size={14} />
-                        {canAfford ? `Comprar (${goldCost >= 1000 ? `${goldCost / 1000}k` : goldCost} 🪙)` : `${goldCost.toLocaleString('pt-BR')} Ouro`}
-                      </button>
-                    ) : isDailyReward ? (
-                      <div className="p-2 rounded-xl text-[10px] leading-tight bg-[#2e1065]/50 border border-[#7c3aed]/60 text-[#c4b5fd]">
-                        🃏 Missão Diária: 10% de chance de obtenção ao finalizar a Masmorra Diária!
-                      </div>
-                    ) : isDropOnly ? (
-                      <div className="p-2 rounded-xl text-[10px] leading-tight bg-[#042f2e]/50 border border-[#0d9488]/60 text-[#5eead4]">
-                        🎯 Drop Raro: 2% de chance de obtenção ao vencer qualquer fase!
-                      </div>
-                    ) : (
-                      <div
-                        className={`p-2 rounded-xl text-[10px] leading-tight ${
-                          isSecret
-                            ? 'bg-[#240046]/40 border border-[#7B2CBF]/40 text-[#E0AAFF]'
-                            : challengeCondition
-                            ? 'bg-[#10131C] border border-[#F59E0B]/40 text-[#FCD34D]'
-                            : 'bg-[#10131C] border border-[#E65353]/30 text-[#F87171]'
-                        }`}
-                      >
-                        {isSecret
-                          ? '🔮 Condição de desbloqueio secreta!'
-                          : unlockCondition
-                          ? `🔒 ${unlockCondition.description}`
-                          : '🔒 Desbloqueio especial'}
-                      </div>
-                    )}
-                  </div>
+                {/* Mobile Close Button */}
+                {onClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="lg:hidden p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[#9EA8BE] hover:text-white transition-all cursor-pointer shrink-0"
+                    title="Fechar Seleção"
+                    aria-label="Fechar Seleção"
+                  >
+                    <X size={18} />
+                  </button>
+                )}
+              </div>
+
+              {/* Status Cluster & Modal Shortcuts */}
+              <div className="flex items-center gap-2 flex-wrap lg:justify-end shrink-0">
+                <div
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D4AD65]/[0.09] border border-[#D4AD65]/30 text-xs font-black text-white tabular-nums"
+                  title="Ouro disponível"
+                >
+                  <Coins size={14} className="text-[#F0B44D]" />
+                  <span>{playerGold.toLocaleString('pt-BR')}</span>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-bold text-[#D7DCE8] tabular-nums">
+                  <Users size={13} className="text-[#D4AD65]" />
+                  <span>
+                    {unlockedClasses.length}/{allClasses.length} Desbloqueadas
+                  </span>
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setShowUnlockQuestsModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-[#D4AD65]/15 border border-white/[0.09] hover:border-[#D4AD65]/40 text-xs font-bold text-[#E5E8F0] hover:text-[#F7E3B5] transition-all duration-200 cursor-pointer"
+                  title="Abrir Missões de Desbloqueio de Linhagens Ancestrais"
+                >
+                  <Flame size={13} className="text-amber-400" />
+                  <span>Missões de Linhagens</span>
+                </button>
+
+                {onOpenWardrobe && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenWardrobe(selected[0])}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#D4AD65]/12 hover:bg-[#D4AD65]/22 border border-[#D4AD65]/35 hover:border-[#D4AD65]/60 text-xs font-bold text-[#F7E3B5] transition-all duration-200 cursor-pointer"
+                    title="Abrir Guarda-Roupa 3D de Skins & Modelos"
+                  >
+                    <Shirt size={13} className="text-[#E5C27E]" />
+                    <span>Guarda-Roupa 3D</span>
+                  </button>
                 )}
 
-                {/* Base Stats Pills */}
-                <div className="mt-4 pt-3 border-t border-[#343B50] grid grid-cols-3 gap-1 text-[11px]">
-                  <div className="bg-[#1B2030] p-1 rounded text-center">
-                    <span className="text-[#A7B0C4] block text-[9px]">HP</span>
-                    <strong className="text-[#E94F5F]">{!isUnlocked && isSecret ? '???' : classDef.maxHp}</strong>
-                  </div>
-                  <div className="bg-[#1B2030] p-1 rounded text-center">
-                    <span className="text-[#A7B0C4] block text-[9px]">ATK/MAG</span>
-                    <strong className="text-[#FF5252]">
-                      {!isUnlocked && isSecret ? '???' : Math.max(classDef.atk, classDef.mag)}
-                    </strong>
-                  </div>
-                  <div className="bg-[#1B2030] p-1 rounded text-center">
-                    <span className="text-[#A7B0C4] block text-[9px]">MOV</span>
-                    <strong className="text-[#4C8DFF]">{!isUnlocked && isSecret ? '???' : classDef.mov}</strong>
-                  </div>
-                </div>
+                {onOpenClassMissions && (
+                  <button
+                    type="button"
+                    onClick={onOpenClassMissions}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-purple-500/15 border border-white/[0.09] hover:border-purple-400/40 text-xs font-bold text-[#E5E8F0] hover:text-purple-200 transition-all duration-200 cursor-pointer"
+                    title="Abrir Missões de Classe & Guarda-Roupa"
+                  >
+                    <Palette size={13} className="text-purple-300" />
+                    <span>Missões & Skins</span>
+                  </button>
+                )}
+
+                {/* Desktop Close Button */}
+                {onClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="hidden lg:inline-flex p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] hover:border-white/[0.20] text-[#9EA8BE] hover:text-white transition-all duration-200 cursor-pointer ml-1"
+                    title="Fechar Seleção"
+                    aria-label="Fechar Seleção"
+                  >
+                    <X size={18} />
+                  </button>
+                )}
               </div>
-            );
-          })}
-        </div>
+            </div>
 
-        {/* Action Button */}
-        <div className="pt-2 flex justify-center gap-3">
-          {onClose && (
-            <button
-              onClick={onClose}
-              className="px-6 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider bg-[#10131C] hover:bg-[#343B50] text-[#A7B0C4] border border-[#343B50] transition-all cursor-pointer"
-            >
-              Voltar ao Menu
-            </button>
-          )}
+            {/* Active Adventure Lock Banner */}
+            {isAdventureActive && (
+              <div className="px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-center gap-2 font-semibold">
+                <Lock size={14} className="text-amber-400 shrink-0" />
+                <span>
+                  Aventura ativa em andamento: a troca de classes e linhagens está bloqueada até o fim ou abandono da expedição (recrutamento com Ouro continua disponível).
+                </span>
+              </div>
+            )}
 
-          <button
-            disabled={!isComplete}
-            onClick={() => onConfirmParty(selected, partyLineages)}
-            className={`w-full sm:w-auto px-8 py-3 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl transition-all ${
-              isComplete
-                ? 'bg-gradient-to-r from-[#D4AD65] to-[#B88E43] hover:from-[#B88E43] hover:to-[#96702D] text-[#10131C] active:scale-95 cursor-pointer'
-                : 'bg-[#10131C] text-[#A7B0C4]/40 border border-[#343B50] cursor-not-allowed'
-            }`}
-          >
-            <Play size={16} fill="currentColor" /> {isAdventureActive ? 'VOLTAR À AVENTURA' : 'CONFIRMAR EQUIPE & JOGAR'}
-          </button>
-        </div>
+            {/* Smart Filter Pills + Discreet Search */}
+            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#090C12] border border-white/[0.07] overflow-x-auto no-scrollbar">
+                {filterPills.map((pill) => {
+                  const isActive = activeFilter === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setActiveFilter(pill.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all duration-200 shrink-0 cursor-pointer ${
+                        isActive
+                          ? 'bg-[#D4AD65] text-[#0D1018] shadow-sm'
+                          : 'text-[#9EA8BE] hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <span className="whitespace-nowrap">{pill.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.2 rounded-md font-extrabold tabular-nums ${
+                          isActive
+                            ? 'bg-[#0D1018]/15 text-[#0D1018]'
+                            : 'bg-white/[0.06] text-[#8E98B0]'
+                        }`}
+                      >
+                        {pill.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-        {showUnlockQuestsModal && (
-          <ClassUnlockQuestsModal
-            progress={progress || { unlockedClasses } as any}
-            onClose={() => setShowUnlockQuestsModal(false)}
+              {/* Discreet Class Search Input */}
+              <div className="relative md:w-56 lg:w-64 shrink-0">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7690]"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Buscar classe..."
+                  className="w-full pl-8 pr-8 py-2 rounded-xl bg-[#090C12] border border-white/[0.08] focus:border-[#D4AD65]/55 focus:outline-none text-xs text-[#F3F4F8] placeholder:text-[#6B7690] transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7690] hover:text-white cursor-pointer"
+                    aria-label="Limpar busca"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* 2. SCROLLABLE BODY */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 bg-[radial-gradient(ellipse_75%_35%_at_50%_0%,rgba(212,173,101,0.06),transparent_65%)]">
+            {filteredClasses.length === 0 ? (
+              <div className="h-52 flex flex-col items-center justify-center text-center gap-2.5 text-[#8E98B0]">
+                <p className="text-sm font-semibold text-[#D7DCE8]">
+                  Nenhuma classe encontrada com os filtros atuais.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilter('all');
+                    setSearchQuery('');
+                  }}
+                  className="px-3.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.10] border border-white/[0.09] text-xs font-bold text-[#E5C27E] transition-colors cursor-pointer"
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3.5 items-stretch">
+                {filteredClasses.map((item) => {
+                  const isSelected = selected.includes(item.cKey);
+                  const canAfford =
+                    item.isPurchasable && typeof item.goldCost === 'number' && playerGold >= item.goldCost;
+                  const equippedSkin = getEquippedSkin(item.cKey, equippedClassSkins);
+                  const cardLineageId =
+                    partyLineages[item.cKey] || DEFAULT_CLASS_LINEAGES[item.cKey] || 'humano';
+                  const cardLineage = getLineageById(cardLineageId);
+
+                  return (
+                    <HeroClassCard
+                      key={item.cKey}
+                      classKey={item.cKey}
+                      classDef={item.classDef}
+                      isUnlocked={item.isUnlocked}
+                      isSelected={isSelected}
+                      isAdventureActive={isAdventureActive}
+                      isPartyFull={selected.length >= 4}
+                      isSecret={item.isSecret}
+                      isPurchasable={item.isPurchasable}
+                      goldCost={item.goldCost}
+                      canAfford={canAfford}
+                      isDropOnly={item.isDropOnly}
+                      isDailyReward={item.isDailyReward}
+                      hasChallengeCondition={item.hasChallengeCondition}
+                      unlockDescription={item.unlockDescription}
+                      equippedSkin={equippedSkin}
+                      cardLineageId={cardLineageId}
+                      cardLineage={cardLineage}
+                      onToggleClass={toggleClass}
+                      onOpenLineageModal={handleOpenLineageModal}
+                      onOpenWardrobe={onOpenWardrobe}
+                      onBuyClass={onBuyClass}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 3. FIXED FOOTER DOCK */}
+          <PartyFooterDock
+            selected={selected}
+            partyLineages={partyLineages}
+            isAdventureActive={isAdventureActive}
+            isComplete={isComplete}
+            onRemoveHero={handleRemoveHero}
+            onOpenLineageModal={handleOpenLineageModal}
+            onConfirmParty={() => onConfirmParty(selected, partyLineages)}
+            onClose={onClose}
           />
-        )}
-
-        {!isAdventureActive && lineageModalClass && (
-          <LineageSelectionModal
-            progress={progress}
-            unlockedLineages={progress?.unlockedLineages}
-            classNameKey={lineageModalClass}
-            heroName={CLASS_DEFINITIONS[lineageModalClass]?.name}
-            currentLineageId={partyLineages[lineageModalClass] || DEFAULT_CLASS_LINEAGES[lineageModalClass] || 'humano'}
-            onSelectLineage={(cKey, linId) => {
-              setPartyLineages((prev) => ({
-                ...prev,
-                [cKey]: linId,
-              }));
-            }}
-            onClose={() => setLineageModalClass(null)}
-          />
-        )}
+        </div>
       </div>
-    </div>
+
+      {/* Sibling Sub-Modals (outside overflow-hidden container for clean layering) */}
+      {showUnlockQuestsModal && (
+        <ClassUnlockQuestsModal
+          progress={progress || ({ unlockedClasses } as PlayerProgress)}
+          onClose={() => setShowUnlockQuestsModal(false)}
+        />
+      )}
+
+      {!isAdventureActive && lineageModalClass && (
+        <LineageSelectionModal
+          progress={progress}
+          unlockedLineages={progress?.unlockedLineages}
+          classNameKey={lineageModalClass}
+          heroName={CLASS_DEFINITIONS[lineageModalClass]?.name}
+          currentLineageId={
+            partyLineages[lineageModalClass] || DEFAULT_CLASS_LINEAGES[lineageModalClass] || 'humano'
+          }
+          onSelectLineage={(cKey, linId) => {
+            setPartyLineages((prev) => ({
+              ...prev,
+              [cKey]: linId,
+            }));
+          }}
+          onClose={() => setLineageModalClass(null)}
+        />
+      )}
+    </>
   );
 };
-
-function getClassIcon(avatarKey: string, size = 20) {
-  switch (avatarKey) {
-    case 'dragonoid':
-    case 'warrior':
-      return <Shield size={size} />;
-    case 'archer':
-      return <Target size={size} />;
-    case 'mage':
-      return <Flame size={size} />;
-    case 'cleric':
-      return <HeartPulse size={size} />;
-    case 'assassin':
-      return <Footprints size={size} />;
-    case 'arcane_knight':
-      return <Swords size={size} />;
-    case 'necromancer':
-      return <Skull size={size} />;
-    case 'druid':
-      return <TreePine size={size} />;
-    case 'engineer':
-      return <TreePine size={size} />;
-    case 'rune_mage':
-      return <BookOpen size={size} />;
-    case 'berserker':
-      return <Flame size={size} />;
-    case 'void_executioner':
-      return <Swords size={size} />;
-    case 'paladin':
-      return <Sun size={size} />;
-    case 'lancer':
-      return <Crosshair size={size} />;
-    case 'bard':
-      return <Music size={size} />;
-    case 'ice_mage':
-      return <Snowflake size={size} />;
-    case 'sniper':
-      return <Crosshair size={size} />;
-    case 'electric_mage':
-      return <Zap size={size} />;
-        case 'wind_mage':
-      return <Wind size={size} />;
-    case 'cartomante':
-      return <Sparkles size={size} />;
-    case 'ceifador':
-      return <Skull size={size} />;
-    case 'invocador':
-      return <PawPrint size={size} />;
-    case 'alquimista':
-      return <FlaskConical size={size} />;
-    case 'dancarina_tempo':
-      return <Clock size={size} />;
-    case 'xama':
-      return <Sparkles size={size} />;
-    case 'artifice':
-      return <Wrench size={size} />;
-    case 'cavaleiro':
-      return <Shield size={size} />;
-    case 'canhoneiro':
-      return <Bomb size={size} />;
-    case 'shinobi_ruptura':
-      return <Sparkles size={size} />;
-    case 'omnimage':
-      return <Sparkles size={size} />;
-    default:
-      return <Shield size={size} />;
-  }
-}
