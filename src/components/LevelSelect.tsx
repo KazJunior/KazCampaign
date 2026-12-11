@@ -151,7 +151,7 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
       {/* Main Command Hub Workspace */}
       <div
         ref={topAnchorRef}
-        className="flex-1 min-w-0 flex flex-col relative bg-[radial-gradient(ellipse_75%_40%_at_50%_0%,rgba(212,173,101,0.085),transparent_65%),radial-gradient(ellipse_55%_30%_at_85%_5%,rgba(76,141,255,0.06),transparent_60%)]"
+        className="flex-1 min-w-0 flex flex-col relative bg-[radial-gradient(ellipse_80%_45%_at_25%_0%,rgba(245,158,11,0.14),transparent_62%),radial-gradient(ellipse_65%_40%_at_88%_6%,rgba(139,92,246,0.14),transparent_60%),radial-gradient(ellipse_55%_40%_at_12%_55%,rgba(16,185,129,0.08),transparent_65%),radial-gradient(ellipse_60%_35%_at_80%_85%,rgba(56,189,248,0.08),transparent_65%)]"
       >
         <HubHeader
           gold={progress.gold}

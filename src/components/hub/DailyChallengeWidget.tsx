@@ -35,25 +35,26 @@ export const DailyChallengeWidget: React.FC<DailyChallengeWidgetProps> = ({
       {onOpenDailyDungeon && (
         <section
           aria-label="Desafio Diário"
-          className="relative overflow-hidden rounded-2xl border border-[#D4AD65]/30 bg-gradient-to-b from-[#1A1F30]/95 to-[#121622]/95 p-5 shadow-xl shadow-black/35 flex flex-col justify-between flex-1"
+          className="relative overflow-hidden rounded-2xl border border-amber-400/35 bg-gradient-to-br from-[#261C3C]/95 via-[#1B1931]/95 to-[#121626]/95 p-5 shadow-xl shadow-black/40 flex flex-col justify-between flex-1"
         >
-          <div className="pointer-events-none absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#D4AD65]/[0.12] blur-2xl" />
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#D4AD65]/60 to-transparent" />
+          <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-amber-500/[0.20] blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-fuchsia-500/[0.15] blur-3xl" />
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-fuchsia-400/70 via-amber-400/80 to-orange-400/75" />
 
           <div className="relative z-10 space-y-3.5">
             {/* Header Badges */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#E5C27E]">
-                <Calendar size={13} className="text-[#D4AD65]" />
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
+                <Calendar size={13} className="text-orange-300" />
                 <span>Desafio Diário</span>
               </span>
 
               {isDailyCompletedToday ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/45 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
                   <CheckCircle2 size={11} /> Concluído Hoje
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D4AD65]/15 text-[#F3D58D] border border-[#D4AD65]/35">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-gradient-to-r from-amber-500/25 to-orange-500/25 text-amber-200 border border-amber-400/45 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
                   <Sparkles size={11} /> Disponível
                 </span>
               )}
@@ -61,34 +62,34 @@ export const DailyChallengeWidget: React.FC<DailyChallengeWidgetProps> = ({
 
             {/* Title & Date */}
             <div>
-              <h3 className="text-lg font-black tracking-tight text-white">
+              <h3 className="text-lg font-black tracking-tight bg-gradient-to-r from-white via-amber-100 to-orange-200 bg-clip-text text-transparent">
                 Fase Diária Aleatória
               </h3>
-              <p className="text-xs text-[#8E98B0] capitalize mt-0.5">{formattedDate}</p>
+              <p className="text-xs text-violet-200/75 capitalize mt-0.5">{formattedDate}</p>
             </div>
 
             {/* Metrics: Timer & Reward */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl bg-[#0B0E16]/85 border border-white/[0.07] px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#7D87A0]">
+              <div className="rounded-xl bg-cyan-500/[0.08] border border-cyan-400/25 px-3 py-2.5">
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cyan-300/90">
                   <Clock size={11} /> Reset em
                 </div>
-                <div className="mt-1 text-xs font-mono font-bold text-[#E5E8F0] tabular-nums">
+                <div className="mt-1 text-xs font-mono font-bold text-cyan-100 tabular-nums">
                   {countdownFormatted}
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#D4AD65]/[0.08] border border-[#D4AD65]/25 px-3 py-2.5">
-                <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#D4AD65]/90">
+              <div className="rounded-xl bg-gradient-to-br from-amber-500/[0.16] to-orange-500/[0.12] border border-amber-400/35 px-3 py-2.5">
+                <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   <Coins size={11} /> Recompensa
                 </div>
-                <div className="mt-1 text-xs font-black text-[#F5C563] tabular-nums">
+                <div className="mt-1 text-xs font-black text-amber-200 tabular-nums">
                   +20k Ouro & 1 Ovo
                 </div>
               </div>
             </div>
 
-            <p className="text-xs text-[#9EA8BE] leading-relaxed">
+            <p className="text-xs text-[#B6BFD8] leading-relaxed">
               Equipe, habilidades e chefes sorteados a cada 24h. Jogue quantas vezes quiser até vencer.
             </p>
           </div>
@@ -98,11 +99,11 @@ export const DailyChallengeWidget: React.FC<DailyChallengeWidgetProps> = ({
             onClick={onOpenDailyDungeon}
             className={`relative z-10 mt-4 w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-[0.08em] flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer ${
               isDailyCompletedToday
-                ? 'bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.12] text-[#E5E8F0]'
-                : 'bg-[#D4AD65]/15 hover:bg-[#D4AD65]/25 border border-[#D4AD65]/55 hover:border-[#E5C27E] text-[#F7E3B5] shadow-lg shadow-[#D4AD65]/10'
+                ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-100'
+                : 'bg-gradient-to-r from-amber-500/25 via-orange-500/25 to-fuchsia-500/20 hover:from-amber-400/35 hover:to-fuchsia-500/30 border border-amber-400/60 hover:border-amber-300 text-amber-100 shadow-lg shadow-amber-500/15'
             }`}
           >
-            <Swords size={15} />
+            <Swords size={15} className={isDailyCompletedToday ? 'text-emerald-300' : 'text-amber-300'} />
             <span>{isDailyCompletedToday ? 'Ver Desafio Diário' : 'Jogar Fase Diária'}</span>
           </button>
         </section>
@@ -112,25 +113,26 @@ export const DailyChallengeWidget: React.FC<DailyChallengeWidgetProps> = ({
       {latestChangelog && onOpenChangelog && (
         <section
           aria-label="Resumo de Novidades"
-          className="rounded-2xl border border-white/[0.08] bg-[#131723]/90 hover:border-[#D4AD65]/35 p-4 transition-all duration-200 flex flex-col justify-between gap-3"
+          className="relative overflow-hidden rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-[#122229]/90 via-[#131929]/90 to-[#141628]/90 hover:border-emerald-400/50 p-4 transition-all duration-200 flex flex-col justify-between gap-3"
         >
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-emerald-400/70 via-cyan-400/65 to-violet-400/60" />
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <Sparkles size={13} className="text-[#D4AD65]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#9EA8BE]">
+                <Sparkles size={13} className="text-emerald-300" />
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-emerald-200/90">
                   Última Atualização
                 </span>
               </div>
-              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
                 {latestVersion}
               </span>
             </div>
 
-            <h4 className="text-xs font-bold text-[#F3F4F8] leading-snug line-clamp-2">
+            <h4 className="text-xs font-bold text-white leading-snug line-clamp-2">
               {latestChangelog.title}
             </h4>
-            <p className="text-[11px] text-[#8E98B0] line-clamp-1">
+            <p className="text-[11px] text-cyan-200/70 line-clamp-1">
               {latestChangelog.tag} • {latestChangelog.date}
             </p>
           </div>
@@ -138,7 +140,7 @@ export const DailyChallengeWidget: React.FC<DailyChallengeWidgetProps> = ({
           <button
             type="button"
             onClick={onOpenChangelog}
-            className="self-start inline-flex items-center gap-1 text-xs font-bold text-[#D4AD65] hover:text-[#F3D58D] transition-colors cursor-pointer group"
+            className="self-start inline-flex items-center gap-1 text-xs font-bold text-emerald-300 hover:text-cyan-200 transition-colors cursor-pointer group"
           >
             <span>Ver novidades</span>
             <ChevronRight

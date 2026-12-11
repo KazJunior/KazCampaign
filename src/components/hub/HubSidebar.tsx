@@ -56,6 +56,8 @@ interface NavItemConfig {
   id?: string;
   label: string;
   icon: React.ReactNode;
+  iconChipClass: string;
+  hoverAccentClass?: string;
   onClick?: () => void;
   active?: boolean;
   badge?: React.ReactNode;
@@ -65,6 +67,8 @@ interface NavItemConfig {
 
 interface NavSectionConfig {
   title: string;
+  dotClass: string;
+  titleColorClass: string;
   items: NavItemConfig[];
 }
 
@@ -114,14 +118,17 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
   const sections: NavSectionConfig[] = [
     {
       title: 'Jogar',
+      dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]',
+      titleColorClass: 'text-amber-300/85',
       items: [
         {
           label: 'Expedição',
-          icon: <Compass size={16} />,
+          icon: <Compass size={15} />,
+          iconChipClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40 shadow-[0_0_12px_rgba(245,158,11,0.22)]',
           onClick: onSelectExpedition,
           active: true,
           badge: hasActiveAdventure ? (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#D4AD65]/20 text-[#E5C27E] border border-[#D4AD65]/30 tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40 tabular-nums">
               F{activeStageNum}
             </span>
           ) : undefined,
@@ -129,7 +136,9 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         },
         {
           label: 'Desafio Diário',
-          icon: <Calendar size={16} />,
+          icon: <Calendar size={15} />,
+          iconChipClass: 'bg-orange-500/18 text-orange-300 border-orange-400/30 group-hover:bg-orange-500/28',
+          hoverAccentClass: 'hover:bg-orange-500/[0.08] hover:border-orange-400/25',
           onClick: onOpenDailyDungeon,
           hidden: !onOpenDailyDungeon,
           badge: isDailyCompletedToday ? (
@@ -137,7 +146,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
               <CheckCircle2 size={14} />
             </span>
           ) : (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#D4AD65]/15 text-[#F0B44D] border border-[#D4AD65]/25">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-gradient-to-r from-amber-500/25 to-orange-500/25 text-amber-200 border border-amber-400/35">
               +20k
             </span>
           ),
@@ -145,7 +154,9 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         },
         {
           label: 'Modo Treino',
-          icon: <Target size={16} />,
+          icon: <Target size={15} />,
+          iconChipClass: 'bg-sky-500/18 text-sky-300 border-sky-400/30 group-hover:bg-sky-500/28',
+          hoverAccentClass: 'hover:bg-sky-500/[0.08] hover:border-sky-400/25',
           onClick: onOpenTrainingMode,
           hidden: !onOpenTrainingMode,
           title: 'Teste todas as classes livremente no campo de treinamento',
@@ -154,21 +165,27 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
     },
     {
       title: 'Progressão & Gestão',
+      dotClass: 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.75)]',
+      titleColorClass: 'text-cyan-300/85',
       items: [
         {
           label: 'Base & Upgrades',
-          icon: <Building2 size={16} />,
+          icon: <Building2 size={15} />,
+          iconChipClass: 'bg-indigo-500/18 text-indigo-300 border-indigo-400/30 group-hover:bg-indigo-500/28',
+          hoverAccentClass: 'hover:bg-indigo-500/[0.08] hover:border-indigo-400/25',
           onClick: onOpenBaseUpgrades,
           hidden: !onOpenBaseUpgrades,
           title: 'Upgrades permanentes de classe, melhorias gerais e forja',
         },
         {
           label: 'Equipamentos',
-          icon: <Package size={16} />,
+          icon: <Package size={15} />,
+          iconChipClass: 'bg-cyan-500/18 text-cyan-300 border-cyan-400/30 group-hover:bg-cyan-500/28',
+          hoverAccentClass: 'hover:bg-cyan-500/[0.08] hover:border-cyan-400/25',
           onClick: onOpenEquipment,
           hidden: !onOpenEquipment,
           badge: (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.06] text-[#A7B0C4] border border-white/[0.07] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/30 tabular-nums">
               {adventureInventoryCount}
             </span>
           ),
@@ -176,11 +193,13 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         },
         {
           label: 'Pets & Ninho',
-          icon: <Egg size={16} />,
+          icon: <Egg size={15} />,
+          iconChipClass: 'bg-emerald-500/18 text-emerald-300 border-emerald-400/30 group-hover:bg-emerald-500/28',
+          hoverAccentClass: 'hover:bg-emerald-500/[0.08] hover:border-emerald-400/25',
           onClick: onOpenPets,
           hidden: !onOpenPets,
           badge: (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.06] text-[#A7B0C4] border border-white/[0.07] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30 tabular-nums">
               {eggCount}/20
             </span>
           ),
@@ -188,11 +207,13 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         },
         {
           label: 'Guarda-Roupa 3D',
-          icon: <Shirt size={16} />,
+          icon: <Shirt size={15} />,
+          iconChipClass: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/35 group-hover:bg-fuchsia-500/30 shadow-[0_0_10px_rgba(217,70,239,0.16)]',
+          hoverAccentClass: 'hover:bg-fuchsia-500/[0.09] hover:border-fuchsia-400/30',
           onClick: onOpenWardrobe,
           hidden: !onOpenWardrobe,
           badge: (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#D4AD65]/15 text-[#F3D58D] border border-[#D4AD65]/30 tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-fuchsia-500/18 text-fuchsia-200 border border-fuchsia-400/35 tabular-nums">
               {unlockedSkinsCount}/{totalUnlockedClassSkinsCount}
             </span>
           ),
@@ -202,17 +223,23 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
     },
     {
       title: 'Objetivos & Recompensas',
+      dotClass: 'bg-fuchsia-400 shadow-[0_0_8px_rgba(232,121,249,0.75)]',
+      titleColorClass: 'text-fuchsia-300/85',
       items: [
         {
           label: 'Missões & Skins',
-          icon: <Palette size={16} />,
+          icon: <Palette size={15} />,
+          iconChipClass: 'bg-pink-500/18 text-pink-300 border-pink-400/30 group-hover:bg-pink-500/28',
+          hoverAccentClass: 'hover:bg-pink-500/[0.08] hover:border-pink-400/25',
           onClick: onOpenClassMissions,
           hidden: !onOpenClassMissions,
           title: 'Missões de classe, habilidades especiais e guarda-roupa',
         },
         {
           label: 'Missões de Linhagem',
-          icon: <Flame size={16} />,
+          icon: <Flame size={15} />,
+          iconChipClass: 'bg-rose-500/18 text-rose-300 border-rose-400/30 group-hover:bg-rose-500/28',
+          hoverAccentClass: 'hover:bg-rose-500/[0.08] hover:border-rose-400/25',
           onClick: onOpenClassUnlockQuests,
           hidden: !onOpenClassUnlockQuests,
           title: 'Missões de desbloqueio de Linhagens Ancestrais',
@@ -220,14 +247,18 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         {
           id: 'open-leaderboard',
           label: 'Ranking',
-          icon: <Trophy size={16} />,
+          icon: <Trophy size={15} />,
+          iconChipClass: 'bg-yellow-500/18 text-yellow-300 border-yellow-400/30 group-hover:bg-yellow-500/28',
+          hoverAccentClass: 'hover:bg-yellow-500/[0.08] hover:border-yellow-400/25',
           onClick: onOpenLeaderboard,
           hidden: !onOpenLeaderboard,
           title: 'Ver classificação global de expedições',
         },
         {
           label: 'Cupons',
-          icon: <Gift size={16} />,
+          icon: <Gift size={15} />,
+          iconChipClass: 'bg-violet-500/18 text-violet-300 border-violet-400/30 group-hover:bg-violet-500/28',
+          hoverAccentClass: 'hover:bg-violet-500/[0.08] hover:border-violet-400/25',
           onClick: onOpenCoupons,
           hidden: !onOpenCoupons,
           title: 'Resgatar cupom promocional ou código de recompensa',
@@ -236,13 +267,17 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
     },
     {
       title: 'Compêndio',
+      dotClass: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]',
+      titleColorClass: 'text-emerald-300/85',
       items: [
         {
           label: 'Bestiário',
-          icon: <BookOpen size={16} />,
+          icon: <BookOpen size={15} />,
+          iconChipClass: 'bg-teal-500/18 text-teal-300 border-teal-400/30 group-hover:bg-teal-500/28',
+          hoverAccentClass: 'hover:bg-teal-500/[0.08] hover:border-teal-400/25',
           onClick: onOpenBestiary,
           badge: (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.06] text-[#A7B0C4] border border-white/[0.07] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/15 text-teal-200 border border-teal-400/30 tabular-nums">
               {discoveredMonstersCount}
             </span>
           ),
@@ -250,11 +285,13 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         },
         {
           label: 'Catálogo de Itens',
-          icon: <Sparkles size={16} />,
+          icon: <Sparkles size={15} />,
+          iconChipClass: 'bg-purple-500/18 text-purple-300 border-purple-400/30 group-hover:bg-purple-500/28',
+          hoverAccentClass: 'hover:bg-purple-500/[0.08] hover:border-purple-400/25',
           onClick: onOpenItemCatalog,
           hidden: !onOpenItemCatalog,
           badge: (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.06] text-[#A7B0C4] border border-white/[0.07] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/15 text-purple-200 border border-purple-400/30 tabular-nums">
               {discoveredItemsCount}/60
             </span>
           ),
@@ -262,10 +299,12 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
         },
         {
           label: 'Histórico de Aventuras',
-          icon: <History size={16} />,
+          icon: <History size={15} />,
+          iconChipClass: 'bg-blue-500/18 text-blue-300 border-blue-400/30 group-hover:bg-blue-500/28',
+          hoverAccentClass: 'hover:bg-blue-500/[0.08] hover:border-blue-400/25',
           onClick: onOpenHistory,
           badge: (
-            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/[0.06] text-[#A7B0C4] border border-white/[0.07] tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-200 border border-blue-400/30 tabular-nums">
               {adventureHistoryCount}/10
             </span>
           ),
@@ -276,18 +315,18 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
   ];
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#0C0F17] text-[#F3F4F8] select-none">
+    <div className="flex flex-col h-full bg-gradient-to-b from-[#101524] via-[#0C101B] to-[#0A0D16] text-[#F3F4F8] select-none relative">
       {/* Brand Header */}
-      <div className="h-16 px-4 flex items-center justify-between border-b border-white/[0.07] shrink-0">
+      <div className="h-16 px-4 flex items-center justify-between border-b border-white/[0.08] shrink-0 bg-gradient-to-r from-amber-500/[0.07] via-transparent to-violet-500/[0.06]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AD65]/25 via-[#D4AD65]/10 to-transparent border border-[#D4AD65]/35 flex items-center justify-center text-[#E5C27E] shadow-[0_0_18px_rgba(212,173,101,0.12)] shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/30 via-orange-500/20 to-violet-500/20 border border-amber-400/45 flex items-center justify-center text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.25)] shrink-0">
             <Swords size={18} />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-black tracking-tight text-white truncate">
+            <div className="text-sm font-black tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent truncate">
               KazCampaign
             </div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8E98B0] truncate">
+            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300/75 truncate">
               Command Hub
             </div>
           </div>
@@ -311,10 +350,13 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
 
           return (
             <div key={section.title} className="space-y-1">
-              <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B7690]">
-                {section.title}
+              <div className="px-2.5 pb-1 flex items-center gap-2">
+                <span className={`w-1.5 h-1.5 rounded-full ${section.dotClass}`} />
+                <span className={`text-[10px] font-extrabold uppercase tracking-[0.14em] ${section.titleColorClass}`}>
+                  {section.title}
+                </span>
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {visibleItems.map((item) => (
                   <button
                     key={item.label}
@@ -322,22 +364,18 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
                     type="button"
                     onClick={() => handleAction(item.onClick)}
                     title={item.title}
-                    className={`group relative w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-200 cursor-pointer text-left ${
+                    className={`group relative w-full flex items-center justify-between gap-2.5 px-2 py-1.5 rounded-xl text-[13px] font-medium transition-all duration-200 cursor-pointer text-left ${
                       item.active
-                        ? 'bg-[#D4AD65]/[0.12] text-[#F7E3B5] font-semibold border border-[#D4AD65]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-                        : 'text-[#A7B0C4] hover:text-white hover:bg-white/[0.045] border border-transparent hover:border-white/[0.06]'
+                        ? 'bg-gradient-to-r from-amber-500/18 via-amber-500/10 to-transparent text-amber-100 font-semibold border border-amber-400/35 shadow-[0_0_18px_rgba(245,158,11,0.12),inset_0_1px_0_rgba(255,255,255,0.08)]'
+                        : `text-[#C5CDE0] hover:text-white border border-transparent ${item.hoverAccentClass || 'hover:bg-white/[0.05] hover:border-white/[0.08]'}`
                     }`}
                   >
                     {item.active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#D4AD65]" />
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-gradient-to-b from-amber-300 to-orange-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]" />
                     )}
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`shrink-0 transition-colors duration-200 ${
-                          item.active
-                            ? 'text-[#E5C27E]'
-                            : 'text-[#77829E] group-hover:text-[#D4AD65]'
-                        }`}
+                        className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all duration-200 ${item.iconChipClass}`}
                       >
                         {item.icon}
                       </span>
@@ -354,11 +392,15 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
 
       {/* Sidebar Footer: Equipped Pet Quick Link */}
       {onOpenPets && (
-        <div className="p-3 border-t border-white/[0.07] shrink-0">
+        <div className="p-3 border-t border-white/[0.08] shrink-0">
           <button
             type="button"
             onClick={() => handleAction(onOpenPets)}
-            className="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] hover:border-[#D4AD65]/35 transition-all duration-200 cursor-pointer group"
+            className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition-all duration-200 cursor-pointer group ${
+              equippedPet
+                ? 'bg-gradient-to-r from-emerald-500/12 via-teal-500/10 to-cyan-500/10 hover:from-emerald-500/20 hover:to-cyan-500/18 border-emerald-400/30 hover:border-emerald-300/50 shadow-[0_0_18px_rgba(16,185,129,0.12)]'
+                : 'bg-white/[0.03] hover:bg-emerald-500/[0.08] border-white/[0.08] hover:border-emerald-400/35'
+            }`}
             title={
               equippedPet
                 ? `Pet Equipado: ${equippedPet.name} (${equippedPet.species})`
@@ -366,30 +408,30 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
             }
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#D4AD65]/10 border border-[#D4AD65]/25 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400/25 to-teal-500/20 border border-emerald-400/35 flex items-center justify-center shrink-0">
                 {equippedPet ? (
                   <PetIcon
                     iconName={equippedPet.iconName}
                     petId={equippedPet.id}
                     size={16}
-                    className="text-[#E5C27E]"
+                    className="text-emerald-300"
                   />
                 ) : (
-                  <Egg size={15} className="text-[#8E98B0]" />
+                  <Egg size={15} className="text-emerald-300/80" />
                 )}
               </div>
               <div className="min-w-0 text-left">
-                <div className="text-[10px] uppercase tracking-wider font-semibold text-[#6B7690]">
+                <div className="text-[10px] uppercase tracking-wider font-bold text-emerald-300/80">
                   Companheiro Ativo
                 </div>
-                <div className="text-xs font-bold text-[#F3F4F8] truncate">
+                <div className="text-xs font-bold text-white truncate">
                   {equippedPet ? equippedPet.name : 'Nenhum pet equipado'}
                 </div>
               </div>
             </div>
             <ChevronRight
               size={14}
-              className="text-[#6B7690] group-hover:text-[#D4AD65] group-hover:translate-x-0.5 transition-all shrink-0"
+              className="text-emerald-300/70 group-hover:text-emerald-200 group-hover:translate-x-0.5 transition-all shrink-0"
             />
           </button>
         </div>

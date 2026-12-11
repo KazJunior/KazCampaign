@@ -74,13 +74,14 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
   const displayUsername = authUser?.username || 'Convidado';
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[#0D1018]/85 backdrop-blur-md border-b border-white/[0.07] px-3 sm:px-6 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-30 h-16 bg-[#0E121E]/85 backdrop-blur-md border-b border-white/[0.09] px-3 sm:px-6 flex items-center justify-between gap-3 relative">
+      <div className="pointer-events-none absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-amber-400/25 via-violet-400/30 to-cyan-400/25" />
       {/* Left: Mobile Trigger + Title */}
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-[#D7DCE8] transition-colors cursor-pointer shrink-0"
+          className="lg:hidden p-2 rounded-xl bg-white/[0.05] hover:bg-amber-500/15 border border-white/[0.10] hover:border-amber-400/40 text-[#E2E6F0] transition-colors cursor-pointer shrink-0"
           aria-label="Abrir menu de navegação"
         >
           <Menu size={18} />
@@ -88,14 +89,15 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
 
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-base sm:text-xl font-black tracking-tight text-white truncate">
+            <h1 className="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent truncate">
               Centro de Expedição
             </h1>
-            <span className="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.12em] bg-white/[0.04] text-[#9EA8BE] border border-white/[0.08]">
+            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.12em] bg-gradient-to-r from-indigo-500/15 via-violet-500/15 to-cyan-500/15 text-indigo-200 border border-indigo-400/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]" />
               RPG Tático • Campanha 50 Fases
             </span>
           </div>
-          <p className="md:hidden text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8E98B0] truncate">
+          <p className="md:hidden text-[10px] font-semibold uppercase tracking-[0.1em] text-indigo-300/80 truncate">
             RPG Tático • Campanha 50 Fases
           </p>
         </div>
@@ -105,14 +107,14 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
       <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {/* 1. Gold Pill */}
         <div
-          className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#D4AD65]/[0.09] border border-[#D4AD65]/30 text-[#F3F4F8] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-orange-500/15 border border-amber-400/45 text-[#F3F4F8] shadow-[0_0_20px_rgba(245,158,11,0.16),inset_0_1px_0_rgba(255,255,255,0.12)]"
           title="Ouro acumulado permanentemente"
         >
-          <Coins size={15} className="text-[#F0B44D] shrink-0" />
-          <span className="text-xs sm:text-sm font-black tracking-tight text-white tabular-nums">
+          <Coins size={15} className="text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.5)] shrink-0" />
+          <span className="text-xs sm:text-sm font-black tracking-tight text-amber-50 tabular-nums">
             {gold.toLocaleString('pt-BR')}
           </span>
-          <span className="hidden xl:inline text-[10px] font-bold uppercase tracking-wider text-[#D4AD65]/90">
+          <span className="hidden xl:inline text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90">
             Ouro
           </span>
         </div>
@@ -123,16 +125,16 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
             id="open-changelog"
             type="button"
             onClick={onOpenChangelog}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-[#D4AD65]/40 text-[#D7DCE8] hover:text-white text-xs font-semibold transition-all duration-200 cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500/12 via-teal-500/10 to-cyan-500/10 hover:from-emerald-500/20 hover:to-cyan-500/20 border border-emerald-400/30 hover:border-emerald-300/55 text-emerald-100 hover:text-white text-xs font-semibold transition-all duration-200 cursor-pointer shadow-[0_0_16px_rgba(16,185,129,0.10)]"
             title="Abrir Log de Atualizações completo"
           >
             <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
             </span>
-            <Sparkles size={13} className="hidden sm:block text-[#D4AD65] shrink-0" />
+            <Sparkles size={13} className="hidden sm:block text-emerald-300 shrink-0" />
             <span className="hidden sm:inline">Novidades</span>
-            <span className="text-[10px] font-extrabold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded-md">
+            <span className="text-[10px] font-extrabold text-emerald-200 bg-emerald-500/25 border border-emerald-400/40 px-1.5 py-0.5 rounded-md">
               {latestVersion}
             </span>
           </button>
@@ -147,12 +149,12 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
             aria-haspopup="menu"
             className={`flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-200 cursor-pointer ${
               menuOpen
-                ? 'bg-white/[0.09] border-[#D4AD65]/45 text-white'
-                : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-[#E2E6F0]'
+                ? 'bg-indigo-500/15 border-indigo-400/50 text-white'
+                : 'bg-white/[0.04] hover:bg-indigo-500/12 border-white/[0.09] hover:border-indigo-400/35 text-[#E2E6F0]'
             }`}
             title="Perfil do jogador, configurações e conta"
           >
-            <div className="w-6 h-6 rounded-lg bg-[#4C8DFF]/15 border border-[#4C8DFF]/30 flex items-center justify-center text-[#77A8FF] shrink-0">
+            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-400/30 to-indigo-500/30 border border-sky-400/40 flex items-center justify-center text-sky-200 shrink-0">
               <UserIcon size={13} />
             </div>
             <span className="hidden sm:inline max-w-[110px] truncate font-bold">
