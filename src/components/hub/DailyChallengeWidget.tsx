@@ -83,8 +83,11 @@ export const DailyChallengeWidget: React.FC<DailyChallengeWidgetProps> = ({
                 <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   <Coins size={11} /> Recompensa
                 </div>
-                <div className="mt-1 text-xs font-black text-amber-200 tabular-nums">
-                  +20k Ouro & 1 Ovo
+                <div className="mt-1 text-[11px] font-black text-amber-200 tabular-nums leading-tight">
+                  +20k Ouro • 1 Ovo
+                </div>
+                <div className="mt-0.5 text-[10px] font-extrabold bg-gradient-to-r from-rose-300 via-amber-200 to-cyan-300 bg-clip-text text-transparent">
+                  +5 Moedas Arco-Íris
                 </div>
               </div>
             </div>

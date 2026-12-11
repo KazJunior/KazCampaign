@@ -4,6 +4,8 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { ObstacleType, TerrainType, TileData, Unit } from '../types/game';
 import { GlbAnimationController, getUnitGlbAnimator } from './GlbAnimationController';
 import { refreshLineageVisualsForModel } from './LineageVisuals3D';
+import { getSkinById } from '../data/classQuests';
+import { applyGlbSkinPalette, createShopSkinAccessories3D } from './SkinVisuals3D';
 
 // Singleton loader instance
 const gltfLoader = new GLTFLoader();
@@ -564,8 +566,12 @@ export function apply3DModelToMiniature(
     return;
   }
 
-  // Fallback apenas se existir uma skin customizada futura ainda sem arquivo .glb
-  if (unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default')) {
+  // Fallback apenas se existir uma skin customizada futura sem .glb nem paleta dinâmica
+  const customSkinDef =
+    unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default')
+      ? getSkinById(unit.skinId)
+      : undefined;
+  if (unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default') && !customSkinDef?.glbPalette) {
     return;
   }
 
@@ -609,8 +615,12 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
     });
   }
 
-  // Dedicated skin GLBs already include sculpted 3D accessories; remove procedural overlay if present
-  if (isSkinGlb) {
+  // Dedicated skin GLBs or dynamic GLB shop skins replace any legacy procedural skin overlay
+  const shopSkinDef =
+    !isSkinGlb && unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default')
+      ? getSkinById(unit.skinId)
+      : undefined;
+  if (isSkinGlb || shopSkinDef?.glbPalette) {
     const proceduralSkinGroup = unitFigure.getObjectByName('skinVisualGroup');
     if (proceduralSkinGroup) {
       unitFigure.remove(proceduralSkinGroup);
@@ -622,6 +632,11 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
         }
       });
     }
+  }
+
+  // Apply multi-slot GLB recoloring for shop skins
+  if (shopSkinDef?.glbPalette) {
+    applyGlbSkinPalette(newModel, shopSkinDef);
   }
 
   newModel.name = 'miniatureChar';
@@ -702,6 +717,14 @@ function swapMiniatureChar(unitFigure: THREE.Group, newModel: THREE.Group, unit:
   }
 
   unitFigure.add(newModel);
+
+  // Attach dynamically anchored 3D accessories for shop skins (crowns, rainbow halos, wings, orbs)
+  if (shopSkinDef?.glbPalette) {
+    const shopAcc = createShopSkinAccessories3D(newModel, shopSkinDef);
+    if (shopAcc) {
+      unitFigure.add(shopAcc);
+    }
+  }
 
   // Re-anchor 3D lineage features (crowns, horns, ears, halos, wings, tails, orbits) to the real GLB geometry
   if (unit.faction === 'player' && unit.lineageId) {

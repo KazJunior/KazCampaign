@@ -30,6 +30,8 @@ import {
   Eye,
   Shirt,
   Dna,
+  ShoppingBag,
+  Coins,
 } from 'lucide-react';
 
 export interface Wardrobe3DModalProps {
@@ -38,6 +40,7 @@ export interface Wardrobe3DModalProps {
   initialSkinId?: string;
   onUpdateProgress: (updated: PlayerProgress) => void;
   onOpenClassMission?: (classKey: string) => void;
+  onOpenSkinShop?: () => void;
   onClose: () => void;
 }
 
@@ -54,6 +57,7 @@ export const Wardrobe3DModal: React.FC<Wardrobe3DModalProps> = ({
   initialSkinId,
   onUpdateProgress,
   onOpenClassMission,
+  onOpenSkinShop,
   onClose,
 }) => {
   // Strictly unlocked hero classes ONLY (locked and secret locked classes are never exposed)
@@ -586,6 +590,16 @@ export const Wardrobe3DModal: React.FC<Wardrobe3DModalProps> = ({
                         >
                           {rarityMeta.label}
                         </span>
+                        {skin.source === 'gold_shop' && (
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md border bg-amber-500/15 text-amber-200 border-amber-400/35">
+                            <Coins size={9} /> Loja
+                          </span>
+                        )}
+                        {skin.source === 'rainbow_shop' && (
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md border bg-gradient-to-r from-rose-500/20 via-amber-400/20 to-cyan-500/20 text-fuchsia-200 border-fuchsia-400/40">
+                            <Sparkles size={9} /> Arco-Íris
+                          </span>
+                        )}
                       </div>
 
                       {skinEquipped ? (
@@ -648,6 +662,49 @@ export const Wardrobe3DModal: React.FC<Wardrobe3DModalProps> = ({
                   <Sparkles size={15} />
                   <span>Equipar Skin</span>
                 </button>
+              ) : activePreviewSkin.source === 'gold_shop' || activePreviewSkin.source === 'rainbow_shop' ? (
+                <div className="space-y-2.5">
+                  <div
+                    className={`rounded-xl p-3 space-y-1.5 border ${
+                      activePreviewSkin.shopCurrency === 'rainbow'
+                        ? 'bg-gradient-to-r from-rose-500/12 via-fuchsia-500/10 to-cyan-500/12 border-fuchsia-400/35'
+                        : 'bg-[#121622] border-amber-500/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span
+                        className={`font-bold flex items-center gap-1.5 ${
+                          activePreviewSkin.shopCurrency === 'rainbow' ? 'text-fuchsia-200' : 'text-amber-300'
+                        }`}
+                      >
+                        <ShoppingBag size={12} className="shrink-0" />
+                        <span>Disponível na Loja de Skins Diária</span>
+                      </span>
+                      <span className="text-[11px] font-black text-white tabular-nums">
+                        {activePreviewSkin.shopCurrency === 'rainbow'
+                          ? `${activePreviewSkin.shopPrice || 100} Arco-Íris`
+                          : `${(activePreviewSkin.shopPrice || 100000).toLocaleString('pt-BR')} Ouro`}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#9EA8BE] leading-snug">
+                      A vitrine diária gira às 00h com 3 skins de Ouro e 2 skins de Moedas Arco-Íris.
+                    </p>
+                  </div>
+
+                  {onOpenSkinShop && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundManager.playSelect();
+                        onOpenSkinShop();
+                      }}
+                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500/20 via-amber-400/20 to-cyan-500/20 hover:from-rose-500/30 hover:to-cyan-500/30 border border-fuchsia-400/45 text-white font-bold text-xs uppercase tracking-[0.08em] flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer"
+                    >
+                      <ShoppingBag size={14} className="text-amber-200" />
+                      <span>Abrir Loja de Skins</span>
+                    </button>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-2.5">
                   <div className="rounded-xl bg-[#121622] border border-amber-500/25 p-3 space-y-2">

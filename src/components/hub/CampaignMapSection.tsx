@@ -340,13 +340,21 @@ export const CampaignMapSection: React.FC<CampaignMapSectionProps> = ({
               </div>
 
               {/* Card Rewards Footer */}
-              <div className="mt-4 pt-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[11px] font-semibold">
+              <div className="mt-4 pt-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2 text-[11px] font-semibold flex-wrap">
                 <span className="inline-flex items-center gap-1 text-[#F0B44D] tabular-nums">
                   <Coins size={12} /> +{level.rewards.gold}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[#C4A6FF] tabular-nums">
                   <Sparkles size={12} /> +{level.rewards.xpPerUnit} XP
                 </span>
+                {level.hasFinalBoss && (
+                  <span
+                    className="w-full inline-flex items-center justify-center gap-1 mt-1 py-0.5 px-2 rounded-md bg-gradient-to-r from-rose-500/20 via-amber-400/20 to-cyan-500/20 border border-fuchsia-400/35 text-[10px] font-black text-fuchsia-200"
+                    title="Recompensa de Chefe: +2 Moedas Arco-Íris para a Loja de Skins"
+                  >
+                    <Sparkles size={10} className="text-amber-300" /> +2 Moedas Arco-Íris
+                  </span>
+                )}
               </div>
             </article>
           );

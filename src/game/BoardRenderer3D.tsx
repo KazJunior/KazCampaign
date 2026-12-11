@@ -295,9 +295,9 @@ export const BoardRenderer3D = forwardRef<BoardRenderer3DHandle, BoardRenderer3D
             child.rotation.y += 0.04;
           } else if (child.name === 'lineageHalo' || child.name === 'skinHalo') {
             child.rotation.z += 0.025;
-          } else if (child.name === 'lineageWingL') {
+          } else if (child.name === 'lineageWingL' || child.name === 'skinWingL') {
             child.rotation.y = -0.28 - Math.sin(time * 3.2) * 0.16;
-          } else if (child.name === 'lineageWingR') {
+          } else if (child.name === 'lineageWingR' || child.name === 'skinWingR') {
             child.rotation.y = 0.28 + Math.sin(time * 3.2) * 0.16;
           }
         });

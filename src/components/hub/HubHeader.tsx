@@ -14,9 +14,11 @@ import {
 
 interface HubHeaderProps {
   gold: number;
+  rainbowCoins: number;
   latestVersion: string;
   authUser?: AuthUser | null;
   onOpenMobileMenu: () => void;
+  onOpenSkinShop?: () => void;
   onOpenChangelog?: () => void;
   onOpenSettings?: () => void;
   onResetProgress: () => void;
@@ -25,9 +27,11 @@ interface HubHeaderProps {
 
 export const HubHeader: React.FC<HubHeaderProps> = ({
   gold,
+  rainbowCoins,
   latestVersion,
   authUser,
   onOpenMobileMenu,
+  onOpenSkinShop,
   onOpenChangelog,
   onOpenSettings,
   onResetProgress,
@@ -118,6 +122,22 @@ export const HubHeader: React.FC<HubHeaderProps> = ({
             Ouro
           </span>
         </div>
+
+        {/* 1b. Rainbow Coins Pill (opens Skin Shop on click) */}
+        <button
+          type="button"
+          onClick={onOpenSkinShop}
+          className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-rose-500/20 via-amber-400/18 via-emerald-400/15 to-cyan-500/20 hover:from-rose-500/30 hover:to-cyan-500/30 border border-fuchsia-400/45 hover:border-fuchsia-300/70 text-white shadow-[0_0_20px_rgba(232,121,249,0.18),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 cursor-pointer"
+          title="Moedas Arco-Íris (+5/dia na Fase Diária e +2 por Chefe) — Clique para abrir a Loja de Skins"
+        >
+          <Sparkles size={14} className="text-fuchsia-300 drop-shadow-[0_0_6px_rgba(232,121,249,0.65)] shrink-0" />
+          <span className="text-xs sm:text-sm font-black tracking-tight bg-gradient-to-r from-rose-200 via-amber-100 to-cyan-200 bg-clip-text text-transparent tabular-nums">
+            {rainbowCoins.toLocaleString('pt-BR')}
+          </span>
+          <span className="hidden xl:inline text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-200/90">
+            Arco-Íris
+          </span>
+        </button>
 
         {/* 2. Single Updates / Changelog Button */}
         {onOpenChangelog && (

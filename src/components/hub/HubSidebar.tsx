@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Shirt,
+  ShoppingBag,
 } from 'lucide-react';
 import { PetIcon } from '../PetIcon';
 
@@ -35,6 +36,7 @@ export interface HubSidebarProps {
   adventureHistoryCount: number;
   unlockedSkinsCount: number;
   totalUnlockedClassSkinsCount: number;
+  dailyShopAvailableCount?: number;
   equippedPet?: PetDefinition | null;
   onSelectExpedition: () => void;
   onOpenDailyDungeon?: () => void;
@@ -43,6 +45,7 @@ export interface HubSidebarProps {
   onOpenEquipment?: () => void;
   onOpenPets?: () => void;
   onOpenWardrobe?: () => void;
+  onOpenSkinShop?: () => void;
   onOpenClassMissions?: () => void;
   onOpenClassUnlockQuests?: () => void;
   onOpenLeaderboard?: () => void;
@@ -85,6 +88,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
   adventureHistoryCount,
   unlockedSkinsCount,
   totalUnlockedClassSkinsCount,
+  dailyShopAvailableCount,
   equippedPet,
   onSelectExpedition,
   onOpenDailyDungeon,
@@ -93,6 +97,7 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
   onOpenEquipment,
   onOpenPets,
   onOpenWardrobe,
+  onOpenSkinShop,
   onOpenClassMissions,
   onOpenClassUnlockQuests,
   onOpenLeaderboard,
@@ -218,6 +223,22 @@ export const HubSidebar: React.FC<HubSidebarProps> = ({
             </span>
           ),
           title: 'Visualizador 3D de Skins & Modelos dos seus heróis desbloqueados',
+        },
+        {
+          label: 'Loja de Skins',
+          icon: <ShoppingBag size={15} />,
+          iconChipClass: 'bg-gradient-to-br from-rose-500/25 via-amber-400/25 to-cyan-500/25 text-amber-200 border-fuchsia-400/45 shadow-[0_0_12px_rgba(232,121,249,0.22)]',
+          hoverAccentClass: 'hover:bg-gradient-to-r hover:from-rose-500/[0.10] hover:via-amber-400/[0.08] hover:to-cyan-500/[0.10] hover:border-fuchsia-400/35',
+          onClick: onOpenSkinShop,
+          hidden: !onOpenSkinShop,
+          badge: (
+            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-gradient-to-r from-rose-500/25 via-amber-400/25 to-cyan-500/25 text-white border border-fuchsia-400/40 tabular-nums">
+              {dailyShopAvailableCount !== undefined && dailyShopAvailableCount > 0
+                ? `${dailyShopAvailableCount} hoje`
+                : 'Diária'}
+            </span>
+          ),
+          title: 'Loja diária com 3 skins de Ouro e 2 skins de Moedas Arco-Íris (atualiza às 00h)',
         },
       ],
     },

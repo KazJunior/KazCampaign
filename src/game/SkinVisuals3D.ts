@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { Unit } from '../types/game';
+import type { ClassSkin, Unit } from '../types/game';
 import { getSkinById } from '../data/classQuests';
+import { measureModelLineageAnchors } from './LineageVisuals3D';
 
 function createGlowMat(color: number, emissiveIntensity = 1.6): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
@@ -1033,4 +1034,331 @@ export function createSkinVisualFeatures3D(unit: Unit): THREE.Group | null {
   }
 
   return skinGroup;
+}
+
+// ============================================================================
+// REAL-TIME GLB SKIN PALETTE RECOLORING & ANCHORED 3D ACCESSORIES (SHOP SKINS)
+// ============================================================================
+
+const PRESERVE_GLB_MATS = [
+  'skin', 'eye_dark', 'eye_catch', 'blush', 'bone', 'skull', 'antler', 'fur',
+  'feather', 'teeth', 'tooth', 'cheek', 'flesh', 'mouth', 'tongue',
+];
+const HAIR_GLB_MATS = ['hair', 'beard', 'stache', 'mane'];
+const TRIM_GLB_MATS = ['gold', 'trim', 'brass', 'clasp', 'buckle', 'crown', 'halo', 'ring'];
+const LEATHER_GLB_MATS = ['leather', 'boot', 'shoe', 'belt', 'strap', 'keg_wood', 'wood', 'bark'];
+const EMISSIVE_GLB_MATS = [
+  'glow', 'gem', 'neon', 'flame', 'rage', 'fuse', 'acid', 'reag', 'blossom',
+  'laser', 'soul', 'fut_', 'past_vio', 'el_', 'prism', 'vital', 'ether', 'volt',
+];
+const WEAPON_GLB_MESHES = [
+  'sw_', 'sword', 'blade', 'light_blade', 'sun_sword', 'void_katana', 'katana',
+  'bow', 'arrow', 'quiver', 'staff', 'wand', 'lance', 'joust_lance', 'spear',
+  'axe', 'scythe', 'dag', 'dagger', 'knife', 'kunai', 'tanto', 'rap_',
+  'rifle', 'r_stock', 'r_body', 'r_barrel', 'r_muzzle', 'r_scope', 'r_slens',
+  'gun', 'cannon', 'cband', 'cmuzzle', 'blaster', 'shield', 'holy_shield',
+  'cav_shield', 'tome', 'book', 'rbook', 's_book', 'lute', 'harp', 'card',
+  'tcard', 'totem', 'tst_', 'sst_', 'rst_', 'ost_', 'ist_', 'wst_',
+  'flask', 'vial', 'potion', 'wrench',
+];
+
+const RAINBOW_SPECTRUM = [0xf43f5e, 0xfb923c, 0xfde047, 0x34d399, 0x38bdf8, 0xa855f7];
+
+/**
+ * Re-palettes a real Blender chibi .glb model using a Shop Skin's multi-slot palette
+ * while preserving skin tone, eyes, blush, bone, and natural face readability.
+ */
+export function applyGlbSkinPalette(model: THREE.Group, skin: ClassSkin): void {
+  const pal = skin.glbPalette;
+  if (!pal) return;
+
+  const clothMainCol = new THREE.Color(pal.clothMain);
+  const clothSubCol = new THREE.Color(pal.clothSub);
+  const armorCol = new THREE.Color(pal.armor);
+  const trimCol = new THREE.Color(pal.trim);
+  const leatherCol = new THREE.Color(pal.leather ?? 0x3f2618);
+  const weaponCol = new THREE.Color(pal.weapon);
+  const glowCol = new THREE.Color(pal.glow);
+  const glow2Col = new THREE.Color(pal.glow2 ?? pal.glow);
+
+  const slotIndexByMatName = new Map<string, number>();
+  let clothCounter = 0;
+  let glowCounter = 0;
+
+  model.traverse((child) => {
+    if (!(child instanceof THREE.Mesh) || !child.material) return;
+    const meshName = (child.name || '').toLowerCase();
+    const isWeaponMesh = WEAPON_GLB_MESHES.some((k) => meshName.startsWith(k) || meshName.includes(k));
+
+    const mats = Array.isArray(child.material) ? child.material : [child.material];
+    const updated = mats.map((rawMat) => {
+      if (!(rawMat instanceof THREE.MeshStandardMaterial)) return rawMat;
+      const mat = rawMat.clone();
+      const mname = (mat.name || '').toLowerCase().split('.')[0];
+
+      // 1. Preserve face, skin, dark eyes, catchlights, blush, bone, feathers
+      if (PRESERVE_GLB_MATS.some((p) => mname.includes(p))) {
+        return mat;
+      }
+
+      // 2. Glowing eye irises
+      if (mname.startsWith('eye_') || mname.includes('iris')) {
+        mat.color.copy(glowCol);
+        mat.emissive.copy(glowCol);
+        mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 1.25);
+        return mat;
+      }
+
+      // 3. Emissive / gems / runes / crystals
+      const hasEmissive =
+        (mat.emissiveIntensity > 0.08 && (mat.emissive.r + mat.emissive.g + mat.emissive.b) > 0.08) ||
+        EMISSIVE_GLB_MATS.some((k) => mname.includes(k));
+      if (hasEmissive) {
+        const idx = slotIndexByMatName.get(`em:${mname}`) ?? glowCounter++;
+        slotIndexByMatName.set(`em:${mname}`, idx);
+        const chosen = idx % 2 === 0 ? glowCol : glow2Col;
+        mat.color.copy(chosen).lerp(new THREE.Color(0xffffff), 0.16);
+        mat.emissive.copy(chosen);
+        mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 1.5);
+        return mat;
+      }
+
+      // 4. Hair / beard / mane
+      if (HAIR_GLB_MATS.some((h) => mname.includes(h))) {
+        if (pal.hair !== undefined) {
+          mat.color.setHex(pal.hair);
+        }
+        return mat;
+      }
+
+      // 5. Trim / gold / brass / clasps
+      if (TRIM_GLB_MATS.some((t) => mname.includes(t))) {
+        mat.color.copy(trimCol);
+        mat.metalness = 0.86;
+        mat.roughness = 0.24;
+        return mat;
+      }
+
+      // 6. Dedicated weapon recoloring
+      if (isWeaponMesh) {
+        if (mat.metalness >= 0.4) {
+          mat.color.copy(weaponCol);
+          mat.metalness = Math.max(mat.metalness, 0.78);
+          mat.roughness = Math.min(mat.roughness, 0.28);
+        } else {
+          mat.color.copy(weaponCol).lerp(trimCol, 0.25);
+        }
+        return mat;
+      }
+
+      // 7. Leather / boots / wood
+      if (LEATHER_GLB_MATS.some((l) => mname.includes(l))) {
+        mat.color.copy(leatherCol);
+        return mat;
+      }
+
+      // 8. Metallic armor plates
+      const isArmor =
+        mat.metalness >= 0.42 ||
+        ['steel', 'iron', 'plate', 'armor', 'metal', 'silver', 'helm', 'cuirass', 'gunmetal', 'barrel'].some((a) =>
+          mname.includes(a)
+        );
+      if (isArmor) {
+        mat.color.copy(armorCol);
+        mat.metalness = pal.metalness ?? 0.82;
+        mat.roughness = pal.roughness ?? 0.26;
+        if (pal.rainbowShimmer) {
+          mat.emissive.copy(glowCol);
+          mat.emissiveIntensity = 0.14;
+        }
+        return mat;
+      }
+
+      // 9. Cloth / robes / tunics / capes — alternate main & secondary palette slots per material name
+      let cSlot = slotIndexByMatName.get(`cl:${mname}`);
+      if (cSlot === undefined) {
+        cSlot = clothCounter++;
+        slotIndexByMatName.set(`cl:${mname}`, cSlot);
+      }
+      mat.color.copy(cSlot % 2 === 0 ? clothMainCol : clothSubCol);
+      if (pal.rainbowShimmer && cSlot % 2 === 0) {
+        mat.emissive.copy(glow2Col);
+        mat.emissiveIntensity = 0.10;
+      }
+      return mat;
+    });
+
+    child.material = Array.isArray(child.material) ? updated : updated[0];
+  });
+}
+
+/**
+ * Builds dynamically-anchored 3D accessories (crowns, prismatic rainbow halos, wings,
+ * orbiting shards/orbs, pauldrons, floor auras) for shop skins using the real GLB bounds.
+ */
+export function createShopSkinAccessories3D(model: THREE.Group, skin: ClassSkin): THREE.Group | null {
+  const pal = skin.glbPalette;
+  const accs = pal?.accessories;
+  if (!pal || !accs || accs.length === 0) return null;
+
+  const a = measureModelLineageAnchors(model);
+  const fs = a.featureScale;
+  const group = new THREE.Group();
+  group.name = 'skinVisualGroup';
+
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: pal.trim,
+    emissive: pal.trim,
+    emissiveIntensity: 0.35,
+    metalness: 0.88,
+    roughness: 0.2,
+  });
+  const glowMat = createGlowMat(pal.glow, 1.35);
+  const glow2Mat = createGlowMat(pal.glow2 ?? pal.glow, 1.35);
+  const armorMat = new THREE.MeshStandardMaterial({
+    color: pal.armor,
+    metalness: 0.82,
+    roughness: 0.25,
+  });
+
+  for (const acc of accs) {
+    if (acc === 'crown') {
+      const crown = new THREE.Group();
+      crown.position.set(0, a.headTopY + 0.02, a.headCenterZ);
+      crown.scale.setScalar(fs);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.015, 8, 20), trimMat);
+      band.rotation.x = Math.PI / 2;
+      crown.add(band);
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2;
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 5), trimMat);
+        spike.position.set(Math.cos(ang) * 0.11, 0.032, Math.sin(ang) * 0.11);
+        crown.add(spike);
+      }
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.026, 0), glowMat);
+      gem.position.set(0, 0.028, 0.125);
+      crown.add(gem);
+      group.add(crown);
+    } else if (acc === 'halo') {
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.16 * fs, 0.016 * fs, 8, 24), glowMat);
+      halo.name = 'skinHalo';
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(0, a.haloY, a.headCenterZ);
+      group.add(halo);
+    } else if (acc === 'prism_halo') {
+      // Multi-color rainbow halo floating cleanly above the hero's head/hat
+      const haloGroup = new THREE.Group();
+      haloGroup.name = 'skinOrbit';
+      haloGroup.position.set(0, a.haloY, a.headCenterZ);
+      const segArc = (Math.PI * 2) / RAINBOW_SPECTRUM.length;
+      RAINBOW_SPECTRUM.forEach((hex, idx) => {
+        const seg = new THREE.Mesh(
+          new THREE.TorusGeometry(0.165 * fs, 0.018 * fs, 8, 10, segArc * 0.92),
+          createGlowMat(hex, 1.5)
+        );
+        seg.rotation.x = Math.PI / 2;
+        seg.rotation.z = idx * segArc;
+        haloGroup.add(seg);
+
+        const pipAng = (idx + 0.5) * segArc;
+        const pip = new THREE.Mesh(new THREE.OctahedronGeometry(0.022 * fs, 0), createGlowMat(hex, 1.7));
+        pip.position.set(Math.cos(pipAng) * 0.165 * fs, 0.02 * fs, Math.sin(pipAng) * 0.165 * fs);
+        haloGroup.add(pip);
+      });
+      group.add(haloGroup);
+    } else if (acc === 'back_ring') {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24 * fs, 0.016 * fs, 8, 24), glowMat);
+      ring.name = 'skinHalo';
+      ring.position.set(0, a.backY + 0.12, a.backZ - 0.05);
+      group.add(ring);
+    } else if (acc === 'ground_aura') {
+      const aura = new THREE.Mesh(
+        new THREE.TorusGeometry(0.35, 0.015, 8, 28),
+        pal.rainbowShimmer ? createGlowMat(pal.glow, 1.6) : glowMat
+      );
+      aura.rotation.x = Math.PI / 2;
+      aura.position.set(0, 0.086, 0);
+      group.add(aura);
+    } else if (acc === 'spiked_pauldrons') {
+      for (const side of [-1, 1]) {
+        const spk = new THREE.Mesh(new THREE.ConeGeometry(0.036 * fs, 0.13 * fs, 6), armorMat);
+        spk.position.set(side * (a.shoulderHalfX + 0.02), a.shoulderY + 0.03, 0);
+        spk.rotation.z = -side * 0.52;
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.022 * fs, 0), glowMat);
+        gem.position.set(side * (a.shoulderHalfX + 0.01), a.shoulderY + 0.055, 0.02);
+        group.add(spk, gem);
+      }
+    } else if (acc === 'wings') {
+      for (const side of [-1, 1]) {
+        const wGroup = new THREE.Group();
+        wGroup.name = side < 0 ? 'skinWingL' : 'skinWingR';
+        wGroup.position.set(side * 0.09, a.backY + 0.04, a.backZ - 0.03);
+        wGroup.rotation.y = side * 0.28;
+        for (let f = 0; f < 3; f++) {
+          const mat = pal.rainbowShimmer
+            ? createGlowMat(RAINBOW_SPECTRUM[(f * 2 + (side > 0 ? 1 : 0)) % RAINBOW_SPECTRUM.length], 1.15)
+            : f === 0
+              ? glowMat
+              : trimMat;
+          const feather = new THREE.Mesh(
+            new THREE.CapsuleGeometry((0.036 - f * 0.005) * fs, (0.24 - f * 0.04) * fs, 6, 8),
+            mat
+          );
+          feather.position.set(side * (0.15 + f * 0.068) * fs, (0.11 - f * 0.055) * fs, -0.02);
+          feather.rotation.z = -side * (0.48 + f * 0.18);
+          wGroup.add(feather);
+        }
+        group.add(wGroup);
+      }
+    } else if (acc === 'dragon_wings') {
+      for (const side of [-1, 1]) {
+        const wGroup = new THREE.Group();
+        wGroup.name = side < 0 ? 'skinWingL' : 'skinWingR';
+        wGroup.position.set(side * 0.09, a.backY + 0.04, a.backZ - 0.03);
+        wGroup.rotation.y = side * 0.28;
+        const blade = new THREE.Mesh(
+          new THREE.BoxGeometry(0.30 * fs, 0.22 * fs, 0.022),
+          pal.rainbowShimmer ? createGlowMat(pal.glow, 1.1) : glowMat
+        );
+        blade.position.set(side * 0.16 * fs, 0.07 * fs, -0.02);
+        blade.rotation.z = -side * 0.34;
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.03 * fs, 0.14 * fs, 5), trimMat);
+        claw.position.set(side * 0.29 * fs, 0.18 * fs, -0.02);
+        claw.rotation.z = -side * 0.45;
+        wGroup.add(blade, claw);
+        group.add(wGroup);
+      }
+    } else if (acc === 'orbit_shards' || acc === 'orbit_orbs' || acc === 'prism_orbs') {
+      const orbit = new THREE.Group();
+      orbit.name = 'skinOrbit';
+      orbit.position.set(0, a.orbitY + 0.06, 0);
+      const count = acc === 'prism_orbs' ? 4 : 3;
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2;
+        const mat =
+          acc === 'prism_orbs'
+            ? createGlowMat(RAINBOW_SPECTRUM[(i * 2) % RAINBOW_SPECTRUM.length], 1.55)
+            : i % 2 === 0
+              ? glowMat
+              : glow2Mat;
+        const geo =
+          acc === 'orbit_orbs'
+            ? new THREE.SphereGeometry(0.032 * fs, 10, 10)
+            : new THREE.OctahedronGeometry(0.036 * fs, 0);
+        const mesh = new THREE.Mesh(geo, mat);
+        if (acc === 'orbit_shards' || acc === 'prism_orbs') {
+          mesh.scale.set(0.75, 1.35, 0.75);
+        }
+        mesh.position.set(
+          Math.cos(ang) * a.orbitRadius,
+          Math.sin(ang * 2) * 0.04,
+          Math.sin(ang) * a.orbitRadius
+        );
+        orbit.add(mesh);
+      }
+      group.add(orbit);
+    }
+  }
+
+  return group;
 }

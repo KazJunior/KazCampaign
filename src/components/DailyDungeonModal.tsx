@@ -126,14 +126,14 @@ export const DailyDungeonModal: React.FC<DailyDungeonModalProps> = ({
 
                 <p className="text-xs text-[#A7B0C4] max-w-xl">
                   {isCompletedToday
-                    ? 'Você já superou o desafio do dia e garantiu seus 20.000 de ouro! O próximo desafio aleatório será liberado exatamente à meia-noite.'
-                    : 'Complete a fase para receber a recompensa. Você pode tentar quantas vezes quiser até passar! Derrotas não consomem o desafio.'}
+                    ? 'Você já superou o desafio do dia e garantiu +20.000 Ouro, +5 Moedas Arco-Íris e 1 Ovo! O próximo desafio aleatório será liberado exatamente à meia-noite.'
+                    : 'Complete a fase para receber a recompensa diária (+20.000 Ouro, +5 Moedas Arco-Íris e 1 Ovo). Derrotas não consomem o desafio.'}
                 </p>
               </div>
             </div>
 
-            {/* Caixa com o valor em Ouro + Ovo Garantido */}
-            <div className="bg-[#10131C] border border-[#D4AD65]/40 rounded-xl px-5 py-3 text-center shrink-0 shadow-md space-y-0.5">
+            {/* Caixa com o valor em Ouro + Moedas Arco-Íris + Ovo Garantido */}
+            <div className="bg-[#10131C] border border-[#D4AD65]/40 rounded-xl px-5 py-3 text-center shrink-0 shadow-md space-y-1">
               <div className="text-[10px] uppercase font-bold text-[#A7B0C4] tracking-wider">
                 Recompensa
               </div>
@@ -141,7 +141,10 @@ export const DailyDungeonModal: React.FC<DailyDungeonModalProps> = ({
                 <Coins size={22} className="text-[#FFD700]" />
                 <span>+20.000</span>
               </div>
-              <div className="text-[10px] font-bold text-[#A7B0C4]">Ouro + 1 Ovo (100%)</div>
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500/20 via-amber-400/20 to-cyan-500/20 border border-fuchsia-400/40 text-[11px] font-black text-fuchsia-200">
+                <Sparkles size={11} className="text-amber-300" /> +5 Moedas Arco-Íris
+              </div>
+              <div className="text-[10px] font-bold text-[#A7B0C4]">+ 1 Ovo (100%)</div>
             </div>
           </div>
         </div>

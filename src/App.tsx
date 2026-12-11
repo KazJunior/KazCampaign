@@ -141,6 +141,7 @@ import { PetModal } from './components/PetModal';
 import { CouponModal } from './components/CouponModal';
 import { ClassMissionsModal } from './components/ClassMissionsModal';
 import { Wardrobe3DModal } from './components/Wardrobe3DModal';
+import { SkinShopModal } from './components/SkinShopModal';
 import { getEquippedSkin, incrementClassStat, incrementPartyStats } from './data/classQuests';
 import { TrainingModeModal, type TrainingModeConfig } from './components/TrainingModeModal';
 import { DailyDungeonModal } from './components/DailyDungeonModal';
@@ -259,11 +260,19 @@ export function App() {
   const [showClassMissionsModal, setShowClassMissionsModal] = useState(false);
   const [classMissionsInitialClass, setClassMissionsInitialClass] = useState<string | undefined>(undefined);
   const [wardrobeModalState, setWardrobeModalState] = useState<{ classKey?: string; skinId?: string } | null>(null);
+  const [showSkinShopModal, setShowSkinShopModal] = useState(false);
   const [showClassUnlockQuestsModal, setShowClassUnlockQuestsModal] = useState(false);
 
   const handleOpenWardrobe = (classKey?: string, skinId?: string) => {
     setShowClassMissionsModal(false);
+    setShowSkinShopModal(false);
     setWardrobeModalState({ classKey, skinId });
+  };
+
+  const handleOpenSkinShop = () => {
+    setWardrobeModalState(null);
+    setShowClassMissionsModal(false);
+    setShowSkinShopModal(true);
   };
 
   const handleOpenClassMissionsForClass = (classKey?: string) => {
@@ -460,6 +469,10 @@ export function App() {
         const merged: PlayerProgress = {
           ...DEFAULT_PROGRESS,
           gold: Math.max(typeof cloudP.gold === 'number' ? cloudP.gold : 0, Number(localP.gold) || 0),
+          rainbowCoins: Math.max(
+            typeof cloudP.rainbowCoins === 'number' ? cloudP.rainbowCoins : 0,
+            Number(localP.rainbowCoins) || 0
+          ),
           unlockedLevel: Math.max(
             1,
             Number(cloudP.unlockedLevel) || 1,
@@ -12902,9 +12915,11 @@ export function App() {
       const todayStr = getTodayDateString();
       const alreadyCompletedToday = latestProg.dailyDungeon?.lastCompletedDate === todayStr;
 
-      // Recompensa de 20 mil de ouro + 1 Ovo garantido (100%) ao concluir o Desafio Diário
+      // Recompensa de 20 mil de ouro + 5 Moedas Arco-Íris + 1 Ovo garantido (100%) ao concluir o Desafio Diário
       const rewardGold = alreadyCompletedToday ? 0 : 20000;
+      const rewardRainbowCoins = alreadyCompletedToday ? 0 : 5;
       const updatedGold = latestProg.gold + rewardGold;
+      const updatedRainbowCoins = (Number(latestProg.rainbowCoins) || 0) + rewardRainbowCoins;
       const updatedDailyEggs = [...(latestProg.eggs || [])];
       const dailyDroppedEggs: PetEgg[] = [];
       if (!alreadyCompletedToday && updatedDailyEggs.length < MAX_EGGS_LIMIT) {
@@ -12939,6 +12954,7 @@ export function App() {
       let updatedProgress: PlayerProgress = {
         ...dailyProgWithMissions,
         gold: updatedGold,
+        rainbowCoins: updatedRainbowCoins,
         eggs: updatedDailyEggs,
         dailyDungeon: {
           lastCompletedDate: todayStr,
@@ -12983,6 +12999,7 @@ export function App() {
       setVictorySummary({
         xpGained: 5000,
         goldGained: rewardGold,
+        rainbowCoinsGained: rewardRainbowCoins,
         survivingUnits: partyUnits,
         levelUps: [],
         droppedEggs: dailyDroppedEggs,
@@ -13147,6 +13164,8 @@ export function App() {
     const completedList = Array.from(new Set([...latestProg.completedLevels, currentLevel.id]));
     const totalGold = (Number(latestProg.gold) || 0) + goldReward;
     const totalRunGold = (Number(latestProg.activeAdventure?.goldEarnedInRun) || 0) + goldReward;
+    const bossRainbowReward = currentLevel.hasFinalBoss ? 2 : 0;
+    const totalRainbowCoins = (Number(latestProg.rainbowCoins) || 0) + bossRainbowReward;
 
     // Drop de itens ao final da fase com base nos monstros presentes e no bônus de drop
     const dropBonusLvl = getGeneralDropBonus(latestProg.generalUpgrades?.dropRate || 0);
@@ -13252,6 +13271,7 @@ export function App() {
       unlockedLevel: nextUnlocked,
       completedLevels: completedList,
       gold: totalGold,
+      rainbowCoins: totalRainbowCoins,
       unlockedClasses: finalUnlockedClasses,
       unitsState: nextUnitsState,
       activeAdventure: updatedActiveAdventure,
@@ -13298,6 +13318,7 @@ export function App() {
     setVictorySummary({
       xpGained: xpReward,
       goldGained: goldReward,
+      rainbowCoinsGained: bossRainbowReward,
       survivingUnits: partyUnits,
       levelUps,
       droppedEggs: newDroppedEggs,
@@ -13708,6 +13729,7 @@ export function App() {
           onOpenTrainingMode={() => setShowTrainingModal(true)}
           onOpenClassMissions={() => handleOpenClassMissionsForClass()}
           onOpenWardrobe={() => handleOpenWardrobe()}
+          onOpenSkinShop={handleOpenSkinShop}
           onOpenDailyDungeon={() => setShowDailyDungeonModal(true)}
           onOpenClassUnlockQuests={() => setShowClassUnlockQuestsModal(true)}
           onOpenLeaderboard={() => setShowLeaderboard(true)}
@@ -13861,7 +13883,16 @@ export function App() {
             initialSkinId={wardrobeModalState.skinId}
             onUpdateProgress={handleUpdateProgressWithSkins}
             onOpenClassMission={(cKey) => handleOpenClassMissionsForClass(cKey)}
+            onOpenSkinShop={handleOpenSkinShop}
             onClose={() => setWardrobeModalState(null)}
+          />
+        )}
+        {showSkinShopModal && (
+          <SkinShopModal
+            progress={progress}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onOpenWardrobe={(cKey, skinId) => handleOpenWardrobe(cKey, skinId)}
+            onClose={() => setShowSkinShopModal(false)}
           />
         )}
       </>
@@ -13916,7 +13947,16 @@ export function App() {
             initialSkinId={wardrobeModalState.skinId}
             onUpdateProgress={handleUpdateProgressWithSkins}
             onOpenClassMission={(cKey) => handleOpenClassMissionsForClass(cKey)}
+            onOpenSkinShop={handleOpenSkinShop}
             onClose={() => setWardrobeModalState(null)}
+          />
+        )}
+        {showSkinShopModal && (
+          <SkinShopModal
+            progress={progress}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onOpenWardrobe={(cKey, skinId) => handleOpenWardrobe(cKey, skinId)}
+            onClose={() => setShowSkinShopModal(false)}
           />
         )}
       </>
@@ -14434,7 +14474,16 @@ export function App() {
             initialSkinId={wardrobeModalState.skinId}
             onUpdateProgress={handleUpdateProgressWithSkins}
             onOpenClassMission={(cKey) => handleOpenClassMissionsForClass(cKey)}
+            onOpenSkinShop={handleOpenSkinShop}
             onClose={() => setWardrobeModalState(null)}
+          />
+        )}
+        {showSkinShopModal && (
+          <SkinShopModal
+            progress={progress}
+            onUpdateProgress={handleUpdateProgressWithSkins}
+            onOpenWardrobe={(cKey, skinId) => handleOpenWardrobe(cKey, skinId)}
+            onClose={() => setShowSkinShopModal(false)}
           />
         )}
         {isTrainingMode && showLiveTrainingSkillPicker && (

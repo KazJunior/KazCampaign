@@ -4,10 +4,13 @@ import { getCachedSkinModel, getCachedUnitModel, getSkinModelKey } from './Model
 import { createLineageVisualFeatures3D, measureModelLineageAnchors } from './LineageVisuals3D';
 import { NORMAL_MONSTER_BUILDERS } from './NormalMonsterBuilders';
 import {
+  applyGlbSkinPalette,
   applySkinThemeToMiniature,
+  createShopSkinAccessories3D,
   createSkinPedestalAccent,
   createSkinVisualFeatures3D,
 } from './SkinVisuals3D';
+import { getSkinById } from '../data/classQuests';
 
 /**
  * Creates the organic 3D tabletop miniature model (Option 1)
@@ -27,10 +30,15 @@ export function createOrganicMiniatureModel(
 
   // 2. Character / Monster Miniature Mesh (3D GLB Model with procedural fallback)
   const hasCustomSkin = Boolean(unit.faction === 'player' && unit.skinId && !unit.skinId.endsWith('_default'));
+  const customSkinDef = hasCustomSkin ? getSkinById(unit.skinId) : undefined;
   const skinGlbKey = getSkinModelKey(unit);
   const cachedSkinModel = !forceProcedural && skinGlbKey ? getCachedSkinModel(skinGlbKey) : null;
-  const cachedBaseModel = !forceProcedural && !hasCustomSkin ? getCachedUnitModel(unit.avatarKey) : null;
+  const cachedBaseModel =
+    !forceProcedural && (!hasCustomSkin || Boolean(customSkinDef?.glbPalette))
+      ? getCachedUnitModel(unit.avatarKey)
+      : null;
   const usingSkinGlb = Boolean(cachedSkinModel);
+  const usingShopSkinGlb = Boolean(!usingSkinGlb && cachedBaseModel && customSkinDef?.glbPalette);
   const usingAnyGlb = Boolean(cachedSkinModel || cachedBaseModel);
   const charMesh = cachedSkinModel || cachedBaseModel || buildCharacterMesh(unit);
   charMesh.name = 'miniatureChar';
@@ -45,7 +53,9 @@ export function createOrganicMiniatureModel(
       charMesh.position.y += 0.075 - scaledBox.min.y;
     }
   }
-  if (!usingSkinGlb) {
+  if (usingShopSkinGlb && customSkinDef) {
+    applyGlbSkinPalette(charMesh, customSkinDef);
+  } else if (!usingSkinGlb) {
     applySkinThemeToMiniature(charMesh, unit);
   }
   group.add(charMesh);
@@ -56,8 +66,11 @@ export function createOrganicMiniatureModel(
     group.add(createLineageVisualFeatures3D(unit, anchors));
   }
 
-  // 2c. 3D Skin Visual Features (only for procedural fallback; skin GLBs have sculpted 3D accessories baked in)
-  if (unit.faction === 'player' && unit.skinId && !usingSkinGlb) {
+  // 2c. 3D Skin Visual Features (anchored accessories for shop GLB skins, or legacy procedural fallback)
+  if (usingShopSkinGlb && customSkinDef) {
+    const shopAcc = createShopSkinAccessories3D(charMesh, customSkinDef);
+    if (shopAcc) group.add(shopAcc);
+  } else if (unit.faction === 'player' && unit.skinId && !usingSkinGlb) {
     const skinVisuals = createSkinVisualFeatures3D(unit);
     if (skinVisuals) group.add(skinVisuals);
   }

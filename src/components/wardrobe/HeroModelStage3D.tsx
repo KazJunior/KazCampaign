@@ -248,9 +248,9 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
           child.rotation.y += 0.035;
         } else if (child.name === 'lineageHalo' || child.name === 'skinHalo') {
           child.rotation.z += 0.022;
-        } else if (child.name === 'lineageWingL') {
+        } else if (child.name === 'lineageWingL' || child.name === 'skinWingL') {
           child.rotation.y = -0.28 - Math.sin(elapsed * 3.0) * 0.14;
-        } else if (child.name === 'lineageWingR') {
+        } else if (child.name === 'lineageWingR' || child.name === 'skinWingR') {
           child.rotation.y = 0.28 + Math.sin(elapsed * 3.0) * 0.14;
         }
       });
@@ -358,8 +358,9 @@ export const HeroModelStage3D: React.FC<HeroModelStage3DProps> = ({
 
     const skinGlbKey = getSkinModelKey(unit);
     const hasCustomSkin = Boolean(unit.skinId && !unit.skinId.endsWith('_default'));
+    const hasShopGlbPalette = Boolean(skin.glbPalette);
     const wantSkinGlb = Boolean(skinGlbKey);
-    const wantBaseGlb = !hasCustomSkin && AVAILABLE_GLB_MODELS.has(unit.avatarKey);
+    const wantBaseGlb = (!hasCustomSkin || hasShopGlbPalette) && AVAILABLE_GLB_MODELS.has(unit.avatarKey);
     const wantGlb = wantSkinGlb || wantBaseGlb;
 
     const fig = createOrganicMiniatureModel(unit, emptyGroup, emptyGroup, !wantGlb);

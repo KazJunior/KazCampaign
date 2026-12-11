@@ -1,5 +1,6 @@
 import type { ClassMission, ClassSkin, PlayerProgress } from '../types/game';
 import { normalizeClassId } from './units';
+import { SHOP_SKINS_BY_CLASS } from './skinShop';
 
 // ============================================================================
 // 1. SKINS DE CADA CLASSE (Padrão + 2 Desbloqueáveis por Missões)
@@ -2385,8 +2386,16 @@ export const CLASS_MISSIONS: Record<string, ClassMission[]> = {
 };
 
 // ============================================================================
-// 3. FLAT LISTS & QUICK LOOKUPS
+// 3. FLAT LISTS & QUICK LOOKUPS (including 116 Daily Skin Shop skins)
 // ============================================================================
+for (const [cKey, shopSkins] of Object.entries(SHOP_SKINS_BY_CLASS)) {
+  if (CLASS_SKINS[cKey]) {
+    CLASS_SKINS[cKey] = [...CLASS_SKINS[cKey], ...shopSkins];
+  } else {
+    CLASS_SKINS[cKey] = [...shopSkins];
+  }
+}
+
 export const ALL_CLASS_MISSIONS: ClassMission[] = Object.values(CLASS_MISSIONS).flat();
 export const ALL_CLASS_SKINS: ClassSkin[] = Object.values(CLASS_SKINS).flat();
 

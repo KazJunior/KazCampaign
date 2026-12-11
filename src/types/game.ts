@@ -509,6 +509,7 @@ export interface PlayerProgress {
   unlockedLevel: number;
   completedLevels: number[];
   gold: number; // Persistent gold kept across all runs
+  rainbowCoins?: number; // Persistent Rainbow Coins earned from Daily Dungeon (5/day) & Boss stages (2/boss)
   unlockedClasses: string[]; // Persistent unlocked playable class names
   selectedPartyClasses: string[]; // Current 4 classes
   selectedPartyLineages?: Record<string, string>; // className -> lineageId
@@ -676,6 +677,37 @@ export interface ClassMission {
   rewardGold: number;
 }
 
+export type ShopSkinAccessory =
+  | 'crown'
+  | 'halo'
+  | 'prism_halo'
+  | 'wings'
+  | 'dragon_wings'
+  | 'orbit_shards'
+  | 'orbit_orbs'
+  | 'prism_orbs'
+  | 'ground_aura'
+  | 'back_ring'
+  | 'spiked_pauldrons';
+
+export interface SkinGlbPalette {
+  clothMain: number;
+  clothSub: number;
+  armor: number;
+  trim: number;
+  leather?: number;
+  wood?: number;
+  weapon: number;
+  weaponAccent?: number;
+  glow: number;
+  glow2?: number;
+  hair?: number;
+  metalness?: number;
+  roughness?: number;
+  rainbowShimmer?: boolean;
+  accessories?: ShopSkinAccessory[];
+}
+
 export interface ClassSkin {
   id: string;
   className: string;
@@ -689,6 +721,10 @@ export interface ClassSkin {
   accentGlow: string;
   badge: string;
   unlockedByDefault?: boolean;
+  source?: 'default' | 'mission' | 'gold_shop' | 'rainbow_shop';
+  shopCurrency?: 'gold' | 'rainbow';
+  shopPrice?: number;
+  glbPalette?: SkinGlbPalette;
 }
 
 export interface DailyDungeonState {

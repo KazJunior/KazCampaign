@@ -5,6 +5,7 @@ import type { AuthUser } from '../utils/api';
 import { getPetById } from '../data/pets';
 import { CLASS_DEFINITIONS } from '../data/units';
 import { getClassSkins, isSkinUnlocked } from '../data/classQuests';
+import { getDailySkinShopSelection } from '../data/skinShop';
 import { GAME_CHANGELOG } from '../data/changelog';
 import {
   getTodayDateString,
@@ -37,6 +38,7 @@ interface LevelSelectProps {
   onOpenTrainingMode?: () => void;
   onOpenClassMissions?: () => void;
   onOpenWardrobe?: () => void;
+  onOpenSkinShop?: () => void;
   onOpenDailyDungeon?: () => void;
   onOpenClassUnlockQuests?: () => void;
   onOpenLeaderboard?: () => void;
@@ -64,6 +66,7 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
   onOpenTrainingMode,
   onOpenClassMissions,
   onOpenWardrobe,
+  onOpenSkinShop,
   onOpenDailyDungeon,
   onOpenClassUnlockQuests,
   onOpenLeaderboard,
@@ -109,6 +112,12 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
     }
   }
 
+  const dailyShopSelection = getDailySkinShopSelection(todayDateKey);
+  const dailyShopAll = [...dailyShopSelection.goldOffers, ...dailyShopSelection.rainbowOffers];
+  const dailyShopAvailableCount = dailyShopAll.filter(
+    (s) => !isSkinUnlocked(s.id, progress.unlockedClassSkins)
+  ).length;
+
   const currentLevelInfo = getLevelById(currentStageNum) || LEVELS[0];
 
   const handleSelectExpedition = () => {
@@ -131,6 +140,7 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
         adventureHistoryCount={adventureHistoryCount}
         unlockedSkinsCount={unlockedSkinsCount}
         totalUnlockedClassSkinsCount={totalUnlockedClassSkinsCount}
+        dailyShopAvailableCount={dailyShopAvailableCount}
         equippedPet={equippedPet}
         onSelectExpedition={handleSelectExpedition}
         onOpenDailyDungeon={onOpenDailyDungeon}
@@ -139,6 +149,7 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
         onOpenEquipment={onOpenEquipment}
         onOpenPets={onOpenPets}
         onOpenWardrobe={onOpenWardrobe}
+        onOpenSkinShop={onOpenSkinShop}
         onOpenClassMissions={onOpenClassMissions}
         onOpenClassUnlockQuests={onOpenClassUnlockQuests}
         onOpenLeaderboard={onOpenLeaderboard}
@@ -155,9 +166,11 @@ export const LevelSelect: React.FC<LevelSelectProps> = ({
       >
         <HubHeader
           gold={progress.gold}
+          rainbowCoins={Number(progress.rainbowCoins) || 0}
           latestVersion={latestVersion}
           authUser={authUser}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onOpenSkinShop={onOpenSkinShop}
           onOpenChangelog={onOpenChangelog}
           onOpenSettings={onOpenSettings}
           onResetProgress={onResetProgress}

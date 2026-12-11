@@ -48,6 +48,7 @@ export const DEFAULT_PROGRESS: PlayerProgress = {
   unlockedLevel: 1,
   completedLevels: [],
   gold: 0,
+  rainbowCoins: 0,
   unlockedClasses: [...INITIAL_CLASSES],
   selectedPartyClasses: ['guerreiro', 'arqueiro', 'mago', 'curandeiro'],
   selectedPartyLineages: {},
@@ -390,6 +391,10 @@ export function loadPlayerProgress(): PlayerProgress {
       ...parsed,
       version: 4,
       gold: typeof parsed.gold === 'number' ? parsed.gold : 0,
+      rainbowCoins:
+        typeof parsed.rainbowCoins === 'number' && Number.isFinite(parsed.rainbowCoins)
+          ? Math.max(0, Math.floor(parsed.rainbowCoins))
+          : 0,
       unlockedLevel: Math.max(1, Number(parsed.unlockedLevel) || 1, maxCompleted + 1),
       completedLevels,
       unlockedClasses,

@@ -8,6 +8,7 @@ import { EggDisplay } from './PetIcon';
 export interface LevelSummary {
   xpGained: number;
   goldGained: number;
+  rainbowCoinsGained?: number;
   survivingUnits: Unit[];
   levelUps: { unitName: string; oldLevel: number; newLevel: number }[];
   droppedEggs?: PetEgg[];
@@ -71,7 +72,7 @@ export const VictoryDefeatModal: React.FC<VictoryDefeatModalProps> = ({
   const getSubtitle = () => {
     if (isDailyDungeon) {
       return isVictory
-        ? 'Parabéns! Você superou o desafio aleatório do dia e conquistou a recompensa diária de 20.000 de Ouro!'
+        ? 'Parabéns! Você superou o desafio aleatório do dia e conquistou +20.000 Ouro, +5 Moedas Arco-Íris e 1 Ovo!'
         : 'Sua equipe caiu em batalha! Não desanime: você pode tentar quantas vezes quiser hoje até passar!';
     }
     if (isVictory) {
@@ -129,6 +130,29 @@ export const VictoryDefeatModal: React.FC<VictoryDefeatModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {summary.rainbowCoinsGained && summary.rainbowCoinsGained > 0 ? (
+              <div className="bg-gradient-to-r from-pink-500/15 via-amber-400/15 to-cyan-500/15 p-3 rounded-xl border border-fuchsia-400/45 flex items-center justify-between gap-2 shadow-[0_0_20px_rgba(232,121,249,0.18)]">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-400 via-amber-300 via-emerald-300 to-cyan-400 p-[2px] shrink-0">
+                    <div className="w-full h-full rounded-full bg-[#121524] flex items-center justify-center">
+                      <Sparkles size={15} className="text-fuchsia-300" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-fuchsia-200">
+                      Moedas Arco-Íris Obtidas
+                    </div>
+                    <div className="text-[11px] text-[#C5CDE0]">
+                      Use na Loja de Skins Diária!
+                    </div>
+                  </div>
+                </div>
+                <div className="font-black text-base bg-gradient-to-r from-rose-300 via-amber-200 to-cyan-300 bg-clip-text text-transparent tabular-nums">
+                  +{summary.rainbowCoinsGained}
+                </div>
+              </div>
+            ) : null}
 
             {summary.levelUps.length > 0 && (
               <div className="bg-[#10131C] p-3 rounded-xl border border-[#D4AD65]/40 space-y-1">
