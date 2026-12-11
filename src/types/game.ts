@@ -679,15 +679,20 @@ export interface ClassMission {
 
 export type ShopSkinAccessory =
   | 'crown'
+  | 'royal_crown'
   | 'halo'
-  | 'prism_halo'
+  | 'runic_halo'
+  | 'sun_halo'
   | 'wings'
+  | 'imperial_wings'
   | 'dragon_wings'
   | 'orbit_shards'
   | 'orbit_orbs'
-  | 'prism_orbs'
+  | 'floating_blades'
   | 'ground_aura'
+  | 'double_aura'
   | 'back_ring'
+  | 'back_crest'
   | 'spiked_pauldrons';
 
 export interface SkinGlbPalette {
@@ -704,7 +709,7 @@ export interface SkinGlbPalette {
   hair?: number;
   metalness?: number;
   roughness?: number;
-  rainbowShimmer?: boolean;
+  premiumSheen?: boolean;
   accessories?: ShopSkinAccessory[];
 }
 

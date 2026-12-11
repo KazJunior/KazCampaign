@@ -1062,8 +1062,6 @@ const WEAPON_GLB_MESHES = [
   'flask', 'vial', 'potion', 'wrench',
 ];
 
-const RAINBOW_SPECTRUM = [0xf43f5e, 0xfb923c, 0xfde047, 0x34d399, 0x38bdf8, 0xa855f7];
-
 /**
  * Re-palettes a real Blender chibi .glb model using a Shop Skin's multi-slot palette
  * while preserving skin tone, eyes, blush, bone, and natural face readability.
@@ -1165,9 +1163,9 @@ export function applyGlbSkinPalette(model: THREE.Group, skin: ClassSkin): void {
         );
       if (isArmor) {
         mat.color.copy(armorCol);
-        mat.metalness = pal.metalness ?? 0.82;
-        mat.roughness = pal.roughness ?? 0.26;
-        if (pal.rainbowShimmer) {
+        mat.metalness = pal.metalness ?? 0.84;
+        mat.roughness = pal.roughness ?? 0.24;
+        if (pal.premiumSheen) {
           mat.emissive.copy(glowCol);
           mat.emissiveIntensity = 0.14;
         }
@@ -1181,9 +1179,9 @@ export function applyGlbSkinPalette(model: THREE.Group, skin: ClassSkin): void {
         slotIndexByMatName.set(`cl:${mname}`, cSlot);
       }
       mat.color.copy(cSlot % 2 === 0 ? clothMainCol : clothSubCol);
-      if (pal.rainbowShimmer && cSlot % 2 === 0) {
+      if (pal.premiumSheen && cSlot % 2 === 0) {
         mat.emissive.copy(glow2Col);
-        mat.emissiveIntensity = 0.10;
+        mat.emissiveIntensity = 0.09;
       }
       return mat;
     });
@@ -1193,8 +1191,9 @@ export function applyGlbSkinPalette(model: THREE.Group, skin: ClassSkin): void {
 }
 
 /**
- * Builds dynamically-anchored 3D accessories (crowns, prismatic rainbow halos, wings,
- * orbiting shards/orbs, pauldrons, floor auras) for shop skins using the real GLB bounds.
+ * Builds dynamically-anchored 3D accessories for shop skins using the real GLB bounds.
+ * Premium (Rainbow-Coin) skins feature multi-layered high-detail accessories colored
+ * strictly in each skin's own unique thematic palette.
  */
 export function createShopSkinAccessories3D(model: THREE.Group, skin: ClassSkin): THREE.Group | null {
   const pal = skin.glbPalette;
@@ -1211,32 +1210,62 @@ export function createShopSkinAccessories3D(model: THREE.Group, skin: ClassSkin)
     emissive: pal.trim,
     emissiveIntensity: 0.35,
     metalness: 0.88,
-    roughness: 0.2,
+    roughness: 0.18,
   });
-  const glowMat = createGlowMat(pal.glow, 1.35);
-  const glow2Mat = createGlowMat(pal.glow2 ?? pal.glow, 1.35);
+  const glowMat = createGlowMat(pal.glow, 1.45);
+  const glow2Mat = createGlowMat(pal.glow2 ?? pal.trim, 1.35);
   const armorMat = new THREE.MeshStandardMaterial({
     color: pal.armor,
-    metalness: 0.82,
-    roughness: 0.25,
+    metalness: 0.85,
+    roughness: 0.22,
+  });
+  const clothMat = new THREE.MeshStandardMaterial({
+    color: pal.clothMain,
+    emissive: pal.glow,
+    emissiveIntensity: 0.18,
+    roughness: 0.35,
+    metalness: 0.25,
   });
 
   for (const acc of accs) {
-    if (acc === 'crown') {
+    if (acc === 'crown' || acc === 'royal_crown') {
       const crown = new THREE.Group();
       crown.position.set(0, a.headTopY + 0.02, a.headCenterZ);
       crown.scale.setScalar(fs);
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.015, 8, 20), trimMat);
+      const isRoyal = acc === 'royal_crown';
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(isRoyal ? 0.125 : 0.115, isRoyal ? 0.017 : 0.015, 8, 22),
+        trimMat
+      );
       band.rotation.x = Math.PI / 2;
       crown.add(band);
-      for (let i = 0; i < 5; i++) {
-        const ang = (i / 5) * Math.PI * 2;
-        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 5), trimMat);
-        spike.position.set(Math.cos(ang) * 0.11, 0.032, Math.sin(ang) * 0.11);
+
+      const spires = isRoyal ? 7 : 5;
+      for (let i = 0; i < spires; i++) {
+        const ang = (i / spires) * Math.PI * 2;
+        const isMain = i === 0 || (isRoyal && i % 2 === 0);
+        const spike = new THREE.Mesh(
+          new THREE.ConeGeometry(isMain ? 0.024 : 0.017, isMain ? 0.082 : 0.055, 5),
+          i % 2 === 0 ? trimMat : armorMat
+        );
+        spike.position.set(
+          Math.cos(ang) * (isRoyal ? 0.12 : 0.11),
+          isMain ? 0.044 : 0.030,
+          Math.sin(ang) * (isRoyal ? 0.12 : 0.11)
+        );
         crown.add(spike);
+        if (isRoyal && isMain) {
+          const tipGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 0), glowMat);
+          tipGem.position.set(
+            Math.cos(ang) * 0.12,
+            0.090,
+            Math.sin(ang) * 0.12
+          );
+          crown.add(tipGem);
+        }
       }
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.026, 0), glowMat);
-      gem.position.set(0, 0.028, 0.125);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(isRoyal ? 0.030 : 0.024, 0), glowMat);
+      gem.position.set(0, 0.034, isRoyal ? 0.135 : 0.125);
       crown.add(gem);
       group.add(crown);
     } else if (acc === 'halo') {
@@ -1245,67 +1274,140 @@ export function createShopSkinAccessories3D(model: THREE.Group, skin: ClassSkin)
       halo.rotation.x = Math.PI / 2;
       halo.position.set(0, a.haloY, a.headCenterZ);
       group.add(halo);
-    } else if (acc === 'prism_halo') {
-      // Multi-color rainbow halo floating cleanly above the hero's head/hat
+    } else if (acc === 'runic_halo' || acc === 'sun_halo') {
+      // Ornate double-ring rotating halo with crystal rays or floating runes in the skin's own palette
       const haloGroup = new THREE.Group();
       haloGroup.name = 'skinOrbit';
       haloGroup.position.set(0, a.haloY, a.headCenterZ);
-      const segArc = (Math.PI * 2) / RAINBOW_SPECTRUM.length;
-      RAINBOW_SPECTRUM.forEach((hex, idx) => {
-        const seg = new THREE.Mesh(
-          new THREE.TorusGeometry(0.165 * fs, 0.018 * fs, 8, 10, segArc * 0.92),
-          createGlowMat(hex, 1.5)
-        );
-        seg.rotation.x = Math.PI / 2;
-        seg.rotation.z = idx * segArc;
-        haloGroup.add(seg);
 
-        const pipAng = (idx + 0.5) * segArc;
-        const pip = new THREE.Mesh(new THREE.OctahedronGeometry(0.022 * fs, 0), createGlowMat(hex, 1.7));
-        pip.position.set(Math.cos(pipAng) * 0.165 * fs, 0.02 * fs, Math.sin(pipAng) * 0.165 * fs);
-        haloGroup.add(pip);
-      });
+      const outerRing = new THREE.Mesh(new THREE.TorusGeometry(0.185 * fs, 0.016 * fs, 8, 28), trimMat);
+      outerRing.rotation.x = Math.PI / 2;
+      haloGroup.add(outerRing);
+
+      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.138 * fs, 0.010 * fs, 8, 24), glowMat);
+      innerRing.rotation.x = Math.PI / 2;
+      haloGroup.add(innerRing);
+
+      const rays = acc === 'sun_halo' ? 8 : 6;
+      for (let i = 0; i < rays; i++) {
+        const ang = (i / rays) * Math.PI * 2;
+        if (acc === 'sun_halo') {
+          const ray = new THREE.Mesh(
+            new THREE.ConeGeometry(0.016 * fs, (i % 2 === 0 ? 0.075 : 0.050) * fs, 4),
+            i % 2 === 0 ? glowMat : trimMat
+          );
+          ray.position.set(Math.cos(ang) * 0.215 * fs, 0, Math.sin(ang) * 0.215 * fs);
+          ray.rotation.z = -Math.PI / 2;
+          ray.rotation.y = -ang;
+          haloGroup.add(ray);
+        } else {
+          const rune = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.022 * fs, 0),
+            i % 2 === 0 ? glowMat : glow2Mat
+          );
+          rune.scale.set(0.7, 1.35, 0.7);
+          rune.position.set(Math.cos(ang) * 0.185 * fs, 0.024 * fs, Math.sin(ang) * 0.185 * fs);
+          haloGroup.add(rune);
+        }
+      }
       group.add(haloGroup);
-    } else if (acc === 'back_ring') {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24 * fs, 0.016 * fs, 8, 24), glowMat);
-      ring.name = 'skinHalo';
-      ring.position.set(0, a.backY + 0.12, a.backZ - 0.05);
-      group.add(ring);
-    } else if (acc === 'ground_aura') {
-      const aura = new THREE.Mesh(
-        new THREE.TorusGeometry(0.35, 0.015, 8, 28),
-        pal.rainbowShimmer ? createGlowMat(pal.glow, 1.6) : glowMat
+    } else if (acc === 'back_ring' || acc === 'back_crest') {
+      const backGroup = new THREE.Group();
+      backGroup.position.set(0, a.backY + 0.14, a.backZ - 0.055);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry((acc === 'back_crest' ? 0.27 : 0.23) * fs, 0.016 * fs, 8, 28),
+        acc === 'back_crest' ? trimMat : glowMat
       );
+      ring.name = 'skinHalo';
+      backGroup.add(ring);
+
+      if (acc === 'back_crest') {
+        const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.21 * fs, 0.010 * fs, 8, 24), glowMat);
+        backGroup.add(innerRing);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const gem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.026 * fs, 0),
+            i % 2 === 0 ? glowMat : glow2Mat
+          );
+          gem.position.set(Math.cos(ang) * 0.27 * fs, Math.sin(ang) * 0.27 * fs, 0);
+          backGroup.add(gem);
+        }
+      }
+      group.add(backGroup);
+    } else if (acc === 'ground_aura' || acc === 'double_aura') {
+      const aura = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.015, 8, 28), glowMat);
       aura.rotation.x = Math.PI / 2;
       aura.position.set(0, 0.086, 0);
       group.add(aura);
+
+      if (acc === 'double_aura') {
+        const outerAura = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.011, 8, 32), trimMat);
+        outerAura.rotation.x = Math.PI / 2;
+        outerAura.position.set(0, 0.082, 0);
+        group.add(outerAura);
+
+        const floorOrbit = new THREE.Group();
+        floorOrbit.name = 'skinOrbit';
+        floorOrbit.position.set(0, 0.095, 0);
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI * 2;
+          const shard = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.024, 0),
+            i % 2 === 0 ? glowMat : glow2Mat
+          );
+          shard.position.set(Math.cos(ang) * 0.39, 0.015, Math.sin(ang) * 0.39);
+          floorOrbit.add(shard);
+        }
+        group.add(floorOrbit);
+      }
     } else if (acc === 'spiked_pauldrons') {
       for (const side of [-1, 1]) {
-        const spk = new THREE.Mesh(new THREE.ConeGeometry(0.036 * fs, 0.13 * fs, 6), armorMat);
-        spk.position.set(side * (a.shoulderHalfX + 0.02), a.shoulderY + 0.03, 0);
-        spk.rotation.z = -side * 0.52;
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.022 * fs, 0), glowMat);
-        gem.position.set(side * (a.shoulderHalfX + 0.01), a.shoulderY + 0.055, 0.02);
-        group.add(spk, gem);
+        const spk = new THREE.Mesh(new THREE.ConeGeometry(0.038 * fs, 0.15 * fs, 6), armorMat);
+        spk.position.set(side * (a.shoulderHalfX + 0.022), a.shoulderY + 0.035, 0);
+        spk.rotation.z = -side * 0.50;
+        const spk2 = new THREE.Mesh(new THREE.ConeGeometry(0.026 * fs, 0.10 * fs, 6), trimMat);
+        spk2.position.set(side * (a.shoulderHalfX + 0.045), a.shoulderY + 0.005, -0.02);
+        spk2.rotation.z = -side * 0.80;
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.024 * fs, 0), glowMat);
+        gem.position.set(side * (a.shoulderHalfX + 0.012), a.shoulderY + 0.06, 0.025);
+        group.add(spk, spk2, gem);
       }
-    } else if (acc === 'wings') {
+    } else if (acc === 'wings' || acc === 'imperial_wings') {
+      const isImperial = acc === 'imperial_wings';
+      const featherCount = isImperial ? 4 : 3;
       for (const side of [-1, 1]) {
         const wGroup = new THREE.Group();
         wGroup.name = side < 0 ? 'skinWingL' : 'skinWingR';
-        wGroup.position.set(side * 0.09, a.backY + 0.04, a.backZ - 0.03);
+        wGroup.position.set(side * 0.09, a.backY + 0.05, a.backZ - 0.03);
         wGroup.rotation.y = side * 0.28;
-        for (let f = 0; f < 3; f++) {
-          const mat = pal.rainbowShimmer
-            ? createGlowMat(RAINBOW_SPECTRUM[(f * 2 + (side > 0 ? 1 : 0)) % RAINBOW_SPECTRUM.length], 1.15)
-            : f === 0
-              ? glowMat
-              : trimMat;
+
+        // Sculpted metallic wing arch spine
+        if (isImperial) {
+          const spar = new THREE.Mesh(new THREE.CapsuleGeometry(0.018 * fs, 0.24 * fs, 6, 8), trimMat);
+          spar.position.set(side * 0.16 * fs, 0.15 * fs, -0.01);
+          spar.rotation.z = -side * 0.62;
+          wGroup.add(spar);
+        }
+
+        for (let f = 0; f < featherCount; f++) {
+          const mat = f === 0 ? trimMat : f % 2 === 1 ? glowMat : glow2Mat;
           const feather = new THREE.Mesh(
-            new THREE.CapsuleGeometry((0.036 - f * 0.005) * fs, (0.24 - f * 0.04) * fs, 6, 8),
+            new THREE.CapsuleGeometry(
+              (isImperial ? 0.038 : 0.034 - f * 0.004) * fs,
+              ((isImperial ? 0.28 : 0.23) - f * 0.038) * fs,
+              6,
+              8
+            ),
             mat
           );
-          feather.position.set(side * (0.15 + f * 0.068) * fs, (0.11 - f * 0.055) * fs, -0.02);
-          feather.rotation.z = -side * (0.48 + f * 0.18);
+          feather.position.set(
+            side * (0.15 + f * 0.062) * fs,
+            (0.13 - f * 0.052) * fs,
+            -0.02 - f * 0.004
+          );
+          feather.rotation.z = -side * (0.46 + f * 0.17);
           wGroup.add(feather);
         }
         group.add(wGroup);
@@ -1314,47 +1416,68 @@ export function createShopSkinAccessories3D(model: THREE.Group, skin: ClassSkin)
       for (const side of [-1, 1]) {
         const wGroup = new THREE.Group();
         wGroup.name = side < 0 ? 'skinWingL' : 'skinWingR';
-        wGroup.position.set(side * 0.09, a.backY + 0.04, a.backZ - 0.03);
+        wGroup.position.set(side * 0.09, a.backY + 0.05, a.backZ - 0.03);
         wGroup.rotation.y = side * 0.28;
-        const blade = new THREE.Mesh(
-          new THREE.BoxGeometry(0.30 * fs, 0.22 * fs, 0.022),
-          pal.rainbowShimmer ? createGlowMat(pal.glow, 1.1) : glowMat
-        );
-        blade.position.set(side * 0.16 * fs, 0.07 * fs, -0.02);
+
+        const upperBone = new THREE.Mesh(new THREE.CapsuleGeometry(0.018 * fs, 0.26 * fs, 6, 8), armorMat);
+        upperBone.position.set(side * 0.16 * fs, 0.16 * fs, -0.01);
+        upperBone.rotation.z = -side * 0.65;
+        wGroup.add(upperBone);
+
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32 * fs, 0.23 * fs, 0.020), clothMat);
+        blade.position.set(side * 0.17 * fs, 0.07 * fs, -0.02);
         blade.rotation.z = -side * 0.34;
-        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.03 * fs, 0.14 * fs, 5), trimMat);
-        claw.position.set(side * 0.29 * fs, 0.18 * fs, -0.02);
-        claw.rotation.z = -side * 0.45;
-        wGroup.add(blade, claw);
+        wGroup.add(blade);
+
+        const glowMembrane = new THREE.Mesh(new THREE.BoxGeometry(0.24 * fs, 0.14 * fs, 0.024), glowMat);
+        glowMembrane.position.set(side * 0.18 * fs, 0.05 * fs, -0.02);
+        glowMembrane.rotation.z = -side * 0.34;
+        wGroup.add(glowMembrane);
+
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.030 * fs, 0.15 * fs, 5), trimMat);
+        claw.position.set(side * 0.31 * fs, 0.21 * fs, -0.02);
+        claw.rotation.z = -side * 0.48;
+        wGroup.add(claw);
         group.add(wGroup);
       }
-    } else if (acc === 'orbit_shards' || acc === 'orbit_orbs' || acc === 'prism_orbs') {
+    } else if (acc === 'orbit_shards' || acc === 'orbit_orbs' || acc === 'floating_blades') {
       const orbit = new THREE.Group();
       orbit.name = 'skinOrbit';
       orbit.position.set(0, a.orbitY + 0.06, 0);
-      const count = acc === 'prism_orbs' ? 4 : 3;
+      const count = acc === 'floating_blades' ? 4 : 3;
       for (let i = 0; i < count; i++) {
         const ang = (i / count) * Math.PI * 2;
-        const mat =
-          acc === 'prism_orbs'
-            ? createGlowMat(RAINBOW_SPECTRUM[(i * 2) % RAINBOW_SPECTRUM.length], 1.55)
-            : i % 2 === 0
-              ? glowMat
-              : glow2Mat;
-        const geo =
-          acc === 'orbit_orbs'
-            ? new THREE.SphereGeometry(0.032 * fs, 10, 10)
-            : new THREE.OctahedronGeometry(0.036 * fs, 0);
-        const mesh = new THREE.Mesh(geo, mat);
-        if (acc === 'orbit_shards' || acc === 'prism_orbs') {
-          mesh.scale.set(0.75, 1.35, 0.75);
+        if (acc === 'floating_blades') {
+          const bladeGrp = new THREE.Group();
+          bladeGrp.position.set(
+            Math.cos(ang) * a.orbitRadius,
+            Math.sin(ang * 2) * 0.04,
+            Math.sin(ang) * a.orbitRadius
+          );
+          bladeGrp.rotation.y = -ang;
+          const bMesh = new THREE.Mesh(new THREE.ConeGeometry(0.026 * fs, 0.17 * fs, 4), i % 2 === 0 ? glowMat : trimMat);
+          bMesh.position.y = 0.04 * fs;
+          const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.055 * fs, 0.018 * fs, 0.018 * fs), armorMat);
+          hilt.position.y = -0.045 * fs;
+          bladeGrp.add(bMesh, hilt);
+          orbit.add(bladeGrp);
+        } else {
+          const mat = i % 2 === 0 ? glowMat : glow2Mat;
+          const geo =
+            acc === 'orbit_orbs'
+              ? new THREE.SphereGeometry(0.032 * fs, 10, 10)
+              : new THREE.OctahedronGeometry(0.036 * fs, 0);
+          const mesh = new THREE.Mesh(geo, mat);
+          if (acc === 'orbit_shards') {
+            mesh.scale.set(0.75, 1.35, 0.75);
+          }
+          mesh.position.set(
+            Math.cos(ang) * a.orbitRadius,
+            Math.sin(ang * 2) * 0.04,
+            Math.sin(ang) * a.orbitRadius
+          );
+          orbit.add(mesh);
         }
-        mesh.position.set(
-          Math.cos(ang) * a.orbitRadius,
-          Math.sin(ang * 2) * 0.04,
-          Math.sin(ang) * a.orbitRadius
-        );
-        orbit.add(mesh);
       }
       group.add(orbit);
     }
